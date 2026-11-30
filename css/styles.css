@@ -133,7 +133,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-copy { max-width: 40rem; }
 .hero .eyebrow { margin-bottom: 0.75rem; }
 .hero h1 { max-width: 15ch; font-size: clamp(2.3rem, 4.6vw, 3.8rem); letter-spacing: -0.035em; line-height: 1.03; }
-.hero-sub { margin-top: 0.9rem; color: var(--aqua); font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 500; }
+.hero-sub { margin-top: 0.9rem; color: var(--aqua); font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 800; }
 .hero-text { max-width: 34rem; margin-top: 0.6rem; color: #c5d2ce; font-size: 1.02rem; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
 .hero-note { max-width: 34rem; margin-top: 0.8rem; color: #9fb1ad; font-size: 0.82rem; }
