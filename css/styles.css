@@ -133,9 +133,9 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-copy { max-width: 40rem; }
 .hero .eyebrow { margin-bottom: 0.75rem; }
 .hero h1 { max-width: 15ch; font-size: clamp(2.3rem, 4.6vw, 3.8rem); letter-spacing: -0.035em; line-height: 1.03; }
-.hero-sub { margin-top: 0.9rem; color: var(--aqua); font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 500; }
-.hero-text { max-width: 34rem; margin-top: 0.6rem; color: #c5d2ce; font-size: 1.02rem; }
+.hero-sub { margin-top: 0.9rem; color: var(--aqua); font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 800; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+.hero-text { max-width: 34rem; margin-top: 0.6rem; color: #c5d2ce; font-size: 1.02rem; }
 .hero-note { max-width: 34rem; margin-top: 0.8rem; color: #9fb1ad; font-size: 0.82rem; }
 
 /* Qualifying question in the hero ("Which describes you?") */
@@ -167,7 +167,7 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 .hero-question { display: block; color: var(--ink-2); font-size: clamp(1.05rem, 1.8vw, 1.25rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
 .hero-choose { display: block; margin: 0.2rem 0 0.8rem; color: var(--teal-dark); font-size: 0.9rem; font-weight: 600; }
-.hero-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.hero-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .hero-option {
   display: flex; align-items: center; gap: 0.65rem; min-height: 56px;
   padding: 0.6rem 0.75rem; border: 2px solid var(--teal); border-radius: 6px; background: #fff;
@@ -205,7 +205,6 @@ section[tabindex="-1"]:focus { outline: none; }
 /* Official marks: shown at a fixed height, width follows each logo's shape. */
 .cred-logo { flex: none; width: auto; height: 34px; }
 .cred-tick { flex: none; width: 34px; height: 34px; color: var(--teal); }
-.cred-pack-note { margin: 0.75rem 0 0; padding-top: 0.7rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.9rem; font-weight: 600; text-align: center; }
 .cred-logo-round { height: 52px; }
 .credentials-list strong { display: block; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
 .credentials-list small { display: block; color: var(--muted); font-size: 0.76rem; line-height: 1.35; }

@@ -31,9 +31,9 @@ const PAGES = [
   {
     file: 'index.html',
     path: '/',
-    title: 'Bulk Sanitary Pads for Tenders | South Africa | PureLine Hygiene',
+    title: 'Sanitary Pad Manufacturer South Africa | Bulk | PureLine Hygiene',
     description:
-      'South African manufacturer & supplier of feminine hygiene products. Sanitary pads in packs of 10 for tenders, schools and organisations. Request a quote.',
+      'World-class sanitary pad manufacturing in South Africa. High-absorbency feminine products in bulk, delivered from our local facility to your door.',
     ogTitle: 'Bulk Sanitary Pad Supplier, South Africa | PureLine Hygiene',
     jsonLd: (site, cfg) => ({ '@context': 'https://schema.org', '@graph': [organization(site, cfg), website(site)] }),
   },
@@ -81,8 +81,8 @@ function organization(site, cfg) {
     logo: { '@type': 'ImageObject', url: `${site}/assets/apple-touch-icon.png`, width: 180, height: 180 },
     image: `${site}/assets/images/og-preview.jpg`,
     description:
-      'Specialist manufacturers and suppliers of feminine hygiene products in South Africa. Sanitary pads packed in sealed bags of 10, supplied in volume for government tenders, schools and organisations. B-BBEE Level 2 certified and 100% women owned.',
-    slogan: 'We are geared to supply quantities that meet your needs.',
+      'World-class sanitary pad manufacturing in South Africa. Specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination, for tenders, NGOs, institutions and own-brand customers. B-BBEE Level 2 certified and 100% women owned.',
+    slogan: 'World-class sanitary pad manufacturing right on your doorstep.',
     knowsAbout: [
       'sanitary pads',
       'feminine hygiene products',

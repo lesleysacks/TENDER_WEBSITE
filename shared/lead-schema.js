@@ -24,8 +24,10 @@
     [
       { value: 'tender-secured', label: 'I have secured a government tender.', registerLabel: 'Tender' },
       { value: 'tender-preparing', label: 'I am preparing a tender submission.', registerLabel: 'Preparation' },
-      { value: 'organisation', label: 'I represent an organisation.', registerLabel: 'Organisation' },
-      { value: 'bulk', label: 'I am enquiring for bulk supply.', registerLabel: 'Bulk' },
+      { value: 'organisation', label: 'I represent an NGO, charity or institution.', registerLabel: 'NGO / Institution' },
+      { value: 'own-brand', label: 'I want to develop my own brand.', registerLabel: 'Own brand' },
+      { value: 'procurement', label: 'I am a procurement officer.', registerLabel: 'Procurement' },
+      { value: 'other', label: 'Other.', registerLabel: 'Other' },
     ].map((type) => Object.freeze(type))
   );
 

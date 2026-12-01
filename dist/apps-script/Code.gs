@@ -154,8 +154,10 @@
     [
       { value: 'tender-secured', label: 'I have secured a government tender.', registerLabel: 'Tender' },
       { value: 'tender-preparing', label: 'I am preparing a tender submission.', registerLabel: 'Preparation' },
-      { value: 'organisation', label: 'I represent an organisation.', registerLabel: 'Organisation' },
-      { value: 'bulk', label: 'I am enquiring for bulk supply.', registerLabel: 'Bulk' },
+      { value: 'organisation', label: 'I represent an NGO, charity or institution.', registerLabel: 'NGO / Institution' },
+      { value: 'own-brand', label: 'I want to develop my own brand.', registerLabel: 'Own brand' },
+      { value: 'procurement', label: 'I am a procurement officer.', registerLabel: 'Procurement' },
+      { value: 'other', label: 'Other.', registerLabel: 'Other' },
     ].map((type) => Object.freeze(type))
   );
 
@@ -400,7 +402,7 @@
         'Thank you for choosing PureLine Hygiene. Your enquiry has been received and will be reviewed by our team.',
         `Your reference number is ${lead.id}.`,
         '',
-        'This is a quote request, not a confirmed order. We will contact you regarding your requirements.',
+        'This is a quote request, not a confirmed order. We will contact you with your Base-Cost-Quotation (BCQ).',
         `Questions? Reply to this email or write to ${contactAddress}, quoting ${lead.id}.`,
         '',
         describeRequirements(lead),
@@ -1536,8 +1538,10 @@ function setupDashboard_(sheet, links) {
     ['', '', 'Value at our prices', '=SUMIFS(' + L + 'S:S,' + notDraft + ')'],
     ['', '', 'Secured tenders', '=COUNTIFS(' + L + 'K:K,"Tender",' + notDraft + ')'],
     ['', '', 'Preparing tenders', '=COUNTIFS(' + L + 'K:K,"Preparation",' + notDraft + ')'],
-    ['', '', 'Organisations', '=COUNTIFS(' + L + 'K:K,"Organisation",' + notDraft + ')'],
-    ['', '', 'Bulk supply', '=COUNTIFS(' + L + 'K:K,"Bulk",' + notDraft + ')'],
+    ['', '', 'NGOs / institutions', '=COUNTIFS(' + L + 'K:K,"NGO / Institution",' + notDraft + ')'],
+    ['', '', 'Own brand', '=COUNTIFS(' + L + 'K:K,"Own brand",' + notDraft + ')'],
+    ['', '', 'Procurement officers', '=COUNTIFS(' + L + 'K:K,"Procurement",' + notDraft + ')'],
+    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other",' + notDraft + ')'],
     ['', '', '', ''],
     ['LATEST 10 SUBMITTED ENQUIRIES', '', '', ''],
   ];
@@ -1573,7 +1577,7 @@ var CHART_COLORS = ['#2f6f68', '#d9a441', '#14232a', '#9fd8cf', '#b5472f', '#7a8
 /** Cell blocks on "Chart data" (row 3 headers, data below). Shared by setupChartData_ and setupCharts_. */
 var CHART_BLOCKS = {
   status: { range: 'A3:B9' },
-  type: { range: 'D3:E7' },
+  type: { range: 'D3:E9' },
   monthly: { range: 'G3:K9' },
   delivery: { range: 'M3:N5' },
   stickers: { range: 'P3:Q5' },
@@ -1583,7 +1587,7 @@ function chartDataRows_() {
   var L = "'" + CONFIG.SHEETS.leads + "'!";
   var notDraft = L + 'B:B,"<>Draft",' + L + 'A:A,"<>"';
   var statuses = ['Submitted', 'Under Review', 'Contacted', 'Quoted', 'Won', 'Lost'];
-  var types = ['Tender', 'Preparation', 'Organisation', 'Bulk'];
+  var types = ['Tender', 'Preparation', 'NGO / Institution', 'Own brand', 'Procurement', 'Other'];
   var blocks = {};
   blocks.status = [['Status', 'Enquiries']].concat(statuses.map(function (label, i) {
     return [label, '=COUNTIF(' + L + 'B:B,A' + (4 + i) + ')'];
@@ -1655,7 +1659,7 @@ function setupCharts_(dashboard, data) {
   };
   [
     pie('A3:B9', 'Enquiries by status', 0),
-    pie('D3:E7', 'Enquiries by customer type', 1),
+    pie(CHART_BLOCKS.type.range, 'Enquiries by customer type', 1),
     columns(['G3:G9', 'H3:H9'], 'Enquiries per month', 2),
     columns(['G3:G9', 'I3:I9'], 'Pads requested per month', 3),
     pie('M3:N5', 'Delivery or collection', 4),

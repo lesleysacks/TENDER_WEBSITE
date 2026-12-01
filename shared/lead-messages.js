@@ -132,7 +132,7 @@
         'Thank you for choosing PureLine Hygiene. Your enquiry has been received and will be reviewed by our team.',
         `Your reference number is ${lead.id}.`,
         '',
-        'This is a quote request, not a confirmed order. We will contact you regarding your requirements.',
+        'This is a quote request, not a confirmed order. We will contact you with your Base-Cost-Quotation (BCQ).',
         `Questions? Reply to this email or write to ${contactAddress}, quoting ${lead.id}.`,
         '',
         describeRequirements(lead),

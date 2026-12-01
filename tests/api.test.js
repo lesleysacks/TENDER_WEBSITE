@@ -286,7 +286,7 @@ test('static site is served; lead data and server code are not', async (t) => {
 
   const home = await app.call('GET', '/');
   assert.equal(home.status, 200);
-  assert.match(home.text, /Congratulations on securing your tender!/);
+  assert.match(home.text, /World-Class Sanitary Pad Manufacturing right on Your doorstep/);
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
   assert.equal((await app.call('GET', '/faq.html')).status, 200);

@@ -55,7 +55,7 @@ test('setup builds the tabs, the Leads columns, settings, templates and the dail
   assert.equal(data.cell(5, 16), 'Plain white packs');
   assert.equal(dashboard.getCharts().length, 6);
   assert.deepEqual(dashboard.getCharts().map((c) => c.ranges.map((r) => `${r.row},${r.col},${r.rows},${r.cols}`).join(' ')),
-    ['3,1,7,2', '3,4,5,2', '3,7,7,1 3,8,7,1', '3,7,7,1 3,9,7,1', '3,13,3,2', '3,16,3,2']);
+    ['3,1,7,2', '3,4,7,2', '3,7,7,1 3,8,7,1', '3,7,7,1 3,9,7,1', '3,13,3,2', '3,16,3,2']);
 
   // Running setup again keeps data and does not add a second trigger or new documents.
   const ids = [...t.properties.values()].join();
@@ -163,7 +163,7 @@ test('staff edits survive: status, notes and quote link are never overwritten', 
   t.properties.set('SHARED_SECRET', 'shh');
   const lead = {
     id: 'PLH-0000000A', status: 'SUBMITTED', createdAt: '2026-11-20T08:00:00.000Z', submittedAt: '2026-11-20T08:05:00.000Z',
-    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: '', leadType: 'bulk' },
+    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: '', leadType: 'own-brand' },
     contact: { fullName: 'A Buyer', company: '', location: 'Durban', email: 'buyer@example.co.za', phone: '' },
     consent: { whatsappFollowUp: false },
   };
