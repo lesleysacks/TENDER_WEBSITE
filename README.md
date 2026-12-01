@@ -41,15 +41,15 @@ Cloudflare Tunnel). **See [docs/DEPLOY.md](docs/DEPLOY.md).**
 
 ## Pricing
 
-Only the **R0.30 per pad** starting price is confirmed. `shared/pricing.js` defines five bulk tiers that are
-**placeholders awaiting management approval** — all currently use R0.30, so no discount is advertised.
+Our base cost is **R4.00 per pack of 10 (R0.40 per pad)**. `shared/pricing.js` defines five bulk tiers that are
+**placeholders awaiting management approval** — all currently use R0.40, so no discount is advertised.
 To approve a tier, change its `unitPriceCents` and set `approved: true`. The server recalculates every price;
 values sent by the browser are ignored.
 
-The estimator asks **how many** (type single pads or packs of 10, `PACK_SIZE`; the two boxes stay in sync) and
-**how much you want to pay** (per pad or per pack of 10). It shows "You asked for 1,200 packs = R3,600.00",
-the base price for that quantity at the chosen price (quantity × chosen price). The chosen-price range
-(`TARGET_PRICE`, currently R0.10–R3.00, default R0.30) is a placeholder awaiting approval. The chosen price is saved
+The estimator asks **how many packs of 10** (the single-pad box stays in sync) and **how much you want to pay**
+per pack (per pad is shown alongside). It shows "You asked for 1,200 packs at your required price of R4.00 per pack.
+Your Base-Cost-Quotation comes to R4,800.00". The chosen-price range (`TARGET_PRICE`) starts at, and cannot go below,
+the R4.00 base cost and goes up to R30.00 per pack. The chosen price is saved
 with the enquiry (`targetUnitPriceCents`, `targetPackPriceCents`, `targetTotalCents`) alongside our indicative price.
 
 ## Lead lifecycle

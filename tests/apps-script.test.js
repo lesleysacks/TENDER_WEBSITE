@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const { loadAppsScript } = require('./support/gas-fakes');
 const M = require('../shared/lead-messages');
 
-const REQUIREMENTS = { quantity: 12000, targetUnitPriceCents: 30, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
+const REQUIREMENTS = { quantity: 12000, targetUnitPriceCents: 40, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
 const CONTACT = { fullName: 'Thandi Mokoena', company: 'Thandi Supplies', location: 'Polokwane', email: 'thandi@example.co.za', phone: '+27 82 123 4567', privacyConsent: true, whatsappConsent: true };
 
 function ready(options) {
@@ -73,7 +73,7 @@ test('draft → update → submit, with prices recalculated and both emails sent
   assert.equal(created.status, 200);
   assert.match(created.lead.reference, /^PLH-[0-9A-F]{8}$/);
   assert.equal(created.lead.status, 'DRAFT');
-  assert.equal(created.lead.requirements.targetTotalCents, 360000, 'browser totals are ignored');
+  assert.equal(created.lead.requirements.targetTotalCents, 480000, 'browser totals are ignored');
   assert.equal(t.leads.rowObject(2).Status, 'Draft');
   assert.notEqual(t.leads.rowObject(2)._tokenHash, created.editToken, 'token is stored hashed');
 
@@ -102,7 +102,7 @@ test('draft → update → submit, with prices recalculated and both emails sent
   assert.equal(row.Name, 'Thandi Mokoena');
   assert.equal(row['WhatsApp OK'], 'Yes');
   assert.equal(row['Delivery point'], 'Polokwane depot');
-  assert.equal(row['Customer total'], 7501.5);
+  assert.equal(row['Customer total'], 10002);
   assert.equal(typeof row.Submitted.toISOString, 'function', 'dates are real dates');
 
   assert.equal(t.sent.length, 2);
@@ -227,8 +227,8 @@ test('a quotation is created from the template with every placeholder filled', (
   const text = quote.text();
   assert.doesNotMatch(text, /\{\{/);
   assert.match(text, /12,000 pads \(1,200 packs of 10\)/);
-  assert.match(text, /R0\.30 per pad \(R3\.00 per pack\)/);
-  assert.match(text, /R3,600\.00/);
+  assert.match(text, /R0\.40 per pad \(R4\.00 per pack\)/);
+  assert.match(text, /R4,800\.00/);
   assert.match(text, /Delivery to Polokwane depot/);
   assert.match(text, /First National Bank/);
   assert.equal(t.leads.rowObject(2)['Quote link'], url);

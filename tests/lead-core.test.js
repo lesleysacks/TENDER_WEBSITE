@@ -39,7 +39,7 @@ test('edit tokens are random, stored only as hashes and compared safely', () => 
 });
 
 test('requirement validation', () => {
-  const good = { quantity: 5000, targetUnitPriceCents: 30, packaging: true, delivery: false, leadType: 'own-brand' };
+  const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: false, leadType: 'own-brand' };
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 5 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 301 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 0.355 }).errors.targetUnitPriceCents);
@@ -59,7 +59,7 @@ test('requirement validation', () => {
 });
 
 test('"Other" needs a short description, kept only for "Other"', () => {
-  const good = { quantity: 5000, targetUnitPriceCents: 30, packaging: true, delivery: false, leadType: 'other' };
+  const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: false, leadType: 'other' };
   assert.ok(S.validateRequirements(good).errors.leadTypeOther);
   assert.ok(S.validateRequirements({ ...good, leadTypeOther: ' x ' }).errors.leadTypeOther);
   assert.ok(S.validateRequirements({ ...good, leadTypeOther: 'x'.repeat(81) }).errors.leadTypeOther);

@@ -171,7 +171,9 @@ try {
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
   check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
-    && (await text('.hero-text')) === "Let's get you started.");
+    && (await text('.hero-text')) === "Let's get you started."
+    && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
+    && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
     && (await text('#lead-type .hero-question')) === 'Tick the box that best describes you.' && (await text('#lead-type .hero-choose')) === 'Choose one');
   check('booking disclaimer removed from the hero', !(await evaluate('!!document.querySelector(".hero-note")')));
@@ -196,36 +198,40 @@ try {
   // ---- Quantity ↔ slider ↔ visualiser ↔ cost ----
   await type('[data-qty-input]', '250,000');
   check('typed quantity syncs the slider', (await evaluate('document.querySelector("[data-qty-range]").value')) === String(require('../../shared/quantity.js').quantityToSlider(250000)));
-  check('cost estimate uses R0.30 × quantity', (await text('[data-cost-total]')) === 'R75,000.00');
+  check('cost estimate uses R0.40 × quantity', (await text('[data-cost-total]')) === 'R100,000.00');
   check('pads = packs: packs box follows typed pads', (await evaluate('document.querySelector("[data-pack-input]").value')) === '25,000');
   check('tally above the estimator shows Pads = and Packs =', (await text('[data-tally-pads]')) === '250,000' && (await text('[data-tally-packs]')) === '25,000');
-  check('"You asked for 25,000 packs at your required price of R3.00 per pack. This comes to R75,000.00"',
-    (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R3.00 per pack.'
-    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R75,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
+  check('"You asked for 25,000 packs at your required price of R4.00 per pack. Your Base-Cost-Quotation comes to R100,000.00"',
+    (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R4.00 per pack.'
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R100,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
   await type('[data-pack-input]', '1,200');
   check('typing packs sets single pads (1,200 packs = 12,000 pads)', (await evaluate('document.querySelector("[data-qty-input]").value')) === '12,000'
-    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R3,600.00');
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R4,800.00');
   await type('[data-qty-input]', '25');
   check('single pads that are not a full pack are shown', (await evaluate('document.querySelector("[data-pack-input]").value')) === '2' && /2 packs \+ 5 single pads/.test(await text('[data-qty-loose]')));
   await type('[data-qty-input]', '250,000');
-  check('price defaults to R0.30 per pad and R3.00 per pack', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.30' && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.00');
-  await type('[data-price-input]', '0.35');
+  check('price starts at R4.00 per pack (R0.40 per pad), the base cost', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.40' && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.00');
+  check('price cannot go below R4.00 per pack', await evaluate('document.querySelector("[data-price-step=\\"-1\\"]").disabled') && (await evaluate('document.querySelector("[data-price-range]").min')) === '40'
+    && /R4\.00 \/ pack/.test(await text('[data-price-min]')));
+  await evaluate('(() => { const i = document.querySelector("[data-pack-price-input]"); i.value = "3.00"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("blur")); })()');
+  check('a typed price below R4.00 per pack goes back to R4.00', (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.00');
+  await type('[data-price-input]', '0.45');
   check('typed price per pad updates slider, price per pack and total',
-    (await evaluate('document.querySelector("[data-price-range]").value')) === '35'
-    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.50'
-    && (await text('[data-cost-total]')) === 'R87,500.00');
-  await type('[data-pack-price-input]', '4.00');
-  check('typed price per pack sets the price per pad', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.40' && (await text('[data-cost-total]')) === 'R100,000.00');
-  await evaluate('(() => { const r = document.querySelector("[data-price-range]"); r.value = "25"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
+    (await evaluate('document.querySelector("[data-price-range]").value')) === '45'
+    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.50'
+    && (await text('[data-cost-total]')) === 'R112,500.00');
+  await type('[data-pack-price-input]', '5.00');
+  check('typed price per pack sets the price per pad', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.50' && (await text('[data-cost-total]')) === 'R125,000.00');
+  await evaluate('(() => { const r = document.querySelector("[data-price-range]"); r.value = "60"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
   check('dragging the price updates both inputs',
-    (await evaluate('document.querySelector("[data-price-input]").value')) === '0.25'
-    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '2.50');
+    (await evaluate('document.querySelector("[data-price-input]").value')) === '0.60'
+    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '6.00');
   await type('[data-pack-input]', '4,050');
-  await type('[data-pack-price-input]', '3.50');
-  check('4,050 packs at R3.50 a pack comes to R14,175.00', (await text('.cost-result-kicker')) === 'You asked for 4,050 packs at your required price of R3.50 per pack.'
-    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R14,175.00');
+  await type('[data-pack-price-input]', '4.50');
+  check('4,050 packs at R4.50 a pack comes to R18,225.00', (await text('.cost-result-kicker')) === 'You asked for 4,050 packs at your required price of R4.50 per pack.'
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R18,225.00');
   await type('[data-qty-input]', '250,000');
-  await type('[data-price-input]', '0.30');
+  await type('[data-price-input]', '0.40');
   check('visualiser shows the pallet tier', (await evaluate('document.querySelector("[data-visual-tier]").dataset.tier')) === 'pallet');
   check('pallet tier shows the supplied photo', await waitFor('(() => { const i = document.querySelector("[data-visual-tier] img"); return !!i && /pallets\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0; })()'));
   check('cost estimator contains no imagery', (await evaluate('document.querySelector("#cost-title").closest("section").querySelectorAll("img,svg").length')) === 0);
@@ -297,8 +303,8 @@ try {
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
   check('draft captured stickers, delivery point and qualifying answer', draft?.requirements.packaging && draft?.requirements.delivery && draft?.requirements.deliveryPoint === 'Polokwane district depot' && draft?.requirements.leadType === 'tender-secured');
   check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot');
-  check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R7,500.00');
-  check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R3.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
+  check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R10,000.00');
+  check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R4.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
 
   // ---- Going back to adjust keeps the same draft ----
   await type('[data-qty-input]', '40000');

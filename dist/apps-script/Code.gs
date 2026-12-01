@@ -11,7 +11,7 @@
 /*
  * PureLine Hygiene pricing configuration — the single source of pricing for the estimator and the server.
  *
- * Only the R0.30 (thirty cents) starting price per pad is confirmed. The bulk tiers below are
+ * Our base cost is R4.00 per pack of 10 (R0.40 per pad). The bulk tiers below are
  * PLACEHOLDERS awaiting management approval: every tier currently uses the starting price, so no
  * discount is advertised. To approve a tier, set its unitPriceCents and change approved to true.
  * The server recalculates every estimate from this file; prices sent by the browser are ignored.
@@ -23,15 +23,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const STARTING_UNIT_PRICE_CENTS = 30; // R0.30 per pad
+  const STARTING_UNIT_PRICE_CENTS = 40; // R0.40 per pad = R4.00 per pack of 10 (our base cost)
 
   const PRICING_TIERS = Object.freeze(
     [
-      { id: 'standard', label: 'Standard supply', minQuantity: 1, maxQuantity: 9999, unitPriceCents: 30, approved: true },
-      { id: 'volume', label: 'Volume supply', minQuantity: 10000, maxQuantity: 49999, unitPriceCents: 30, approved: false },
-      { id: 'bulk', label: 'Bulk supply', minQuantity: 50000, maxQuantity: 199999, unitPriceCents: 30, approved: false },
-      { id: 'pallet', label: 'Pallet supply', minQuantity: 200000, maxQuantity: 499999, unitPriceCents: 30, approved: false },
-      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 1000000, unitPriceCents: 30, approved: false },
+      { id: 'standard', label: 'Standard supply', minQuantity: 1, maxQuantity: 9999, unitPriceCents: 40, approved: true },
+      { id: 'volume', label: 'Volume supply', minQuantity: 10000, maxQuantity: 49999, unitPriceCents: 40, approved: false },
+      { id: 'bulk', label: 'Bulk supply', minQuantity: 50000, maxQuantity: 199999, unitPriceCents: 40, approved: false },
+      { id: 'pallet', label: 'Pallet supply', minQuantity: 200000, maxQuantity: 499999, unitPriceCents: 40, approved: false },
+      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 1000000, unitPriceCents: 40, approved: false },
     ].map((tier) => Object.freeze(tier))
   );
 
@@ -40,8 +40,8 @@
   // Pads are counted loose and shown as packs of 10.
   const PACK_SIZE = 10;
 
-  // The "price you want" slider (in cents per pad). Range is a placeholder awaiting management approval.
-  const TARGET_PRICE = Object.freeze({ minCents: 10, maxCents: 300, stepCents: 1, defaultCents: STARTING_UNIT_PRICE_CENTS });
+  // The "price you want" slider (in cents per pad). It starts at, and cannot go below, our base cost of R4.00 per pack.
+  const TARGET_PRICE = Object.freeze({ minCents: STARTING_UNIT_PRICE_CENTS, maxCents: 300, stepCents: 1, defaultCents: STARTING_UNIT_PRICE_CENTS });
 
   /** 25 pads -> { packs: 2, loose: 5 } */
   function packsOf(quantity) {
@@ -102,7 +102,7 @@
     };
   }
 
-  /** 3000000 cents -> "R30,000.00"; 30 -> "R0.30" */
+  /** 3000000 cents -> "R30,000.00"; 40 -> "R0.40" */
   function formatRand(cents) {
     const value = Math.round(Number(cents) || 0);
     const sign = value < 0 ? '-' : '';
