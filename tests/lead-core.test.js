@@ -39,7 +39,7 @@ test('edit tokens are random, stored only as hashes and compared safely', () => 
 });
 
 test('requirement validation', () => {
-  const good = { quantity: 5000, targetUnitPriceCents: 30, packaging: true, delivery: false, leadType: 'bulk' };
+  const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: false, leadType: 'own-brand' };
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 5 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 301 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 0.355 }).errors.targetUnitPriceCents);
@@ -48,7 +48,7 @@ test('requirement validation', () => {
   assert.ok(S.validateRequirements({ ...good, quantity: 0 }).errors.quantity);
   assert.ok(S.validateRequirements({ ...good, quantity: 1000001 }).errors.quantity);
   assert.ok(S.validateRequirements({ ...good, quantity: 10.5 }).errors.quantity);
-  assert.ok(S.validateRequirements({ ...good, leadType: 'other' }).errors.leadType);
+  assert.ok(S.validateRequirements({ ...good, leadType: 'not-a-type' }).errors.leadType);
   assert.ok(S.validateRequirements({ ...good, packaging: 'yes' }).errors.packaging);
   assert.equal(S.validateRequirements(null).ok, false);
   // Delivery point is optional, cleaned and length-limited
@@ -56,6 +56,22 @@ test('requirement validation', () => {
   assert.equal(S.validateRequirements({ ...good, deliveryPoint: '  Polokwane\n depot ' }).value.deliveryPoint, 'Polokwane depot');
   assert.ok(S.validateRequirements({ ...good, deliveryPoint: 'x'.repeat(161) }).errors.deliveryPoint);
   assert.ok(S.validateRequirements({ ...good, deliveryPoint: 42 }).errors.deliveryPoint);
+});
+
+test('"Other" needs a short description, kept only for "Other"', () => {
+  const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: false, leadType: 'other' };
+  assert.ok(S.validateRequirements(good).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: ' x ' }).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: 'x'.repeat(81) }).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: 7 }).errors.leadTypeOther);
+  const ok = S.validateRequirements({ ...good, leadTypeOther: '  School governing\n body ' });
+  assert.ok(ok.ok);
+  assert.equal(ok.value.leadTypeOther, 'School governing body');
+  // Ignored for every other option
+  assert.equal(S.validateRequirements({ ...good, leadType: 'procurement', leadTypeOther: 'stray text' }).value.leadTypeOther, '');
+  assert.equal(S.describeLeadType(ok.value, 'register'), 'Other: School governing body');
+  assert.equal(S.describeLeadType(ok.value), 'Other – School governing body');
+  assert.equal(S.describeLeadType({ leadType: 'procurement' }, 'register'), 'Procurement');
 });
 
 test('contact validation: email required, phone recommended but optional, consent required', () => {
@@ -141,7 +157,7 @@ test('submitted enquiries are emailed to the business address and the customer v
   assert.deepEqual(notifier.status(), { googleSheets: true, email: true, businessEmail: 'Nextgeneration.ai7.0@gmail.com', whatsapp: false });
   const lead = {
     id: 'PLH-0000000A', createdAt: 't', submittedAt: 't', status: 'SUBMITTED', consent: { whatsappFollowUp: false },
-    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: 'Durban', leadType: 'bulk' },
+    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: 'Durban', leadType: 'own-brand' },
     contact: { fullName: 'A Buyer', company: '', location: 'Durban', email: 'buyer@example.co.za', phone: '' },
   };
   await notifier.leadEvent('lead.draft_saved', { ...lead, status: 'DRAFT', contact: null });

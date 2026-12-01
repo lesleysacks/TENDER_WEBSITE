@@ -14,7 +14,7 @@ const path = require('node:path');
 const { loadAppsScript } = require('./support/gas-fakes');
 const M = require('../shared/lead-messages');
 
-const REQ = { quantity: 12000, targetUnitPriceCents: 30, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
+const REQ = { quantity: 12000, targetUnitPriceCents: 40, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
 const CONTACT = { fullName: 'Thandi Mokoena', company: 'Thandi Supplies', location: 'Polokwane', email: 'thandi@example.co.za', phone: '082 123 4567', privacyConsent: true, whatsappConsent: false };
 
 function backend() {

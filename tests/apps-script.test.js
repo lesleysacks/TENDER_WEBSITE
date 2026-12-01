@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const { loadAppsScript } = require('./support/gas-fakes');
 const M = require('../shared/lead-messages');
 
-const REQUIREMENTS = { quantity: 12000, targetUnitPriceCents: 30, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
+const REQUIREMENTS = { quantity: 12000, targetUnitPriceCents: 40, packaging: true, delivery: true, deliveryPoint: 'Polokwane depot', leadType: 'tender-secured' };
 const CONTACT = { fullName: 'Thandi Mokoena', company: 'Thandi Supplies', location: 'Polokwane', email: 'thandi@example.co.za', phone: '+27 82 123 4567', privacyConsent: true, whatsappConsent: true };
 
 function ready(options) {
@@ -55,7 +55,7 @@ test('setup builds the tabs, the Leads columns, settings, templates and the dail
   assert.equal(data.cell(5, 16), 'Plain white packs');
   assert.equal(dashboard.getCharts().length, 6);
   assert.deepEqual(dashboard.getCharts().map((c) => c.ranges.map((r) => `${r.row},${r.col},${r.rows},${r.cols}`).join(' ')),
-    ['3,1,7,2', '3,4,5,2', '3,7,7,1 3,8,7,1', '3,7,7,1 3,9,7,1', '3,13,3,2', '3,16,3,2']);
+    ['3,1,7,2', '3,4,7,2', '3,7,7,1 3,8,7,1', '3,7,7,1 3,9,7,1', '3,13,3,2', '3,16,3,2']);
 
   // Running setup again keeps data and does not add a second trigger or new documents.
   const ids = [...t.properties.values()].join();
@@ -73,7 +73,7 @@ test('draft → update → submit, with prices recalculated and both emails sent
   assert.equal(created.status, 200);
   assert.match(created.lead.reference, /^PLH-[0-9A-F]{8}$/);
   assert.equal(created.lead.status, 'DRAFT');
-  assert.equal(created.lead.requirements.targetTotalCents, 360000, 'browser totals are ignored');
+  assert.equal(created.lead.requirements.targetTotalCents, 480000, 'browser totals are ignored');
   assert.equal(t.leads.rowObject(2).Status, 'Draft');
   assert.notEqual(t.leads.rowObject(2)._tokenHash, created.editToken, 'token is stored hashed');
 
@@ -102,7 +102,7 @@ test('draft → update → submit, with prices recalculated and both emails sent
   assert.equal(row.Name, 'Thandi Mokoena');
   assert.equal(row['WhatsApp OK'], 'Yes');
   assert.equal(row['Delivery point'], 'Polokwane depot');
-  assert.equal(row['Customer total'], 7501.5);
+  assert.equal(row['Customer total'], 10002);
   assert.equal(typeof row.Submitted.toISOString, 'function', 'dates are real dates');
 
   assert.equal(t.sent.length, 2);
@@ -158,12 +158,24 @@ test('text that looks like a formula is stored as plain text', () => {
   assert.equal(t.leads.raw[1][nameColumn], `'=HYPERLINK("http://evil")`);
 });
 
+test('"Other" is saved with the customer description, as plain text', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: { ...REQUIREMENTS, leadType: 'other', leadTypeOther: '=IMPORTXML("http://evil")' } });
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  const col = M.REGISTER_COLUMNS.indexOf('Lead Type');
+  assert.equal(t.leads.raw[1][col], 'Other: =IMPORTXML("http://evil")');
+  assert.match(t.sent.map((m) => m.body || m.text || '').join('\n'), /Requirement: Other – =IMPORTXML/);
+  const missing = t.post({ action: 'create', requirements: { ...REQUIREMENTS, leadType: 'other' } });
+  assert.equal(missing.status, 422);
+  assert.ok(missing.errors.leadTypeOther);
+});
+
 test('staff edits survive: status, notes and quote link are never overwritten', () => {
   const t = ready();
   t.properties.set('SHARED_SECRET', 'shh');
   const lead = {
     id: 'PLH-0000000A', status: 'SUBMITTED', createdAt: '2026-11-20T08:00:00.000Z', submittedAt: '2026-11-20T08:05:00.000Z',
-    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: '', leadType: 'bulk' },
+    requirements: { quantity: 100, packs: 10, unitPriceCents: 30, totalCents: 3000, targetUnitPriceCents: 30, targetPackPriceCents: 300, targetTotalCents: 3000, packaging: false, delivery: true, deliveryPoint: '', leadType: 'own-brand' },
     contact: { fullName: 'A Buyer', company: '', location: 'Durban', email: 'buyer@example.co.za', phone: '' },
     consent: { whatsappFollowUp: false },
   };
@@ -215,8 +227,8 @@ test('a quotation is created from the template with every placeholder filled', (
   const text = quote.text();
   assert.doesNotMatch(text, /\{\{/);
   assert.match(text, /12,000 pads \(1,200 packs of 10\)/);
-  assert.match(text, /R0\.30 per pad \(R3\.00 per pack\)/);
-  assert.match(text, /R3,600\.00/);
+  assert.match(text, /R0\.40 per pad \(R4\.00 per pack\)/);
+  assert.match(text, /R4,800\.00/);
   assert.match(text, /Delivery to Polokwane depot/);
   assert.match(text, /First National Bank/);
   assert.equal(t.leads.rowObject(2)['Quote link'], url);

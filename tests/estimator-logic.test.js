@@ -6,19 +6,20 @@ const Q = require('../shared/quantity');
 const P = require('../shared/pricing');
 const V = require('../js/visual-tiers');
 
-test('starting price is R0.30 (thirty cents) per pad', () => {
-  assert.equal(P.STARTING_UNIT_PRICE_CENTS, 30);
-  assert.equal(P.formatRand(30), 'R0.30');
+test('starting price is R0.40 per pad (R4.00 per pack)', () => {
+  assert.equal(P.STARTING_UNIT_PRICE_CENTS, 40);
+  assert.equal(P.formatRand(40 * P.PACK_SIZE), 'R4.00');
+  assert.equal(P.TARGET_PRICE.minCents, 40, 'customers cannot go below R4.00 per pack');
 });
 
 test('estimated total = quantity × unit price, in rand', () => {
   const e = P.estimateSupplyCost(10000);
-  assert.equal(e.unitPriceCents, 30);
-  assert.equal(e.totalCents, 300000);
-  assert.equal(P.formatRand(e.totalCents), 'R3,000.00');
-  assert.equal(P.formatRand(P.estimateSupplyCost(1000000).totalCents), 'R300,000.00');
-  assert.equal(P.formatRand(P.estimateSupplyCost(1).totalCents), 'R0.30');
-  assert.equal(P.formatRand(P.estimateSupplyCost(333).totalCents), 'R99.90');
+  assert.equal(e.unitPriceCents, 40);
+  assert.equal(e.totalCents, 400000);
+  assert.equal(P.formatRand(e.totalCents), 'R4,000.00');
+  assert.equal(P.formatRand(P.estimateSupplyCost(1000000).totalCents), 'R400,000.00');
+  assert.equal(P.formatRand(P.estimateSupplyCost(1).totalCents), 'R0.40');
+  assert.equal(P.formatRand(P.estimateSupplyCost(333).totalCents), 'R133.20');
 });
 
 test('loose pads are shown as packs of 10', () => {
@@ -29,13 +30,13 @@ test('loose pads are shown as packs of 10', () => {
 });
 
 test('price you want: price per pack of 10 and estimated selling price', () => {
-  const e = P.estimateTargetPrice(10000, 35);
-  assert.equal(P.formatRand(e.packPriceCents), 'R3.50');
-  assert.equal(P.formatRand(e.totalCents), 'R3,500.00');
-  assert.equal(P.estimateTargetPrice(0, 35).hasEstimate, false);
-  assert.equal(P.estimateTargetPrice(0, 35).packPriceCents, 350, 'pack price still shown at zero quantity');
-  assert.equal(P.estimateTargetPrice(1000, 5).hasEstimate, false, 'below the slider minimum');
-  assert.equal(P.TARGET_PRICE.defaultCents, 30);
+  const e = P.estimateTargetPrice(10000, 45);
+  assert.equal(P.formatRand(e.packPriceCents), 'R4.50');
+  assert.equal(P.formatRand(e.totalCents), 'R4,500.00');
+  assert.equal(P.estimateTargetPrice(0, 45).hasEstimate, false);
+  assert.equal(P.estimateTargetPrice(0, 45).packPriceCents, 450, 'pack price still shown at zero quantity');
+  assert.equal(P.estimateTargetPrice(1000, 39).hasEstimate, false, 'below R4.00 per pack');
+  assert.equal(P.TARGET_PRICE.defaultCents, 40);
 });
 
 test('typed rand prices are parsed to cents', () => {

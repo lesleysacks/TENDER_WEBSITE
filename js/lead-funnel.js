@@ -27,6 +27,7 @@
     progressSteps: $$('[data-progress-step]'),
     stage1: $('[data-stage1]'),
     leadTypes: $$('input[name="leadType"]'),
+    leadTypeOther: $('[data-lead-type-other]'),
     stage1Error: $('[data-stage1-error]'),
     stage1Success: $('[data-stage1-success]'),
     turnstileBox: $('[data-turnstile]'),
@@ -230,7 +231,12 @@
 
   const selectedLeadType = () => els.leadTypes.find((input) => input.checked)?.value || '';
 
-  const currentRequirements = () => ({ ...estimator.getRequirements(), leadType: selectedLeadType() });
+  // "Other" carries the customer's own description from the text box beside it.
+  const otherText = () => (els.leadTypeOther ? els.leadTypeOther.value : '');
+  const currentRequirements = () => {
+    const leadType = selectedLeadType();
+    return { ...estimator.getRequirements(), leadType, leadTypeOther: leadType === 'other' ? otherText() : '' };
+  };
 
   function renderSummary(requirements) {
     // Server values when available (it recalculates everything); local estimate while a change is saving.
@@ -247,7 +253,7 @@
       : requirements.deliveryPoint
         ? `To ${requirements.deliveryPoint}`
         : 'Required — delivery point to be confirmed';
-    els.summary('leadType').textContent = S.getLeadType(requirements.leadType)?.label || '—';
+    els.summary('leadType').textContent = S.describeLeadType(requirements) || '—';
   }
 
   // ---------- Step 1 ("Which describes you?") lives in the hero: keep a reminder by the Save button ----------
@@ -264,12 +270,17 @@
     if (!step1.status) return;
     const checked = els.leadTypes.find((input) => input.checked);
     step1.status.dataset.state = checked ? 'done' : 'missing';
-    if (checked) step1.answer.textContent = checked.closest('label').textContent.trim();
+    if (checked) {
+      const other = S.cleanText(otherText());
+      step1.answer.textContent = checked.value === 'other'
+        ? (other ? `Other – ${other}` : 'Other (please specify)')
+        : checked.closest('label').textContent.trim();
+    }
     step1.goLabel.textContent = checked ? 'Change' : 'Answer Step 1 now';
   }
 
   /** Scrolls to the Step 1 card, highlights it and puts keyboard focus on the first option. */
-  function goToStep1(highlight) {
+  function goToStep1(highlight, focusTarget) {
     if (!step1.card) return;
     step1.card.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
     if (highlight) {
@@ -277,7 +288,7 @@
       void step1.card.offsetWidth; // restart the nudge
       step1.card.classList.add('needs-answer');
     }
-    const target = els.leadTypes.find((input) => input.checked) || els.leadTypes[0];
+    const target = focusTarget || els.leadTypes.find((input) => input.checked) || els.leadTypes[0];
     setTimeout(() => target && target.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 450);
   }
 
@@ -297,6 +308,11 @@
       if (check.errors.leadType) {
         showStage1Error('Choose what best describes you in Step 1 (we have taken you there), then save again.');
         goToStep1(true);
+        return;
+      }
+      if (check.errors.leadTypeOther) {
+        showStage1Error('Tell us what describes you under "Other" in Step 1 (we have taken you there), then save again.');
+        goToStep1(true, els.leadTypeOther);
         return;
       }
       if (check.errors.deliveryPoint) return showStage1Error(check.errors.deliveryPoint, $('[data-req="deliveryPoint"]'));
@@ -356,8 +372,11 @@
   function scheduleSync() {
     if (stage !== 'draft') return;
     const requirements = currentRequirements();
-    if (!S.validateRequirements(requirements).ok) {
-      setSyncStatus('error', 'Choose a quantity of at least 1 pad to keep your draft up to date.');
+    const syncCheck = S.validateRequirements(requirements);
+    if (!syncCheck.ok) {
+      setSyncStatus('error', syncCheck.errors.leadTypeOther
+        ? 'Tell us what describes you under "Other" in Step 1 to keep your draft up to date.'
+        : 'Choose a quantity of at least 1 pad to keep your draft up to date.');
       pendingSync = true;
       clearTimeout(syncTimer);
       return;
@@ -535,10 +554,34 @@
     input.addEventListener('change', () => {
       showStage1Error('');
       document.getElementById('lead-type')?.classList.remove('needs-answer');
+      if (els.leadTypeOther) {
+        if (input.value === 'other' && input.checked) els.leadTypeOther.focus();
+        else if (input.checked) els.leadTypeOther.value = '';
+      }
       renderStep1Status();
       scheduleSync();
     })
   );
+  // Clicking or typing in the "Other" box chooses "Other".
+  if (els.leadTypeOther) {
+    const otherRadio = els.leadTypes.find((input) => input.value === 'other');
+    const chooseOther = () => {
+      if (otherRadio && !otherRadio.checked) {
+        otherRadio.checked = true;
+        showStage1Error('');
+        document.getElementById('lead-type')?.classList.remove('needs-answer');
+      }
+    };
+    els.leadTypeOther.addEventListener('focus', () => {
+      chooseOther();
+      renderStep1Status();
+    });
+    els.leadTypeOther.addEventListener('input', () => {
+      chooseOther();
+      renderStep1Status();
+      scheduleSync();
+    });
+  }
   estimator.subscribe(scheduleSync);
   els.form.addEventListener('submit', submitEnquiry);
   els.editRequirements.addEventListener('click', () => {
@@ -566,6 +609,7 @@
       els.leadTypes.forEach((input) => {
         input.checked = input.value === lead.requirements.leadType;
       });
+      if (els.leadTypeOther) els.leadTypeOther.value = lead.requirements.leadTypeOther || '';
       renderStep1Status();
       enterDraftStage(lead);
       pendingSync = false;

@@ -165,26 +165,30 @@ try {
   await shotElement('section-credentials', '.credentials');
 
   // ---- Hero ----
-  check('hero heading', (await text('h1')) === 'Congratulations on securing your tender!');
+  check('hero heading', (await text('h1')) === 'World-Class Sanitary Pad Manufacturing right on Your doorstep');
   check('nav has Calculator and FAQs only',
     (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.textContent.trim()).join("|")')) === 'Calculator|FAQs');
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
-  await click('.cta-row a.btn-primary');
-  check('"Calculate Your Supply" goes to the estimator', await waitFor('location.hash === "#calculator"'));
-  await click('.cta-row a.btn-outline');
-  check('"Request a Quote" goes to the guided quantity step', await waitFor('location.hash === "#quantity-step"'));
-  check('hero sub-heading says specialist manufacturers & suppliers of feminine hygiene products', (await text('.hero-sub')) === 'Specialist manufacturers & suppliers of Feminine Hygiene Products.'
-    && (await text('.hero-text')) === 'We are geared to supply quantities that meet your needs.'
-    && (await text('.cta-row a.btn-outline')) === 'Request a Quote');
+  check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
+  check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
+    && (await text('.hero-text')) === "Let's get you started."
+    && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
+    && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
     && (await text('#lead-type .hero-question')) === 'Tick the box that best describes you.' && (await text('#lead-type .hero-choose')) === 'Choose one');
   check('booking disclaimer removed from the hero', !(await evaluate('!!document.querySelector(".hero-note")')));
-  check('"Which describes you?" options sit in the hero', (await evaluate('document.querySelectorAll(".hero input[name=leadType]").length')) === 4
-    && (await evaluate('document.querySelectorAll("input[name=leadType]").length')) === 4);
+  check('six Step 1 options in the hero, each with its own value', (await evaluate('document.querySelectorAll(".hero input[name=leadType]").length')) === 6
+    && (await evaluate('[...document.querySelectorAll("input[name=leadType]")].map(i => i.value).join("|")')) === 'tender-secured|tender-preparing|organisation|own-brand|procurement|other');
+  const step1Fits = () => evaluate('(() => { const card = document.getElementById("lead-type").getBoundingClientRect(); const tiles = [...document.querySelectorAll(".hero-option")]; const rows = new Set(tiles.map(e => Math.round(e.getBoundingClientRect().top))); const labels = [...document.querySelectorAll(".hero-option > span, .hero-other-choice > span")]; const oneLine = labels.every(l => l.scrollWidth <= l.clientWidth + 1 && l.getBoundingClientRect().height < 30); const inside = tiles.every(t => { const r = t.getBoundingClientRect(); return r.left >= card.left && r.right <= card.right + 0.5; }); return { rows: rows.size, oneLine, inside, bottom: Math.round(card.bottom) }; })()');
+  await viewport(1366, 768);
+  await evaluate('scrollTo(0, 0)');
+  const fit = await step1Fits();
+  check('Step 1 at 1366×768: 2 columns × 3 rows, every label on one line inside the box, whole box in view', fit.rows === 3 && fit.oneLine && fit.inside && fit.bottom <= 768);
+  check('"Other" has a text box next to it', await evaluate('(() => { const o = document.querySelector(".hero-option-other"); const i = o && o.querySelector("[data-lead-type-other]"); const r = o.querySelector("input[type=radio]"); return !!i && r.value === "other" && Math.abs(i.getBoundingClientRect().top - r.getBoundingClientRect().top) < 20 && i.getBoundingClientRect().left > r.getBoundingClientRect().right; })()'));
+  await viewport(1366, 900);
   check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
-  check('credentials show the B-BBEE and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src); })()'));
-  check('note: pads packed in sealed bags of 10', (await text('.cred-pack-note')) === 'Pads are packed in sealed bags containing 10 pads each.');
-  check('estimator header and Step 01 ask for packs of ten', (await text('.est-tagline')) === "Let's get going! Tell us what you need:" && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
+  check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
   check('packs box comes first, before single pads', await evaluate('(() => { const boxes = [...document.querySelectorAll(".qty-equation .qty-box")]; return !!boxes[0].querySelector("[data-pack-input]") && !!boxes[1].querySelector("[data-qty-input]"); })()'));
   check('price per pack comes first, before price per pad', await evaluate('(() => { const c = [...document.querySelectorAll(".price-pair .price-control")]; return !!c[0].querySelector("[data-pack-price-input]") && !!c[1].querySelector("[data-price-input]"); })()'));
   check('our starting-price hint and tier note are gone', !(await evaluate('!!document.querySelector("#price-hint, [data-cost-tier-note], [data-cost-unit]")')));
@@ -194,36 +198,40 @@ try {
   // ---- Quantity ↔ slider ↔ visualiser ↔ cost ----
   await type('[data-qty-input]', '250,000');
   check('typed quantity syncs the slider', (await evaluate('document.querySelector("[data-qty-range]").value')) === String(require('../../shared/quantity.js').quantityToSlider(250000)));
-  check('cost estimate uses R0.30 × quantity', (await text('[data-cost-total]')) === 'R75,000.00');
+  check('cost estimate uses R0.40 × quantity', (await text('[data-cost-total]')) === 'R100,000.00');
   check('pads = packs: packs box follows typed pads', (await evaluate('document.querySelector("[data-pack-input]").value')) === '25,000');
   check('tally above the estimator shows Pads = and Packs =', (await text('[data-tally-pads]')) === '250,000' && (await text('[data-tally-packs]')) === '25,000');
-  check('"You asked for 25,000 packs at your required price of R3.00 per pack. This comes to R75,000.00"',
-    (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R3.00 per pack.'
-    && (await text('.cost-result-main')) === 'This comes to R75,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
+  check('"You asked for 25,000 packs at your required price of R4.00 per pack. Your Base-Cost-Quotation comes to R100,000.00"',
+    (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R4.00 per pack.'
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R100,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
   await type('[data-pack-input]', '1,200');
   check('typing packs sets single pads (1,200 packs = 12,000 pads)', (await evaluate('document.querySelector("[data-qty-input]").value')) === '12,000'
-    && (await text('.cost-result-main')) === 'This comes to R3,600.00');
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R4,800.00');
   await type('[data-qty-input]', '25');
   check('single pads that are not a full pack are shown', (await evaluate('document.querySelector("[data-pack-input]").value')) === '2' && /2 packs \+ 5 single pads/.test(await text('[data-qty-loose]')));
   await type('[data-qty-input]', '250,000');
-  check('price defaults to R0.30 per pad and R3.00 per pack', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.30' && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.00');
-  await type('[data-price-input]', '0.35');
+  check('price starts at R4.00 per pack (R0.40 per pad), the base cost', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.40' && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.00');
+  check('price cannot go below R4.00 per pack', await evaluate('document.querySelector("[data-price-step=\\"-1\\"]").disabled') && (await evaluate('document.querySelector("[data-price-range]").min')) === '40'
+    && /R4\.00 \/ pack/.test(await text('[data-price-min]')));
+  await evaluate('(() => { const i = document.querySelector("[data-pack-price-input]"); i.value = "3.00"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("blur")); })()');
+  check('a typed price below R4.00 per pack goes back to R4.00', (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.00');
+  await type('[data-price-input]', '0.45');
   check('typed price per pad updates slider, price per pack and total',
-    (await evaluate('document.querySelector("[data-price-range]").value')) === '35'
-    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.50'
-    && (await text('[data-cost-total]')) === 'R87,500.00');
-  await type('[data-pack-price-input]', '4.00');
-  check('typed price per pack sets the price per pad', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.40' && (await text('[data-cost-total]')) === 'R100,000.00');
-  await evaluate('(() => { const r = document.querySelector("[data-price-range]"); r.value = "25"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
+    (await evaluate('document.querySelector("[data-price-range]").value')) === '45'
+    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '4.50'
+    && (await text('[data-cost-total]')) === 'R112,500.00');
+  await type('[data-pack-price-input]', '5.00');
+  check('typed price per pack sets the price per pad', (await evaluate('document.querySelector("[data-price-input]").value')) === '0.50' && (await text('[data-cost-total]')) === 'R125,000.00');
+  await evaluate('(() => { const r = document.querySelector("[data-price-range]"); r.value = "60"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
   check('dragging the price updates both inputs',
-    (await evaluate('document.querySelector("[data-price-input]").value')) === '0.25'
-    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '2.50');
+    (await evaluate('document.querySelector("[data-price-input]").value')) === '0.60'
+    && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '6.00');
   await type('[data-pack-input]', '4,050');
-  await type('[data-pack-price-input]', '3.50');
-  check('4,050 packs at R3.50 a pack comes to R14,175.00', (await text('.cost-result-kicker')) === 'You asked for 4,050 packs at your required price of R3.50 per pack.'
-    && (await text('.cost-result-main')) === 'This comes to R14,175.00');
+  await type('[data-pack-price-input]', '4.50');
+  check('4,050 packs at R4.50 a pack comes to R18,225.00', (await text('.cost-result-kicker')) === 'You asked for 4,050 packs at your required price of R4.50 per pack.'
+    && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R18,225.00');
   await type('[data-qty-input]', '250,000');
-  await type('[data-price-input]', '0.30');
+  await type('[data-price-input]', '0.40');
   check('visualiser shows the pallet tier', (await evaluate('document.querySelector("[data-visual-tier]").dataset.tier')) === 'pallet');
   check('pallet tier shows the supplied photo', await waitFor('(() => { const i = document.querySelector("[data-visual-tier] img"); return !!i && /pallets\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0; })()'));
   check('cost estimator contains no imagery', (await evaluate('document.querySelector("#cost-title").closest("section").querySelectorAll("img,svg").length')) === 0);
@@ -253,7 +261,8 @@ try {
 
   // ---- Requirements + Stage 1 ----
   await type('[data-qty-input]', '25000');
-  check('packaging explains sticker customisation at extra cost', (await text('.pack-text')) === 'Packs can be customised using stickers to suit your requirements. This is an additional cost and varies according to the level of customization you require.'
+  check('packaging and delivery wording', (await text('.pack-text')) === 'The cost to customize your pack will depend on your individual needs.'
+    && (await text('#delivery-hint')) === 'We will provide a list of our trusted transporters for you to choose from.'
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
   await click('[data-req="packaging"]');
   await click('[data-req="collect"]');
@@ -268,6 +277,20 @@ try {
   check('missing Step 1: the page takes the customer to the question', await waitFor('(() => { const r = document.getElementById("lead-type").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && document.activeElement.name === "leadType"; })()', 3000));
   check('progress starts at 0%', /^0%/.test(await text('[data-progress-text]')));
 
+  // ---- "Other" needs a description ----
+  await click('input[name="leadType"][value="other"]');
+  check('choosing Other puts the cursor in its text box', await evaluate('document.activeElement === document.querySelector("[data-lead-type-other]")'));
+  await click('[data-save-draft]');
+  check('Other without a description is not saved', await waitFor('/describes you under "Other"/.test(document.querySelector("[data-stage1-error]").textContent)', 3000) && store.list().length === 0);
+  await type('[data-lead-type-other]', 'School governing body');
+  check('the Save reminder shows the Other description', (await text('[data-step1-answer]')) === 'Other – School governing body');
+  await click('input[name="leadType"][value="procurement"]');
+  check('picking another option clears the Other box', (await evaluate('document.querySelector("[data-lead-type-other]").value')) === '');
+  await type('[data-lead-type-other]', 'Clinic');
+  check('typing in the Other box selects Other', await evaluate('document.querySelector("input[name=leadType][value=other]").checked'));
+  await type('[data-lead-type-other]', 'School governing body');
+  await shotElement('section-step1-other', '#lead-type');
+
   await click('input[name="leadType"][value="tender-secured"]');
   check('answered Step 1 shows next to Save', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'done'
     && (await text('[data-step1-answer]')) === 'Secured a tender');
@@ -280,8 +303,8 @@ try {
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
   check('draft captured stickers, delivery point and qualifying answer', draft?.requirements.packaging && draft?.requirements.delivery && draft?.requirements.deliveryPoint === 'Polokwane district depot' && draft?.requirements.leadType === 'tender-secured');
   check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot');
-  check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R7,500.00');
-  check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R3.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
+  check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R10,000.00');
+  check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R4.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
 
   // ---- Going back to adjust keeps the same draft ----
   await type('[data-qty-input]', '40000');
@@ -325,7 +348,7 @@ try {
   const faqCount = await evaluate('document.querySelectorAll(".faq-category details").length');
   check('FAQ page keeps a short, categorised list', faqCount >= 15 && faqCount <= 25 && (await evaluate('document.querySelectorAll(".faq-category").length')) === 6, `${faqCount} questions`);
   check('FAQ privacy answer gives the contact email', await evaluate('!!document.querySelector("#privacy a[href=\\"mailto:Nextgeneration.ai7.0@gmail.com\\"]")'));
-  check('FAQ page links back to the landing page', await evaluate('!!document.querySelector(".back-link a[href=\\"index.html\\"]")'));
+  check('FAQ page links back to the landing page', await evaluate('!!document.querySelector(".back-link a[href=\\"./\\"]")'));
   await click('.faq-category details summary');
   check('FAQ accordion opens', await evaluate('document.querySelector(".faq-category details").open'));
   await screenshot('desktop-faq');

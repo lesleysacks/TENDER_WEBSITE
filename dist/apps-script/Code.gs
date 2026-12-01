@@ -11,7 +11,7 @@
 /*
  * PureLine Hygiene pricing configuration — the single source of pricing for the estimator and the server.
  *
- * Only the R0.30 (thirty cents) starting price per pad is confirmed. The bulk tiers below are
+ * Our base cost is R4.00 per pack of 10 (R0.40 per pad). The bulk tiers below are
  * PLACEHOLDERS awaiting management approval: every tier currently uses the starting price, so no
  * discount is advertised. To approve a tier, set its unitPriceCents and change approved to true.
  * The server recalculates every estimate from this file; prices sent by the browser are ignored.
@@ -23,15 +23,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const STARTING_UNIT_PRICE_CENTS = 30; // R0.30 per pad
+  const STARTING_UNIT_PRICE_CENTS = 40; // R0.40 per pad = R4.00 per pack of 10 (our base cost)
 
   const PRICING_TIERS = Object.freeze(
     [
-      { id: 'standard', label: 'Standard supply', minQuantity: 1, maxQuantity: 9999, unitPriceCents: 30, approved: true },
-      { id: 'volume', label: 'Volume supply', minQuantity: 10000, maxQuantity: 49999, unitPriceCents: 30, approved: false },
-      { id: 'bulk', label: 'Bulk supply', minQuantity: 50000, maxQuantity: 199999, unitPriceCents: 30, approved: false },
-      { id: 'pallet', label: 'Pallet supply', minQuantity: 200000, maxQuantity: 499999, unitPriceCents: 30, approved: false },
-      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 1000000, unitPriceCents: 30, approved: false },
+      { id: 'standard', label: 'Standard supply', minQuantity: 1, maxQuantity: 9999, unitPriceCents: 40, approved: true },
+      { id: 'volume', label: 'Volume supply', minQuantity: 10000, maxQuantity: 49999, unitPriceCents: 40, approved: false },
+      { id: 'bulk', label: 'Bulk supply', minQuantity: 50000, maxQuantity: 199999, unitPriceCents: 40, approved: false },
+      { id: 'pallet', label: 'Pallet supply', minQuantity: 200000, maxQuantity: 499999, unitPriceCents: 40, approved: false },
+      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 1000000, unitPriceCents: 40, approved: false },
     ].map((tier) => Object.freeze(tier))
   );
 
@@ -40,8 +40,8 @@
   // Pads are counted loose and shown as packs of 10.
   const PACK_SIZE = 10;
 
-  // The "price you want" slider (in cents per pad). Range is a placeholder awaiting management approval.
-  const TARGET_PRICE = Object.freeze({ minCents: 10, maxCents: 300, stepCents: 1, defaultCents: STARTING_UNIT_PRICE_CENTS });
+  // The "price you want" slider (in cents per pad). It starts at, and cannot go below, our base cost of R4.00 per pack.
+  const TARGET_PRICE = Object.freeze({ minCents: STARTING_UNIT_PRICE_CENTS, maxCents: 300, stepCents: 1, defaultCents: STARTING_UNIT_PRICE_CENTS });
 
   /** 25 pads -> { packs: 2, loose: 5 } */
   function packsOf(quantity) {
@@ -102,7 +102,7 @@
     };
   }
 
-  /** 3000000 cents -> "R30,000.00"; 30 -> "R0.30" */
+  /** 3000000 cents -> "R30,000.00"; 40 -> "R0.40" */
   function formatRand(cents) {
     const value = Math.round(Number(cents) || 0);
     const sign = value < 0 ? '-' : '';
@@ -154,13 +154,15 @@
     [
       { value: 'tender-secured', label: 'I have secured a government tender.', registerLabel: 'Tender' },
       { value: 'tender-preparing', label: 'I am preparing a tender submission.', registerLabel: 'Preparation' },
-      { value: 'organisation', label: 'I represent an organisation.', registerLabel: 'Organisation' },
-      { value: 'bulk', label: 'I am enquiring for bulk supply.', registerLabel: 'Bulk' },
+      { value: 'organisation', label: 'I represent an NGO, charity or institution.', registerLabel: 'NGO / Institution' },
+      { value: 'own-brand', label: 'I want to develop my own brand.', registerLabel: 'Own brand' },
+      { value: 'procurement', label: 'I am a procurement officer.', registerLabel: 'Procurement' },
+      { value: 'other', label: 'Other.', registerLabel: 'Other' },
     ].map((type) => Object.freeze(type))
   );
 
   const MAX_QUANTITY = 1000000;
-  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160 });
+  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80 });
 
   // Trim, drop control characters and collapse internal whitespace.
   function cleanText(value) {
@@ -170,6 +172,19 @@
 
   function getLeadType(value) {
     return LEAD_TYPES.find((type) => type.value === value) || null;
+  }
+
+  /**
+   * How a lead type is shown. For "Other", the customer's own words are added:
+   * register → "Other: School governing body", label → "Other – School governing body".
+   */
+  function describeLeadType(requirements, form) {
+    const req = requirements || {};
+    const type = getLeadType(req.leadType);
+    if (!type) return '';
+    const other = req.leadType === 'other' ? cleanText(req.leadTypeOther) : '';
+    if (form === 'register') return other ? `Other: ${other}` : type.registerLabel;
+    return other ? `Other – ${other}` : type.label;
   }
 
   function validateRequirements(input) {
@@ -192,6 +207,15 @@
     }
     const deliveryPoint = cleanText(source.deliveryPoint);
     if (deliveryPoint.length > LIMITS.deliveryPoint) errors.deliveryPoint = 'Delivery point is too long.';
+    // "Other" must say what the customer is; the text is kept only for "Other".
+    if (source.leadTypeOther !== undefined && source.leadTypeOther !== null && typeof source.leadTypeOther !== 'string') {
+      errors.leadTypeOther = 'Your description must be text.';
+    }
+    const leadTypeOther = source.leadType === 'other' ? cleanText(source.leadTypeOther) : '';
+    if (source.leadType === 'other' && !errors.leadTypeOther) {
+      if (leadTypeOther.length < 2) errors.leadTypeOther = 'Tell us what describes you under "Other".';
+      else if (leadTypeOther.length > LIMITS.leadTypeOther) errors.leadTypeOther = 'Please keep your description under 80 characters.';
+    }
 
     const ok = Object.keys(errors).length === 0;
     return {
@@ -205,6 +229,7 @@
             delivery: source.delivery,
             deliveryPoint,
             leadType: source.leadType,
+            leadTypeOther,
           }
         : null,
     };
@@ -260,6 +285,7 @@
     LIMITS,
     cleanText,
     getLeadType,
+    describeLeadType,
     validateRequirements,
     validateContact,
   });
@@ -303,7 +329,6 @@
   const yesNo = (value) => (value ? 'Yes' : 'No');
   const rands = (cents) => (typeof cents === 'number' && isFinite(cents) ? Math.round(cents) / 100 : '');
   const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const leadTypeOf = (value) => Schema.getLeadType(value) || { label: '', registerLabel: '' };
   const tierLabel = (id) => {
     const tier = Pricing.PRICING_TIERS.find((t) => t.id === id);
     return tier ? tier.label : '';
@@ -329,7 +354,7 @@
       Email: contact.email || '',
       Phone: contact.phone || '',
       'WhatsApp OK': lead.contact ? yesNo(consent.whatsappFollowUp) : '',
-      'Lead Type': leadTypeOf(req.leadType).registerLabel,
+      'Lead Type': Schema.describeLeadType(req, 'register'),
       'Quantity (pads)': quantity,
       'Packs of 10': req.packs != null ? req.packs : Math.floor(quantity / Pricing.PACK_SIZE),
       'Single pads': quantity % Pricing.PACK_SIZE,
@@ -358,7 +383,7 @@
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Stickers/decals on packs: ${yesNo(req.packaging)}`,
       `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'}` : 'customer will collect'}`,
-      `Requirement: ${leadTypeOf(req.leadType).label}`,
+      `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }
 
@@ -400,7 +425,7 @@
         'Thank you for choosing PureLine Hygiene. Your enquiry has been received and will be reviewed by our team.',
         `Your reference number is ${lead.id}.`,
         '',
-        'This is a quote request, not a confirmed order. We will contact you regarding your requirements.',
+        'This is a quote request, not a confirmed order. We will contact you with your Base-Cost-Quotation (BCQ).',
         `Questions? Reply to this email or write to ${contactAddress}, quoting ${lead.id}.`,
         '',
         describeRequirements(lead),
@@ -607,6 +632,7 @@ function priceRequirements_(value) {
     delivery: value.delivery,
     deliveryPoint: value.deliveryPoint || '',
     leadType: value.leadType,
+    leadTypeOther: value.leadTypeOther || '',
   };
 }
 
@@ -1536,8 +1562,10 @@ function setupDashboard_(sheet, links) {
     ['', '', 'Value at our prices', '=SUMIFS(' + L + 'S:S,' + notDraft + ')'],
     ['', '', 'Secured tenders', '=COUNTIFS(' + L + 'K:K,"Tender",' + notDraft + ')'],
     ['', '', 'Preparing tenders', '=COUNTIFS(' + L + 'K:K,"Preparation",' + notDraft + ')'],
-    ['', '', 'Organisations', '=COUNTIFS(' + L + 'K:K,"Organisation",' + notDraft + ')'],
-    ['', '', 'Bulk supply', '=COUNTIFS(' + L + 'K:K,"Bulk",' + notDraft + ')'],
+    ['', '', 'NGOs / institutions', '=COUNTIFS(' + L + 'K:K,"NGO / Institution",' + notDraft + ')'],
+    ['', '', 'Own brand', '=COUNTIFS(' + L + 'K:K,"Own brand",' + notDraft + ')'],
+    ['', '', 'Procurement officers', '=COUNTIFS(' + L + 'K:K,"Procurement",' + notDraft + ')'],
+    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other*",' + notDraft + ')'],
     ['', '', '', ''],
     ['LATEST 10 SUBMITTED ENQUIRIES', '', '', ''],
   ];
@@ -1573,7 +1601,7 @@ var CHART_COLORS = ['#2f6f68', '#d9a441', '#14232a', '#9fd8cf', '#b5472f', '#7a8
 /** Cell blocks on "Chart data" (row 3 headers, data below). Shared by setupChartData_ and setupCharts_. */
 var CHART_BLOCKS = {
   status: { range: 'A3:B9' },
-  type: { range: 'D3:E7' },
+  type: { range: 'D3:E9' },
   monthly: { range: 'G3:K9' },
   delivery: { range: 'M3:N5' },
   stickers: { range: 'P3:Q5' },
@@ -1583,13 +1611,15 @@ function chartDataRows_() {
   var L = "'" + CONFIG.SHEETS.leads + "'!";
   var notDraft = L + 'B:B,"<>Draft",' + L + 'A:A,"<>"';
   var statuses = ['Submitted', 'Under Review', 'Contacted', 'Quoted', 'Won', 'Lost'];
-  var types = ['Tender', 'Preparation', 'Organisation', 'Bulk'];
+  var types = ['Tender', 'Preparation', 'NGO / Institution', 'Own brand', 'Procurement', 'Other'];
   var blocks = {};
   blocks.status = [['Status', 'Enquiries']].concat(statuses.map(function (label, i) {
     return [label, '=COUNTIF(' + L + 'B:B,A' + (4 + i) + ')'];
   }));
   blocks.type = [['Customer type', 'Enquiries']].concat(types.map(function (label, i) {
-    return [label, '=COUNTIFS(' + L + 'K:K,D' + (4 + i) + ',' + notDraft + ')'];
+    // "Other" rows read "Other: <what the customer typed>", so match them with a wildcard.
+    var criterion = 'D' + (4 + i) + (label === 'Other' ? '&"*"' : '');
+    return [label, '=COUNTIFS(' + L + 'K:K,' + criterion + ',' + notDraft + ')'];
   }));
   blocks.monthly = [['Month', 'Enquiries', 'Pads requested', 'Value (customer prices)', 'Value (our prices)']];
   for (var m = 0; m < 6; m += 1) {
@@ -1655,7 +1685,7 @@ function setupCharts_(dashboard, data) {
   };
   [
     pie('A3:B9', 'Enquiries by status', 0),
-    pie('D3:E7', 'Enquiries by customer type', 1),
+    pie(CHART_BLOCKS.type.range, 'Enquiries by customer type', 1),
     columns(['G3:G9', 'H3:H9'], 'Enquiries per month', 2),
     columns(['G3:G9', 'I3:I9'], 'Pads requested per month', 3),
     pie('M3:N5', 'Delivery or collection', 4),

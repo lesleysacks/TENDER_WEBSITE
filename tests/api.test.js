@@ -10,7 +10,7 @@ const { FileLeadStore } = require('../server/lead-store');
 const { createLeadService } = require('../server/lead-service');
 
 const ROOT = path.resolve(__dirname, '..');
-const REQUIREMENTS = { quantity: 25000, targetUnitPriceCents: 35, packaging: true, delivery: true, leadType: 'tender-secured' };
+const REQUIREMENTS = { quantity: 25000, targetUnitPriceCents: 45, packaging: true, delivery: true, leadType: 'tender-secured' };
 const CONTACT = {
   fullName: 'Thandi Mokoena',
   company: 'Example Municipality Supplier (Pty) Ltd',
@@ -65,13 +65,13 @@ test('full two-stage journey: draft (50%) then submission (100%)', async (t) => 
   const { lead, editToken } = created.json;
   assert.match(lead.reference, /^PLH-[0-9A-F]{8}$/);
   assert.equal(lead.status, 'DRAFT');
-  assert.equal(lead.requirements.unitPriceCents, 30);
-  assert.equal(lead.requirements.totalCents, 750000);
-  // Customer's chosen price: R0.35 per pad → R3.50 per pack of 10 → 25,000 × R0.35 = R8,750.00
+  assert.equal(lead.requirements.unitPriceCents, 40);
+  assert.equal(lead.requirements.totalCents, 1000000);
+  // Customer's chosen price: R0.45 per pad → R4.50 per pack of 10 → 25,000 × R0.45 = R11,250.00
   assert.equal(lead.requirements.packs, 2500);
-  assert.equal(lead.requirements.targetUnitPriceCents, 35);
-  assert.equal(lead.requirements.targetPackPriceCents, 350);
-  assert.equal(lead.requirements.targetTotalCents, 875000);
+  assert.equal(lead.requirements.targetUnitPriceCents, 45);
+  assert.equal(lead.requirements.targetPackPriceCents, 450);
+  assert.equal(lead.requirements.targetTotalCents, 1125000);
   assert.ok(editToken);
 
   const stored = app.store.get(lead.reference);
@@ -88,7 +88,7 @@ test('full two-stage journey: draft (50%) then submission (100%)', async (t) => 
   });
   assert.equal(patched.status, 200);
   assert.equal(patched.json.lead.requirements.deliveryPoint, 'Polokwane depot');
-  assert.equal(patched.json.lead.requirements.totalCents, 1200000);
+  assert.equal(patched.json.lead.requirements.totalCents, 1600000);
 
   // Draft can be restored after a refresh.
   const restored = await app.call('GET', `/api/leads/${lead.reference}`, { token: editToken });
@@ -286,7 +286,7 @@ test('static site is served; lead data and server code are not', async (t) => {
 
   const home = await app.call('GET', '/');
   assert.equal(home.status, 200);
-  assert.match(home.text, /Congratulations on securing your tender!/);
+  assert.match(home.text, /World-Class Sanitary Pad Manufacturing right on Your doorstep/);
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
   assert.equal((await app.call('GET', '/faq.html')).status, 200);
