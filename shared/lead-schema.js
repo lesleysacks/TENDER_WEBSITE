@@ -32,7 +32,7 @@
   );
 
   const MAX_QUANTITY = 1000000;
-  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160 });
+  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80 });
 
   // Trim, drop control characters and collapse internal whitespace.
   function cleanText(value) {
@@ -42,6 +42,19 @@
 
   function getLeadType(value) {
     return LEAD_TYPES.find((type) => type.value === value) || null;
+  }
+
+  /**
+   * How a lead type is shown. For "Other", the customer's own words are added:
+   * register → "Other: School governing body", label → "Other – School governing body".
+   */
+  function describeLeadType(requirements, form) {
+    const req = requirements || {};
+    const type = getLeadType(req.leadType);
+    if (!type) return '';
+    const other = req.leadType === 'other' ? cleanText(req.leadTypeOther) : '';
+    if (form === 'register') return other ? `Other: ${other}` : type.registerLabel;
+    return other ? `Other – ${other}` : type.label;
   }
 
   function validateRequirements(input) {
@@ -64,6 +77,15 @@
     }
     const deliveryPoint = cleanText(source.deliveryPoint);
     if (deliveryPoint.length > LIMITS.deliveryPoint) errors.deliveryPoint = 'Delivery point is too long.';
+    // "Other" must say what the customer is; the text is kept only for "Other".
+    if (source.leadTypeOther !== undefined && source.leadTypeOther !== null && typeof source.leadTypeOther !== 'string') {
+      errors.leadTypeOther = 'Your description must be text.';
+    }
+    const leadTypeOther = source.leadType === 'other' ? cleanText(source.leadTypeOther) : '';
+    if (source.leadType === 'other' && !errors.leadTypeOther) {
+      if (leadTypeOther.length < 2) errors.leadTypeOther = 'Tell us what describes you under "Other".';
+      else if (leadTypeOther.length > LIMITS.leadTypeOther) errors.leadTypeOther = 'Please keep your description under 80 characters.';
+    }
 
     const ok = Object.keys(errors).length === 0;
     return {
@@ -77,6 +99,7 @@
             delivery: source.delivery,
             deliveryPoint,
             leadType: source.leadType,
+            leadTypeOther,
           }
         : null,
     };
@@ -132,6 +155,7 @@
     LIMITS,
     cleanText,
     getLeadType,
+    describeLeadType,
     validateRequirements,
     validateContact,
   });

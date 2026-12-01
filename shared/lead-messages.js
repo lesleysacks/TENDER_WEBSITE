@@ -35,7 +35,6 @@
   const yesNo = (value) => (value ? 'Yes' : 'No');
   const rands = (cents) => (typeof cents === 'number' && isFinite(cents) ? Math.round(cents) / 100 : '');
   const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const leadTypeOf = (value) => Schema.getLeadType(value) || { label: '', registerLabel: '' };
   const tierLabel = (id) => {
     const tier = Pricing.PRICING_TIERS.find((t) => t.id === id);
     return tier ? tier.label : '';
@@ -61,7 +60,7 @@
       Email: contact.email || '',
       Phone: contact.phone || '',
       'WhatsApp OK': lead.contact ? yesNo(consent.whatsappFollowUp) : '',
-      'Lead Type': leadTypeOf(req.leadType).registerLabel,
+      'Lead Type': Schema.describeLeadType(req, 'register'),
       'Quantity (pads)': quantity,
       'Packs of 10': req.packs != null ? req.packs : Math.floor(quantity / Pricing.PACK_SIZE),
       'Single pads': quantity % Pricing.PACK_SIZE,
@@ -90,7 +89,7 @@
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Stickers/decals on packs: ${yesNo(req.packaging)}`,
       `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'}` : 'customer will collect'}`,
-      `Requirement: ${leadTypeOf(req.leadType).label}`,
+      `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }
 

@@ -184,6 +184,7 @@ function priceRequirements_(value) {
     delivery: value.delivery,
     deliveryPoint: value.deliveryPoint || '',
     leadType: value.leadType,
+    leadTypeOther: value.leadTypeOther || '',
   };
 }
 
@@ -1116,7 +1117,7 @@ function setupDashboard_(sheet, links) {
     ['', '', 'NGOs / institutions', '=COUNTIFS(' + L + 'K:K,"NGO / Institution",' + notDraft + ')'],
     ['', '', 'Own brand', '=COUNTIFS(' + L + 'K:K,"Own brand",' + notDraft + ')'],
     ['', '', 'Procurement officers', '=COUNTIFS(' + L + 'K:K,"Procurement",' + notDraft + ')'],
-    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other",' + notDraft + ')'],
+    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other*",' + notDraft + ')'],
     ['', '', '', ''],
     ['LATEST 10 SUBMITTED ENQUIRIES', '', '', ''],
   ];
@@ -1168,7 +1169,9 @@ function chartDataRows_() {
     return [label, '=COUNTIF(' + L + 'B:B,A' + (4 + i) + ')'];
   }));
   blocks.type = [['Customer type', 'Enquiries']].concat(types.map(function (label, i) {
-    return [label, '=COUNTIFS(' + L + 'K:K,D' + (4 + i) + ',' + notDraft + ')'];
+    // "Other" rows read "Other: <what the customer typed>", so match them with a wildcard.
+    var criterion = 'D' + (4 + i) + (label === 'Other' ? '&"*"' : '');
+    return [label, '=COUNTIFS(' + L + 'K:K,' + criterion + ',' + notDraft + ')'];
   }));
   blocks.monthly = [['Month', 'Enquiries', 'Pads requested', 'Value (customer prices)', 'Value (our prices)']];
   for (var m = 0; m < 6; m += 1) {

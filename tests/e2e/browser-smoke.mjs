@@ -177,7 +177,13 @@ try {
   check('booking disclaimer removed from the hero', !(await evaluate('!!document.querySelector(".hero-note")')));
   check('six Step 1 options in the hero, each with its own value', (await evaluate('document.querySelectorAll(".hero input[name=leadType]").length')) === 6
     && (await evaluate('[...document.querySelectorAll("input[name=leadType]")].map(i => i.value).join("|")')) === 'tender-secured|tender-preparing|organisation|own-brand|procurement|other');
-  check('Step 1 options lay out 3 across on desktop', await evaluate('(() => { const o = [...document.querySelectorAll(".hero-option")].map(e => Math.round(e.getBoundingClientRect().top)); return new Set(o).size === 2 && o.filter(t => t === o[0]).length === 3; })()'));
+  const step1Fits = () => evaluate('(() => { const card = document.getElementById("lead-type").getBoundingClientRect(); const tiles = [...document.querySelectorAll(".hero-option")]; const rows = new Set(tiles.map(e => Math.round(e.getBoundingClientRect().top))); const labels = [...document.querySelectorAll(".hero-option > span, .hero-other-choice > span")]; const oneLine = labels.every(l => l.scrollWidth <= l.clientWidth + 1 && l.getBoundingClientRect().height < 30); const inside = tiles.every(t => { const r = t.getBoundingClientRect(); return r.left >= card.left && r.right <= card.right + 0.5; }); return { rows: rows.size, oneLine, inside, bottom: Math.round(card.bottom) }; })()');
+  await viewport(1366, 768);
+  await evaluate('scrollTo(0, 0)');
+  const fit = await step1Fits();
+  check('Step 1 at 1366×768: 2 columns × 3 rows, every label on one line inside the box, whole box in view', fit.rows === 3 && fit.oneLine && fit.inside && fit.bottom <= 768);
+  check('"Other" has a text box next to it', await evaluate('(() => { const o = document.querySelector(".hero-option-other"); const i = o && o.querySelector("[data-lead-type-other]"); const r = o.querySelector("input[type=radio]"); return !!i && r.value === "other" && Math.abs(i.getBoundingClientRect().top - r.getBoundingClientRect().top) < 20 && i.getBoundingClientRect().left > r.getBoundingClientRect().right; })()'));
+  await viewport(1366, 900);
   check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
   check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
   check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
@@ -264,6 +270,20 @@ try {
     && await evaluate('document.getElementById("lead-type").classList.contains("needs-answer")'));
   check('missing Step 1: the page takes the customer to the question', await waitFor('(() => { const r = document.getElementById("lead-type").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && document.activeElement.name === "leadType"; })()', 3000));
   check('progress starts at 0%', /^0%/.test(await text('[data-progress-text]')));
+
+  // ---- "Other" needs a description ----
+  await click('input[name="leadType"][value="other"]');
+  check('choosing Other puts the cursor in its text box', await evaluate('document.activeElement === document.querySelector("[data-lead-type-other]")'));
+  await click('[data-save-draft]');
+  check('Other without a description is not saved', await waitFor('/describes you under "Other"/.test(document.querySelector("[data-stage1-error]").textContent)', 3000) && store.list().length === 0);
+  await type('[data-lead-type-other]', 'School governing body');
+  check('the Save reminder shows the Other description', (await text('[data-step1-answer]')) === 'Other – School governing body');
+  await click('input[name="leadType"][value="procurement"]');
+  check('picking another option clears the Other box', (await evaluate('document.querySelector("[data-lead-type-other]").value')) === '');
+  await type('[data-lead-type-other]', 'Clinic');
+  check('typing in the Other box selects Other', await evaluate('document.querySelector("input[name=leadType][value=other]").checked'));
+  await type('[data-lead-type-other]', 'School governing body');
+  await shotElement('section-step1-other', '#lead-type');
 
   await click('input[name="leadType"][value="tender-secured"]');
   check('answered Step 1 shows next to Save', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'done'

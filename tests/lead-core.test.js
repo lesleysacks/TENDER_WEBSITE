@@ -58,6 +58,22 @@ test('requirement validation', () => {
   assert.ok(S.validateRequirements({ ...good, deliveryPoint: 42 }).errors.deliveryPoint);
 });
 
+test('"Other" needs a short description, kept only for "Other"', () => {
+  const good = { quantity: 5000, targetUnitPriceCents: 30, packaging: true, delivery: false, leadType: 'other' };
+  assert.ok(S.validateRequirements(good).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: ' x ' }).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: 'x'.repeat(81) }).errors.leadTypeOther);
+  assert.ok(S.validateRequirements({ ...good, leadTypeOther: 7 }).errors.leadTypeOther);
+  const ok = S.validateRequirements({ ...good, leadTypeOther: '  School governing\n body ' });
+  assert.ok(ok.ok);
+  assert.equal(ok.value.leadTypeOther, 'School governing body');
+  // Ignored for every other option
+  assert.equal(S.validateRequirements({ ...good, leadType: 'procurement', leadTypeOther: 'stray text' }).value.leadTypeOther, '');
+  assert.equal(S.describeLeadType(ok.value, 'register'), 'Other: School governing body');
+  assert.equal(S.describeLeadType(ok.value), 'Other – School governing body');
+  assert.equal(S.describeLeadType({ leadType: 'procurement' }, 'register'), 'Procurement');
+});
+
 test('contact validation: email required, phone recommended but optional, consent required', () => {
   const base = { fullName: 'Thandi Mokoena', location: 'Polokwane', email: 'Thandi@Example.co.za', privacyConsent: true };
   const ok = S.validateContact(base);

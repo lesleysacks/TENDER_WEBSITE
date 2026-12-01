@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=30" />
+    <link rel="stylesheet" href="css/styles.css?v=31" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -133,7 +133,10 @@
                 <label class="hero-option"><input type="radio" name="leadType" value="organisation" /><span>NGOs / Charity / Institution</span></label>
                 <label class="hero-option"><input type="radio" name="leadType" value="own-brand" /><span>Develop my own brand</span></label>
                 <label class="hero-option"><input type="radio" name="leadType" value="procurement" /><span>Procurement officer</span></label>
-                <label class="hero-option"><input type="radio" name="leadType" value="other" /><span>Other</span></label>
+                <div class="hero-option hero-option-other">
+                  <label class="hero-other-choice"><input type="radio" name="leadType" value="other" /><span>Other</span></label>
+                  <input class="hero-other-input" type="text" maxlength="80" autocomplete="off" placeholder="Please specify" aria-label="Other: please specify what describes you" data-lead-type-other />
+                </div>
               </div>
             </fieldset>
           </div>
@@ -447,14 +450,14 @@
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=30"></script>
-    <script src="shared/pricing.js?v=30"></script>
-    <script src="shared/lead-schema.js?v=30"></script>
-    <script src="js/site-config.js?v=30"></script>
-    <script src="js/visual-tiers.js?v=30"></script>
-    <script src="js/illustrations.js?v=30"></script>
-    <script src="js/site.js?v=30"></script>
-    <script src="js/estimator.js?v=30"></script>
-    <script src="js/lead-funnel.js?v=30"></script>
+    <script src="shared/quantity.js?v=31"></script>
+    <script src="shared/pricing.js?v=31"></script>
+    <script src="shared/lead-schema.js?v=31"></script>
+    <script src="js/site-config.js?v=31"></script>
+    <script src="js/visual-tiers.js?v=31"></script>
+    <script src="js/illustrations.js?v=31"></script>
+    <script src="js/site.js?v=31"></script>
+    <script src="js/estimator.js?v=31"></script>
+    <script src="js/lead-funnel.js?v=31"></script>
   </body>
 </html>

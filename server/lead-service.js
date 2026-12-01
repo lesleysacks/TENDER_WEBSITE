@@ -41,6 +41,7 @@ function priceRequirements(requirements) {
     delivery: requirements.delivery,
     deliveryPoint: requirements.deliveryPoint || '',
     leadType: requirements.leadType,
+    leadTypeOther: requirements.leadTypeOther || '',
   };
 }
 

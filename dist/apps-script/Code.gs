@@ -162,7 +162,7 @@
   );
 
   const MAX_QUANTITY = 1000000;
-  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160 });
+  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80 });
 
   // Trim, drop control characters and collapse internal whitespace.
   function cleanText(value) {
@@ -172,6 +172,19 @@
 
   function getLeadType(value) {
     return LEAD_TYPES.find((type) => type.value === value) || null;
+  }
+
+  /**
+   * How a lead type is shown. For "Other", the customer's own words are added:
+   * register → "Other: School governing body", label → "Other – School governing body".
+   */
+  function describeLeadType(requirements, form) {
+    const req = requirements || {};
+    const type = getLeadType(req.leadType);
+    if (!type) return '';
+    const other = req.leadType === 'other' ? cleanText(req.leadTypeOther) : '';
+    if (form === 'register') return other ? `Other: ${other}` : type.registerLabel;
+    return other ? `Other – ${other}` : type.label;
   }
 
   function validateRequirements(input) {
@@ -194,6 +207,15 @@
     }
     const deliveryPoint = cleanText(source.deliveryPoint);
     if (deliveryPoint.length > LIMITS.deliveryPoint) errors.deliveryPoint = 'Delivery point is too long.';
+    // "Other" must say what the customer is; the text is kept only for "Other".
+    if (source.leadTypeOther !== undefined && source.leadTypeOther !== null && typeof source.leadTypeOther !== 'string') {
+      errors.leadTypeOther = 'Your description must be text.';
+    }
+    const leadTypeOther = source.leadType === 'other' ? cleanText(source.leadTypeOther) : '';
+    if (source.leadType === 'other' && !errors.leadTypeOther) {
+      if (leadTypeOther.length < 2) errors.leadTypeOther = 'Tell us what describes you under "Other".';
+      else if (leadTypeOther.length > LIMITS.leadTypeOther) errors.leadTypeOther = 'Please keep your description under 80 characters.';
+    }
 
     const ok = Object.keys(errors).length === 0;
     return {
@@ -207,6 +229,7 @@
             delivery: source.delivery,
             deliveryPoint,
             leadType: source.leadType,
+            leadTypeOther,
           }
         : null,
     };
@@ -262,6 +285,7 @@
     LIMITS,
     cleanText,
     getLeadType,
+    describeLeadType,
     validateRequirements,
     validateContact,
   });
@@ -305,7 +329,6 @@
   const yesNo = (value) => (value ? 'Yes' : 'No');
   const rands = (cents) => (typeof cents === 'number' && isFinite(cents) ? Math.round(cents) / 100 : '');
   const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const leadTypeOf = (value) => Schema.getLeadType(value) || { label: '', registerLabel: '' };
   const tierLabel = (id) => {
     const tier = Pricing.PRICING_TIERS.find((t) => t.id === id);
     return tier ? tier.label : '';
@@ -331,7 +354,7 @@
       Email: contact.email || '',
       Phone: contact.phone || '',
       'WhatsApp OK': lead.contact ? yesNo(consent.whatsappFollowUp) : '',
-      'Lead Type': leadTypeOf(req.leadType).registerLabel,
+      'Lead Type': Schema.describeLeadType(req, 'register'),
       'Quantity (pads)': quantity,
       'Packs of 10': req.packs != null ? req.packs : Math.floor(quantity / Pricing.PACK_SIZE),
       'Single pads': quantity % Pricing.PACK_SIZE,
@@ -360,7 +383,7 @@
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Stickers/decals on packs: ${yesNo(req.packaging)}`,
       `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'}` : 'customer will collect'}`,
-      `Requirement: ${leadTypeOf(req.leadType).label}`,
+      `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }
 
@@ -609,6 +632,7 @@ function priceRequirements_(value) {
     delivery: value.delivery,
     deliveryPoint: value.deliveryPoint || '',
     leadType: value.leadType,
+    leadTypeOther: value.leadTypeOther || '',
   };
 }
 
@@ -1541,7 +1565,7 @@ function setupDashboard_(sheet, links) {
     ['', '', 'NGOs / institutions', '=COUNTIFS(' + L + 'K:K,"NGO / Institution",' + notDraft + ')'],
     ['', '', 'Own brand', '=COUNTIFS(' + L + 'K:K,"Own brand",' + notDraft + ')'],
     ['', '', 'Procurement officers', '=COUNTIFS(' + L + 'K:K,"Procurement",' + notDraft + ')'],
-    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other",' + notDraft + ')'],
+    ['', '', 'Other', '=COUNTIFS(' + L + 'K:K,"Other*",' + notDraft + ')'],
     ['', '', '', ''],
     ['LATEST 10 SUBMITTED ENQUIRIES', '', '', ''],
   ];
@@ -1593,7 +1617,9 @@ function chartDataRows_() {
     return [label, '=COUNTIF(' + L + 'B:B,A' + (4 + i) + ')'];
   }));
   blocks.type = [['Customer type', 'Enquiries']].concat(types.map(function (label, i) {
-    return [label, '=COUNTIFS(' + L + 'K:K,D' + (4 + i) + ',' + notDraft + ')'];
+    // "Other" rows read "Other: <what the customer typed>", so match them with a wildcard.
+    var criterion = 'D' + (4 + i) + (label === 'Other' ? '&"*"' : '');
+    return [label, '=COUNTIFS(' + L + 'K:K,' + criterion + ',' + notDraft + ')'];
   }));
   blocks.monthly = [['Month', 'Enquiries', 'Pads requested', 'Value (customer prices)', 'Value (our prices)']];
   for (var m = 0; m < 6; m += 1) {

