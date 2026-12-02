@@ -125,6 +125,8 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero > .container { position: relative; }
 .hero-scene { position: absolute; inset: 0; z-index: -2; }
 .hero-scene svg, .hero-scene img { width: 100%; height: 100%; object-fit: cover; }
+/* Keep the busy machinery on the right, away from the text */
+.hero-scene img { object-position: right center; }
 /* Keeps the copy legible on the left while the image stays visible on the right. */
 .hero-scrim {
   position: absolute; inset: 0; z-index: -1;

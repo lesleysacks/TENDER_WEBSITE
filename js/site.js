@@ -47,7 +47,7 @@
     const photo = config.photography && config.photography.logistics;
     // Above the fold, so the photo is not lazy-loaded.
     scene.innerHTML = photo
-      ? `<img src="${photo}" alt="PureLine Hygiene delivery vehicles at the distribution centre" fetchpriority="high" decoding="async" />`
+      ? `<img src="${photo}" alt="Sanitary pad production line in a modern factory" fetchpriority="high" decoding="async" />`
       : window.PureLineIllustrations.logisticsScene();
   }
 })();
