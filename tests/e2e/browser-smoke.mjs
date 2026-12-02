@@ -188,7 +188,9 @@ try {
   await viewport(1366, 900);
   check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
   check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
-  check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
+  check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
+  check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
   check('packs box comes first, before single pads', await evaluate('(() => { const boxes = [...document.querySelectorAll(".qty-equation .qty-box")]; return !!boxes[0].querySelector("[data-pack-input]") && !!boxes[1].querySelector("[data-qty-input]"); })()'));
   check('price per pack comes first, before price per pad', await evaluate('(() => { const c = [...document.querySelectorAll(".price-pair .price-control")]; return !!c[0].querySelector("[data-pack-price-input]") && !!c[1].querySelector("[data-price-input]"); })()'));
   check('our starting-price hint and tier note are gone', !(await evaluate('!!document.querySelector("#price-hint, [data-cost-tier-note], [data-cost-unit]")')));
@@ -200,7 +202,7 @@ try {
   check('typed quantity syncs the slider', (await evaluate('document.querySelector("[data-qty-range]").value')) === String(require('../../shared/quantity.js').quantityToSlider(250000)));
   check('cost estimate uses R0.40 × quantity', (await text('[data-cost-total]')) === 'R100,000.00');
   check('pads = packs: packs box follows typed pads', (await evaluate('document.querySelector("[data-pack-input]").value')) === '25,000');
-  check('tally above the estimator shows Pads = and Packs =', (await text('[data-tally-pads]')) === '250,000' && (await text('[data-tally-packs]')) === '25,000');
+  check('Step 2 shows ✓ once a quantity and price are set', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'true');
   check('"You asked for 25,000 packs at your required price of R4.00 per pack. Your Base-Cost-Quotation comes to R100,000.00"',
     (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R4.00 per pack.'
     && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R100,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
@@ -243,6 +245,7 @@ try {
 
   await type('[data-qty-input]', '0');
   check('zero quantity shows no price', (await text('[data-cost-total]')) === '—' && !(await evaluate('document.querySelector("[data-cost-empty]").hidden')));
+  check('Step 2 goes back to Required with no quantity', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'false');
   await click('[data-qty-step="1"]');
   check('+ increments from zero', (await evaluate('document.querySelector("[data-qty-input]").value')) === '100');
 
@@ -288,6 +291,10 @@ try {
   check('picking another option clears the Other box', (await evaluate('document.querySelector("[data-lead-type-other]").value')) === '');
   await type('[data-lead-type-other]', 'Clinic');
   check('typing in the Other box selects Other', await evaluate('document.querySelector("input[name=leadType][value=other]").checked'));
+  await click('input[name="leadType"][value="procurement"]');
+  check('choosing Procurement officer shows a link to the procurement page (new tab)', await evaluate('(() => { const n = document.querySelector("[data-procurement-note]"); const a = n.querySelector("a"); return getComputedStyle(n).display !== "none" && a.getAttribute("href") === "procurement.html" && a.target === "_blank"; })()'));
+  await click('input[name="leadType"][value="own-brand"]');
+  check('the procurement link hides for other options', await evaluate('getComputedStyle(document.querySelector("[data-procurement-note]")).display === "none"'));
   await type('[data-lead-type-other]', 'School governing body');
   await shotElement('section-step1-other', '#lead-type');
 
@@ -339,21 +346,41 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
-  check('hero shows the logistics image behind the copy', (await evaluate('!!document.querySelector(".hero [data-logistics-scene] svg")')) && !(await evaluate('!!document.querySelector(".distribution")')));
+  check('hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
+  check('hero shows the factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
   check('footer: PURELINE HYGIENE on the left, "PureLine Hygiene" email link on the right (address hidden)', await evaluate('(() => { const b = document.querySelector(".footer-brand").getBoundingClientRect(), e = document.querySelector(".footer-email"); const r = e.getBoundingClientRect(); return document.querySelector(".footer-brand").textContent === "PURELINE HYGIENE" && e.getAttribute("href") === "mailto:Nextgeneration.ai7.0@gmail.com" && e.textContent.trim() === "PureLine Hygiene" && !document.body.innerText.includes("Nextgeneration") && r.left > b.right && Math.abs(r.right - document.querySelector(".footer-inner").getBoundingClientRect().right) < 2; })()'));
 
 
   // ---- FAQ page ----
   await goto(`${BASE}/faq.html`);
   const faqCount = await evaluate('document.querySelectorAll(".faq-category details").length');
-  check('FAQ page keeps a short, categorised list', faqCount >= 15 && faqCount <= 25 && (await evaluate('document.querySelectorAll(".faq-category").length')) === 6, `${faqCount} questions`);
+  check('FAQ page keeps a short, categorised list', faqCount >= 15 && faqCount <= 30 && (await evaluate('document.querySelectorAll(".faq-category").length')) === 7, `${faqCount} questions`);
+  check('"Most asked questions" comes first, with the first two answers open', await evaluate('(() => { const first = document.querySelector(".faq-category"); const d = [...first.querySelectorAll("details")]; return first.id === "popular" && /Most asked questions/.test(first.querySelector("h2").textContent) && d.length === 10 && d[0].open && d[1].open && !d[2].open && document.querySelector(".faq-index li a").getAttribute("href") === "#popular"; })()'));
+  check('FAQ answers use bold and italic emphasis', (await evaluate('document.querySelectorAll(".faq-category p strong").length')) >= 20 && (await evaluate('document.querySelectorAll(".faq-category p em").length')) >= 4);
+  check('FAQ text has no double spaces or stray typos', await evaluate('(() => { const t = [...document.querySelectorAll(".faq-category p, .faq-category summary")].map(e => e.textContent).join(" "); return !/\\S  \\S/.test(t) && !/NPO ,|indications only|R0,40|\\bYes\\.[A-Z]/.test(t); })()'));
+  check('no FAQ question appears twice', await evaluate('(() => { const q = [...document.querySelectorAll(".faq-category summary")].map(s => s.textContent.trim().toLowerCase()); return new Set(q).size === q.length; })()'));
+  check('most asked questions cover price, trial orders, Paarl, Lesotho, private label and samples', await evaluate('(() => { const t = document.getElementById("popular").textContent; return /R4\\.00 per pack/.test(t) && /trial order/i.test(t) && /Paarl, Western Cape/.test(t) && /Lesotho/.test(t) && /private label/i.test(t) && /samples/i.test(t); })()'));
   check('FAQ privacy answer gives the contact email', await evaluate('!!document.querySelector("#privacy a[href=\\"mailto:Nextgeneration.ai7.0@gmail.com\\"]")'));
   check('FAQ page links back to the landing page', await evaluate('!!document.querySelector(".back-link a[href=\\"./\\"]")'));
-  await click('.faq-category details summary');
-  check('FAQ accordion opens', await evaluate('document.querySelector(".faq-category details").open'));
+  await click('#about details summary');
+  check('FAQ accordion opens', await evaluate('document.querySelector("#about details").open'));
   await screenshot('desktop-faq');
 
   // ---- Mobile ----
+  // ---- Procurement page (not in the navigation bar) ----
+  check('procurement page is not in the navigation bar', !(await evaluate('[...document.querySelectorAll(".main-nav a")].some(a => /procurement/i.test(a.getAttribute("href") + a.textContent))')));
+  await goto(`${BASE}/procurement.html`);
+  check('procurement page: heading, supplier table and documents list', (await text('h1')) === 'For procurement officers'
+    && (await evaluate('document.querySelectorAll(".proc-table tr").length')) === 7
+    && (await evaluate('document.querySelectorAll(".proc-docs li").length')) === 6
+    && /CSD registered/.test(await text('.proc-table')) && /Paarl, Western Cape/.test(await text('.proc-table')));
+  check('procurement page: quotation button opens the estimator with Procurement officer chosen', (await evaluate('document.querySelector(".proc-actions .btn-primary").getAttribute("href")')) === './?type=procurement#calculator');
+  check('procurement page: supplier-pack email is pre-filled', await evaluate('(() => { const h = decodeURIComponent(document.querySelector("[data-supplier-pack]").href); return h.startsWith("mailto:Nextgeneration.ai7.0@gmail.com?") && /Supplier pack request/.test(h) && /CSD supplier report/.test(h); })()'));
+  await shotElement('desktop-procurement', 'main');
+  await goto(`${BASE}/?type=procurement`);
+  check('?type=procurement pre-selects Procurement officer in Step 1', await waitFor('document.querySelector("input[name=leadType][value=procurement]").checked', 3000)
+    && (await text('[data-step1-answer]')) === 'Procurement officer');
+
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
   check('no horizontal scrolling on mobile', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
@@ -368,6 +395,9 @@ try {
   await shotElement('mobile-estimator', '#calculator');
   await goto(`${BASE}/faq.html`);
   check('no horizontal scrolling on the mobile FAQ page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
+  await goto(`${BASE}/procurement.html`);
+  check('no horizontal scrolling on the mobile procurement page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
+  await shotElement('mobile-procurement', 'main');
 
   check('no JavaScript errors in the page', pageErrors.length === 0, pageErrors.join(' | '));
 } catch (error) {

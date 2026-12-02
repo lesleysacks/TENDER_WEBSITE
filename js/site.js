@@ -34,7 +34,9 @@
 
   if (config.businessEmail) {
     document.querySelectorAll('[data-business-email]').forEach((link) => {
-      link.href = `mailto:${config.businessEmail}`;
+      // Keep any pre-filled subject/body (?subject=…&body=…) when swapping in the address.
+      const query = (link.getAttribute('href') || '').split('?')[1];
+      link.href = `mailto:${config.businessEmail}${query ? `?${query}` : ''}`;
     });
   }
 
@@ -45,7 +47,7 @@
     const photo = config.photography && config.photography.logistics;
     // Above the fold, so the photo is not lazy-loaded.
     scene.innerHTML = photo
-      ? `<img src="${photo}" alt="PureLine Hygiene delivery vehicles at the distribution centre" fetchpriority="high" decoding="async" />`
+      ? `<img src="${photo}" alt="Sanitary pad production line in a modern factory" fetchpriority="high" decoding="async" />`
       : window.PureLineIllustrations.logisticsScene();
   }
 })();

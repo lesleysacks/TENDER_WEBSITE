@@ -19,7 +19,7 @@ window.PURELINE_CONFIG = Object.freeze({
 
   // Authentic photography. Leave a path empty to keep the drawn illustration in its place.
   photography: Object.freeze({
-    logistics: '', // e.g. 'assets/photography/logistics-fleet.webp'
+    logistics: 'assets/photography/factory-hero.webp', // supplied image of a pad production line
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
       individual: 'assets/photography/individual-pads.webp',

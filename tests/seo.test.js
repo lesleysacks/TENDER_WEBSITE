@@ -41,7 +41,7 @@ test('structured data parses; the FAQPage matches the visible questions', () => 
   assert.ok(types.includes('Organization,Manufacturer') && types.includes('WebSite'));
 
   const faqHtml = read('faq.html');
-  const visible = (faqHtml.match(/<details>/g) || []).length;
+  const visible = (faqHtml.match(/<details\b/g) || []).length;
   const faq = jsonLd(faqHtml)[0]['@graph'].find((n) => n['@type'] === 'FAQPage');
   assert.strictEqual(faq.mainEntity.length, visible);
   assert.strictEqual(visible, faqEntries(faqHtml).length);

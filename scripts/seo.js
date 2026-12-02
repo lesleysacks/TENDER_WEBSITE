@@ -42,7 +42,7 @@ const PAGES = [
     path: '/faq.html',
     title: 'Sanitary Pad Supply FAQs | Tenders & Quotes | PureLine Hygiene',
     description:
-      'Answers on bulk sanitary pad supply in South Africa: tender orders, price per pack, quote requests, SANS 1043 compliance, orders and privacy.',
+      'Sanitary pad supply FAQs: R4.00 per pack, trial orders, private label for your own brand, samples, delivery from Paarl and quotes for tenders.',
     ogTitle: 'Sanitary Pad Supply FAQs | PureLine Hygiene',
     jsonLd: (site, cfg, html) => ({
       '@context': 'https://schema.org',
@@ -70,6 +70,36 @@ const PAGES = [
     }),
   },
 ];
+
+PAGES.push({
+  file: 'procurement.html',
+  path: '/procurement.html',
+  title: 'Sanitary Pad Supplier for Procurement | CSD, B-BBEE | PureLine',
+  description:
+    'CSD-registered, B-BBEE Level 2, 100% women-owned sanitary pad supplier in Paarl. SANS 1043 tested. Request our supplier pack or a formal quotation.',
+  ogTitle: 'Sanitary Pad Supplier for Procurement Officers | PureLine Hygiene',
+  jsonLd: (site) => ({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${site}/procurement.html#page`,
+        url: `${site}/procurement.html`,
+        name: 'For procurement officers',
+        inLanguage: 'en-ZA',
+        isPartOf: { '@id': `${site}/#website` },
+        about: { '@id': `${site}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+          { '@type': 'ListItem', position: 2, name: 'Procurement', item: `${site}/procurement.html` },
+        ],
+      },
+    ],
+  }),
+});
 
 function organization(site, cfg) {
   const b = cfg.business || {};
@@ -146,7 +176,7 @@ const decode = (s) =>
 /** Every <details><summary>Q</summary>…answer…</details> on the FAQ page. */
 function faqEntries(html) {
   const out = [];
-  const re = /<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
+  const re = /<details\b[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
   let m;
   while ((m = re.exec(html))) out.push({ q: decode(m[1]), a: decode(m[2]) });
   return out;

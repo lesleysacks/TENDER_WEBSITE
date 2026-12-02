@@ -595,10 +595,25 @@
     estimator.focusQuantity();
   });
 
+  // A link such as ./?type=procurement (from the procurement page) pre-selects that Step 1 option.
+  function preselectFromAddress() {
+    let type = '';
+    try { type = new URLSearchParams(window.location.search).get('type') || ''; } catch { type = ''; }
+    if (!S.getLeadType(type)) return;
+    const input = els.leadTypes.find((option) => option.value === type);
+    if (input && !els.leadTypes.some((option) => option.checked)) {
+      input.checked = true;
+      renderStep1Status();
+    }
+  }
+
   // Restore a saved draft (e.g. after a page refresh) so the customer does not lose it.
   async function restore() {
     setProgress(0);
-    if (!session) return;
+    if (!session) {
+      preselectFromAddress();
+      return;
+    }
     try {
       const { lead } = await api('GET', `/leads/${session.reference}`);
       if (lead.status !== 'DRAFT') {
