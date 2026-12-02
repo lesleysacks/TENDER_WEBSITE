@@ -1,11 +1,11 @@
 {
   "siteUrl": "https://pureline-sable.vercel.app",
-  "lastModified": "2026-12-01",
+  "lastModified": "2026-12-02",
   "business": {
     "email": "",
     "telephone": "",
-    "locality": "",
-    "region": "",
+    "locality": "Paarl",
+    "region": "Western Cape",
     "areaServed": "South Africa",
     "sameAs": []
   }

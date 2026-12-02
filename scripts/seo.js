@@ -42,7 +42,7 @@ const PAGES = [
     path: '/faq.html',
     title: 'Sanitary Pad Supply FAQs | Tenders & Quotes | PureLine Hygiene',
     description:
-      'Answers on bulk sanitary pad supply in South Africa: tender orders, price per pack, quote requests, SANS 1043 compliance, orders and privacy.',
+      'Sanitary pad supply FAQs: R4.00 per pack, trial orders, private label for your own brand, samples, delivery from Paarl and quotes for tenders.',
     ogTitle: 'Sanitary Pad Supply FAQs | PureLine Hygiene',
     jsonLd: (site, cfg, html) => ({
       '@context': 'https://schema.org',
@@ -146,7 +146,7 @@ const decode = (s) =>
 /** Every <details><summary>Q</summary>…answer…</details> on the FAQ page. */
 function faqEntries(html) {
   const out = [];
-  const re = /<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
+  const re = /<details\b[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
   let m;
   while ((m = re.exec(html))) out.push({ q: decode(m[1]), a: decode(m[2]) });
   return out;
