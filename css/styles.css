@@ -525,6 +525,9 @@ section[tabindex="-1"]:focus { outline: none; }
 
 /* FAQ accordions */
 .faq-list { border-top: 1px solid var(--line); }
+/* Emphasis in answers: bold for the key fact, italic for option names and quotes */
+.faq-list p strong { color: var(--ink); font-weight: 700; }
+.faq-list p em { color: var(--ink-2); }
 /* The most asked questions sit first, in a lightly highlighted card */
 .faq-popular { padding: 1rem 1.1rem 0.4rem; border-top: 4px solid var(--amber); border-radius: 6px; background: var(--white); box-shadow: 0 6px 18px rgb(20 35 42 / 8%); }
 .faq-list details { border-bottom: 1px solid var(--line); }
