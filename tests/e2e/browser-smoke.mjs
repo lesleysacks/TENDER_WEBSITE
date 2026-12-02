@@ -188,7 +188,9 @@ try {
   await viewport(1366, 900);
   check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
   check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
-  check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
+  check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
+  check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
   check('packs box comes first, before single pads', await evaluate('(() => { const boxes = [...document.querySelectorAll(".qty-equation .qty-box")]; return !!boxes[0].querySelector("[data-pack-input]") && !!boxes[1].querySelector("[data-qty-input]"); })()'));
   check('price per pack comes first, before price per pad', await evaluate('(() => { const c = [...document.querySelectorAll(".price-pair .price-control")]; return !!c[0].querySelector("[data-pack-price-input]") && !!c[1].querySelector("[data-price-input]"); })()'));
   check('our starting-price hint and tier note are gone', !(await evaluate('!!document.querySelector("#price-hint, [data-cost-tier-note], [data-cost-unit]")')));
@@ -200,7 +202,7 @@ try {
   check('typed quantity syncs the slider', (await evaluate('document.querySelector("[data-qty-range]").value')) === String(require('../../shared/quantity.js').quantityToSlider(250000)));
   check('cost estimate uses R0.40 × quantity', (await text('[data-cost-total]')) === 'R100,000.00');
   check('pads = packs: packs box follows typed pads', (await evaluate('document.querySelector("[data-pack-input]").value')) === '25,000');
-  check('tally above the estimator shows Pads = and Packs =', (await text('[data-tally-pads]')) === '250,000' && (await text('[data-tally-packs]')) === '25,000');
+  check('Step 2 shows ✓ once a quantity and price are set', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'true');
   check('"You asked for 25,000 packs at your required price of R4.00 per pack. Your Base-Cost-Quotation comes to R100,000.00"',
     (await text('.cost-result-kicker')) === 'You asked for 25,000 packs at your required price of R4.00 per pack.'
     && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R100,000.00' && (await text('[data-cost-base]')) === '250,000 pads in total.');
@@ -243,6 +245,7 @@ try {
 
   await type('[data-qty-input]', '0');
   check('zero quantity shows no price', (await text('[data-cost-total]')) === '—' && !(await evaluate('document.querySelector("[data-cost-empty]").hidden')));
+  check('Step 2 goes back to Required with no quantity', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'false');
   await click('[data-qty-step="1"]');
   check('+ increments from zero', (await evaluate('document.querySelector("[data-qty-input]").value')) === '100');
 

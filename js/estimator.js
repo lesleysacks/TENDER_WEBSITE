@@ -20,8 +20,7 @@
     range: $('[data-qty-range]'),
     input: $('[data-qty-input]'),
     packInput: $('[data-pack-input]'),
-    tallyPads: $('[data-tally-pads]'),
-    tallyPacks: $('[data-tally-packs]'),
+    step2: $('[data-step2]'),
     steps: $$('[data-qty-step]'),
     product: $('[data-visual-product]'),
     tierStage: $('[data-visual-tier]'),
@@ -81,8 +80,6 @@
     const { packs, loose } = packsText(state.quantity);
     if (source !== 'packs') els.packInput.value = packs;
     els.qtyLoose.textContent = loose ? `${packs} packs + ${loose} single pad${loose === 1 ? '' : 's'}.` : '';
-    els.tallyPads.textContent = formatted;
-    els.tallyPacks.textContent = loose ? `${packs} + ${loose}` : packs;
   }
 
   function renderPriceControls(source) {
@@ -124,6 +121,8 @@
     els.costPacks.textContent = packsLabel;
     els.costPackPrice.textContent = P.formatRand(state.targetCents * P.PACK_SIZE);
     els.costEmpty.hidden = wanted.hasEstimate;
+    // Step 2 is complete once there is a quantity and a valid price (the same rule as saving).
+    if (els.step2) els.step2.dataset.done = String(Boolean(wanted.hasEstimate));
     els.costTotal.textContent = wanted.hasEstimate ? P.formatRand(wanted.totalCents) : '—';
     els.costBase.textContent = wanted.hasEstimate ? `${Q.formatQuantity(state.quantity)} pads in total.` : '';
   }
