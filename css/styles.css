@@ -550,6 +550,28 @@ section[tabindex="-1"]:focus { outline: none; }
 .page-hero { padding: clamp(3rem, 7vw, 5rem) 0; background: var(--ink); color: #fff; }
 .page-hero h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.03em; }
 .page-hero p:not(.eyebrow) { margin-top: 1rem; color: #c5d2ce; }
+
+/* ---------- Procurement page ---------- */
+.proc-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.5rem; }
+.proc-page { max-width: 58rem; padding: clamp(2.5rem, 5vw, 4rem) 0; }
+.proc-section { margin-bottom: clamp(2rem, 4vw, 3rem); }
+.proc-section h2, .proc-cta h2 { margin-bottom: 0.9rem; font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+.proc-section > p { margin-bottom: 0.9rem; color: var(--ink-2); }
+.proc-table { width: 100%; border-collapse: collapse; background: var(--white); border-top: 4px solid var(--amber); box-shadow: 0 6px 18px rgb(20 35 42 / 8%); }
+.proc-table th, .proc-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.proc-table th { width: 32%; color: var(--teal-dark); font-weight: 700; }
+.proc-docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.5rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.proc-docs li { position: relative; padding-left: 1.8rem; font-weight: 600; }
+.proc-docs li::before { content: "✓"; position: absolute; left: 0; top: 0; display: grid; place-content: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--teal); color: #fff; font-size: 0.75rem; }
+.proc-steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+.proc-steps li { margin-bottom: 0.5rem; padding-left: 0.3rem; }
+.proc-cta { padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 8px; background: var(--ink); color: #fff; }
+.proc-cta p { margin-bottom: 1.1rem; color: #c5d2ce; }
+
+/* Step 1: a pointer to the procurement page, shown only when "Procurement officer" is chosen */
+.procurement-note { display: none; margin-top: 0.6rem; padding: 0.55rem 0.75rem; border-left: 4px solid var(--amber); border-radius: 4px; background: #fbf1dc; color: var(--ink); font-size: 0.9rem; font-weight: 600; }
+.procurement-note a { color: var(--teal-dark); }
+.hero-qualify:has(input[value="procurement"]:checked) .procurement-note { display: block; }
 .faq-page { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); padding: clamp(3rem, 6vw, 5rem) 0; }
 .faq-index { position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; }
 .faq-index-title { margin-bottom: 0.75rem; color: var(--muted); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -603,6 +625,8 @@ section[tabindex="-1"]:focus { outline: none; }
   .main-nav a::after { display: none; }
 
   .faq-page { grid-template-columns: 1fr; }
+  .proc-docs { grid-template-columns: 1fr; }
+  .proc-table th { width: 38%; }
   .hero { min-height: 0; }
   .hero-scrim { background: linear-gradient(180deg, rgb(20 35 42 / 93%) 0%, rgb(20 35 42 / 84%) 100%); }
   .cta-row .btn { flex: 1 1 100%; }

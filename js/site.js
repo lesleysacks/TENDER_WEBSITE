@@ -34,7 +34,9 @@
 
   if (config.businessEmail) {
     document.querySelectorAll('[data-business-email]').forEach((link) => {
-      link.href = `mailto:${config.businessEmail}`;
+      // Keep any pre-filled subject/body (?subject=…&body=…) when swapping in the address.
+      const query = (link.getAttribute('href') || '').split('?')[1];
+      link.href = `mailto:${config.businessEmail}${query ? `?${query}` : ''}`;
     });
   }
 

@@ -9,7 +9,7 @@ const { createRateLimiter } = require('./rate-limit');
 const MAX_BODY_BYTES = 8 * 1024;
 
 // Only these paths are public. Lead data, server code and tests are never served.
-const PUBLIC_FILES = new Set(['index.html', 'faq.html', 'robots.txt', 'sitemap.xml']);
+const PUBLIC_FILES = new Set(['index.html', 'faq.html', 'procurement.html', 'robots.txt', 'sitemap.xml']);
 const PUBLIC_DIRS = new Set(['css', 'js', 'shared', 'assets']);
 
 const MIME_TYPES = {

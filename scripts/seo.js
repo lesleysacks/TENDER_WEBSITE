@@ -71,6 +71,36 @@ const PAGES = [
   },
 ];
 
+PAGES.push({
+  file: 'procurement.html',
+  path: '/procurement.html',
+  title: 'Sanitary Pad Supplier for Procurement | CSD, B-BBEE | PureLine',
+  description:
+    'CSD-registered, B-BBEE Level 2, 100% women-owned sanitary pad supplier in Paarl. SANS 1043 tested. Request our supplier pack or a formal quotation.',
+  ogTitle: 'Sanitary Pad Supplier for Procurement Officers | PureLine Hygiene',
+  jsonLd: (site) => ({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${site}/procurement.html#page`,
+        url: `${site}/procurement.html`,
+        name: 'For procurement officers',
+        inLanguage: 'en-ZA',
+        isPartOf: { '@id': `${site}/#website` },
+        about: { '@id': `${site}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+          { '@type': 'ListItem', position: 2, name: 'Procurement', item: `${site}/procurement.html` },
+        ],
+      },
+    ],
+  }),
+});
+
 function organization(site, cfg) {
   const b = cfg.business || {};
   const org = {

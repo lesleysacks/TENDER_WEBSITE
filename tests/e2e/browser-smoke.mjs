@@ -288,6 +288,10 @@ try {
   check('picking another option clears the Other box', (await evaluate('document.querySelector("[data-lead-type-other]").value')) === '');
   await type('[data-lead-type-other]', 'Clinic');
   check('typing in the Other box selects Other', await evaluate('document.querySelector("input[name=leadType][value=other]").checked'));
+  await click('input[name="leadType"][value="procurement"]');
+  check('choosing Procurement officer shows a link to the procurement page (new tab)', await evaluate('(() => { const n = document.querySelector("[data-procurement-note]"); const a = n.querySelector("a"); return getComputedStyle(n).display !== "none" && a.getAttribute("href") === "procurement.html" && a.target === "_blank"; })()'));
+  await click('input[name="leadType"][value="own-brand"]');
+  check('the procurement link hides for other options', await evaluate('getComputedStyle(document.querySelector("[data-procurement-note]")).display === "none"'));
   await type('[data-lead-type-other]', 'School governing body');
   await shotElement('section-step1-other', '#lead-type');
 
@@ -357,6 +361,20 @@ try {
   await screenshot('desktop-faq');
 
   // ---- Mobile ----
+  // ---- Procurement page (not in the navigation bar) ----
+  check('procurement page is not in the navigation bar', !(await evaluate('[...document.querySelectorAll(".main-nav a")].some(a => /procurement/i.test(a.getAttribute("href") + a.textContent))')));
+  await goto(`${BASE}/procurement.html`);
+  check('procurement page: heading, supplier table and documents list', (await text('h1')) === 'For procurement officers'
+    && (await evaluate('document.querySelectorAll(".proc-table tr").length')) === 7
+    && (await evaluate('document.querySelectorAll(".proc-docs li").length')) === 6
+    && /CSD registered/.test(await text('.proc-table')) && /Paarl, Western Cape/.test(await text('.proc-table')));
+  check('procurement page: quotation button opens the estimator with Procurement officer chosen', (await evaluate('document.querySelector(".proc-actions .btn-primary").getAttribute("href")')) === './?type=procurement#calculator');
+  check('procurement page: supplier-pack email is pre-filled', await evaluate('(() => { const h = decodeURIComponent(document.querySelector("[data-supplier-pack]").href); return h.startsWith("mailto:Nextgeneration.ai7.0@gmail.com?") && /Supplier pack request/.test(h) && /CSD supplier report/.test(h); })()'));
+  await shotElement('desktop-procurement', 'main');
+  await goto(`${BASE}/?type=procurement`);
+  check('?type=procurement pre-selects Procurement officer in Step 1', await waitFor('document.querySelector("input[name=leadType][value=procurement]").checked', 3000)
+    && (await text('[data-step1-answer]')) === 'Procurement officer');
+
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
   check('no horizontal scrolling on mobile', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
@@ -371,6 +389,9 @@ try {
   await shotElement('mobile-estimator', '#calculator');
   await goto(`${BASE}/faq.html`);
   check('no horizontal scrolling on the mobile FAQ page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
+  await goto(`${BASE}/procurement.html`);
+  check('no horizontal scrolling on the mobile procurement page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
+  await shotElement('mobile-procurement', 'main');
 
   check('no JavaScript errors in the page', pageErrors.length === 0, pageErrors.join(' | '));
 } catch (error) {

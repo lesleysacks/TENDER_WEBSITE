@@ -290,6 +290,7 @@ test('static site is served; lead data and server code are not', async (t) => {
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
   assert.equal((await app.call('GET', '/faq.html')).status, 200);
+  assert.match((await app.call('GET', '/procurement.html')).text, /For procurement officers/);
   assert.equal((await app.call('GET', '/shared/pricing.js')).status, 200);
 
   for (const blocked of ['/data/leads.json', '/server/app.js', '/package.json', '/tests/api.test.js', '/.gitignore', '/css/../server/app.js', '/css/%2e%2e/server/app.js']) {
