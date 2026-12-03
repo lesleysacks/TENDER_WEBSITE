@@ -672,3 +672,15 @@ section[tabindex="-1"]:focus { outline: none; }
   .site-header, .cta-row, .hero-scene, .hero-scrim, .menu-toggle, [data-save-draft], .contact-form, .skip-link { display: none !important; }
   body, .hero, .estimator-section, .credentials, .site-footer, .page-hero { background: #fff !important; color: #000 !important; }
 }
+
+/* Artwork upload (customised packs) */
+.artwork { margin: 1.1rem 0; padding: 1rem; border: 2px dashed var(--teal); border-radius: 8px; background: #f6fbf9; }
+.artwork-title { margin: 0 0 0.2rem; font-weight: 700; }
+.artwork-pick { position: relative; display: inline-flex; margin: 0.7rem 0 0.3rem; cursor: pointer; }
+.artwork-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.artwork-pick:focus-within { outline: 3px solid var(--teal); outline-offset: 2px; }
+.artwork-list { list-style: none; margin: 0.5rem 0; padding: 0; }
+.artwork-item { padding: 0.35rem 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.artwork-item.is-saved { color: #1b6b4b; }
+.artwork-item.is-error { color: #a12a2a; }
+.confirm-artwork { font-weight: 600; }
