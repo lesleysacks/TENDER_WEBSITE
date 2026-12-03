@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://pureline-sable.vercel.app/sitemap.xml
+Sitemap: https://www.pureline.co.za/sitemap.xml
