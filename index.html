@@ -31,10 +31,7 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": [
-              "Organization",
-              "Manufacturer"
-            ],
+            "@type": "Organization",
             "@id": "https://www.pureline.co.za/#organization",
             "name": "PureLine Hygiene",
             "url": "https://www.pureline.co.za/",
@@ -94,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=40" />
+    <link rel="stylesheet" href="css/styles.css?v=43" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -286,6 +283,7 @@
                 <p class="cost-result-kicker">You asked for <strong data-cost-packs></strong> at your required price of <strong data-cost-pack-price></strong> per pack.</p>
                 <p class="cost-result-main mono">Your Base-Cost-Quotation comes to <span data-cost-total></span></p>
                 <p class="cost-result-base" data-cost-base></p>
+                <p class="cost-result-extra">Packaging and delivery are <strong>additional costs</strong>, quoted separately.</p>
               </div>
               <p class="cost-empty" data-cost-empty hidden>Choose a quantity to see your estimate.</p>
               <p class="disclaimer">Indicative estimate — final pricing is subject to confirmation.</p>
@@ -297,11 +295,12 @@
             <section class="est-step" aria-labelledby="pack-title">
               <p class="step-index mono">03</p>
               <h3 id="pack-title">Packaging</h3>
-              <p class="pack-text">The cost to customize your pack will depend on your individual needs.</p>
+              <p class="pack-text">Customising your packs is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. The price depends on your individual needs.</p>
               <label class="check-option">
                 <input type="checkbox" data-req="packaging" />
                 <span>I would like to customize my packs.</span>
               </label>
+              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation. You can upload your logo or artwork in the next step.</p>
             </section>
 
             <!-- Step 4: delivery -->
@@ -309,10 +308,10 @@
               <p class="step-index mono">04</p>
               <h3 id="delivery-title">Delivery</h3>
               <label class="field">
-                <span>Where is your delivery point?</span>
+                <span>Where is your delivery point? <em>The more exact the address, the more accurate the delivery quote.</em></span>
                 <input type="text" maxlength="160" autocomplete="off" data-req="deliveryPoint" placeholder="e.g. warehouse, school or depot, and the town" aria-describedby="delivery-hint" />
               </label>
-              <p class="hint" id="delivery-hint">We will provide a list of our trusted transporters for you to choose from.</p>
+              <p class="hint" id="delivery-hint" data-delivery-hint data-text-delivery="Delivery is an additional cost, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the exact route from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from." data-text-collect="Collection from our Paarl facility, by arrangement. No delivery cost.">Delivery is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the <strong>exact route</strong> from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from.</p>
               <label class="check-option collect-option">
                 <input type="checkbox" data-req="collect" />
                 <span>No delivery needed — I will arrange collection.</span>
@@ -359,7 +358,7 @@
                   <div><dt>Price you want per pad</dt><dd data-summary="unit"></dd></div>
                   <div><dt>Price per pack of 10</dt><dd data-summary="pack"></dd></div>
                   <div><dt>Estimated selling price</dt><dd data-summary="total"></dd></div>
-                  <div><dt>Stickers / decals</dt><dd data-summary="packaging"></dd></div>
+                  <div><dt>Customised packs</dt><dd data-summary="packaging"></dd></div>
                   <div><dt>Delivery</dt><dd data-summary="delivery"></dd></div>
                   <div><dt>Your requirement</dt><dd data-summary="leadType"></dd></div>
                 </dl>
@@ -399,6 +398,17 @@
                   </label>
                 </div>
 
+                <div class="artwork" data-artwork hidden>
+                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
+                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. We will quote the extra cost with your formal quotation.</p>
+                  <label class="btn btn-outline-dark artwork-pick">
+                    <span>Choose files</span>
+                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
+                  </label>
+                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
+                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
+                </div>
+
                 <div class="consent">
                   <label class="check-option">
                     <input name="privacyConsent" type="checkbox" required aria-describedby="err-privacyConsent" />
@@ -432,6 +442,7 @@
               We will contact you with your Base-Cost-Quotation (BCQ).
             </p>
             <p class="notice">This is a quote request for review, not a confirmed order.</p>
+            <p class="confirm-artwork" data-confirmation-artwork hidden></p>
             <p class="confirm-contact">Questions? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email PureLine Hygiene</a> and quote your reference.</p>
             <div class="cta-row">
               <a class="btn btn-primary" data-whatsapp-link href="#" target="_blank" rel="noopener" hidden>Message us on WhatsApp</a>
@@ -447,17 +458,22 @@
         <p class="footer-brand">PURELINE HYGIENE</p>
         <a class="footer-email" href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email aria-label="Email PureLine Hygiene"><svg class="mail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>PureLine Hygiene</span></a>
       </div>
+      <nav class="container footer-links" aria-label="Footer">
+        <a href="./#calculator">Calculator</a>
+        <a href="faq.html">FAQs</a>
+        <a href="procurement.html">For procurement officers</a>
+      </nav>
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=40"></script>
-    <script src="shared/pricing.js?v=40"></script>
-    <script src="shared/lead-schema.js?v=40"></script>
-    <script src="js/site-config.js?v=40"></script>
-    <script src="js/visual-tiers.js?v=40"></script>
-    <script src="js/illustrations.js?v=40"></script>
-    <script src="js/site.js?v=40"></script>
-    <script src="js/estimator.js?v=40"></script>
-    <script src="js/lead-funnel.js?v=40"></script>
+    <script src="shared/quantity.js?v=43"></script>
+    <script src="shared/pricing.js?v=43"></script>
+    <script src="shared/lead-schema.js?v=43"></script>
+    <script src="js/site-config.js?v=43"></script>
+    <script src="js/visual-tiers.js?v=43"></script>
+    <script src="js/illustrations.js?v=43"></script>
+    <script src="js/site.js?v=43"></script>
+    <script src="js/estimator.js?v=43"></script>
+    <script src="js/lead-funnel.js?v=43"></script>
   </body>
 </html>

@@ -38,7 +38,7 @@ test('structured data parses; the FAQPage matches the visible questions', () => 
   const home = jsonLd(read('index.html'));
   assert.strictEqual(home.length, 1);
   const types = home[0]['@graph'].map((n) => [].concat(n['@type']).join(','));
-  assert.ok(types.includes('Organization,Manufacturer') && types.includes('WebSite'));
+  assert.ok(types.includes('Organization') && types.includes('WebSite'));
 
   const faqHtml = read('faq.html');
   const visible = (faqHtml.match(/<details\b/g) || []).length;
@@ -64,4 +64,22 @@ test('icons and the share image exist at the declared sizes', () => {
   }
   const png = fs.readFileSync(path.join(ROOT, 'assets/apple-touch-icon.png'));
   assert.strictEqual(png.readUInt32BE(16), 180);
+});
+
+test('llms.txt describes the business with the site address, and every page links to the procurement page', () => {
+  const llms = read('llms.txt');
+  assert.match(llms, /^# PureLine Hygiene/);
+  for (const page of PAGES) assert.ok(llms.includes(`${site}${page.path}`), page.path);
+  assert.match(llms, /R4\.00 per pack of 10/);
+  assert.doesNotMatch(llms, /@gmail\.com/, 'the email address is not published in llms.txt');
+  for (const page of PAGES) assert.match(read(page.file), /<nav class="container footer-links"[\s\S]*?href="procurement\.html"/, page.file);
+});
+
+test('structured data uses real schema.org types only; product price matches the site', () => {
+  const all = PAGES.map((p) => read(p.file)).join('\n');
+  assert.doesNotMatch(all, /"Manufacturer"/, 'Manufacturer is not a schema.org type');
+  const proc = jsonLd(read('procurement.html'))[0]['@graph'].find((n) => n['@type'] === 'Product');
+  assert.equal(proc.offers.price, '4.00');
+  assert.equal(proc.offers.priceCurrency, 'ZAR');
+  assert.match(read('procurement.html'), /R4\.00 per pack of 10/, 'the price is visible on the page that marks it up');
 });

@@ -43,6 +43,8 @@
     packaging: $('[data-req="packaging"]'),
     collect: $('[data-req="collect"]'),
     deliveryPoint: $('[data-req="deliveryPoint"]'),
+    packagingNote: $('[data-packaging-note]'),
+    deliveryHint: $('[data-delivery-hint]'),
   };
 
   if (!els.range || !els.input) return;
@@ -256,6 +258,13 @@
   function renderDelivery() {
     els.deliveryPoint.disabled = !state.delivery;
     els.deliveryPoint.closest('.field').classList.toggle('is-disabled', !state.delivery);
+    // Packaging and delivery are additional costs, quoted separately from the Base-Cost-Quotation.
+    if (els.packagingNote) els.packagingNote.hidden = !state.packaging;
+    if (els.deliveryHint) {
+      if (!els.deliveryHint.dataset.html) els.deliveryHint.dataset.html = els.deliveryHint.innerHTML;
+      if (state.delivery) els.deliveryHint.innerHTML = els.deliveryHint.dataset.html;
+      else els.deliveryHint.textContent = els.deliveryHint.dataset.textCollect;
+    }
   }
 
   [els.packaging, els.collect].forEach((checkbox) =>

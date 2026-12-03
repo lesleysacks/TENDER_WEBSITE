@@ -165,6 +165,11 @@ function createDrive(docs) {
       getFoldersByName: (n) => iterator([...items.values()].filter((i) => i.kind === 'folder' && i.parent === item && i.name === n)),
       getFilesByName: (n) => iterator([...items.values()].filter((i) => i.kind === 'file' && i.parent === item && i.name === n && !i.trashed)),
       createFolder: (n) => make('folder', n, item),
+      createFile: (blob) => {
+        const file = make('file', blob.name, item);
+        file.blob = blob;
+        return file;
+      },
       makeCopy: (n, folder) => {
         const copy = make('file', n, folder);
         const source = docs.get(id);
@@ -261,6 +266,11 @@ function loadAppsScript({ ownerEmail = 'owner@example.com', code = fs.readFileSy
     },
     Utilities: {
       getUuid: () => crypto.randomUUID(),
+      base64Decode: (text) => {
+        if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text)) throw new Error('Invalid base64');
+        return [...Buffer.from(text, 'base64')].map((b) => (b > 127 ? b - 256 : b));
+      },
+      newBlob: (bytes, contentType, name) => ({ bytes, contentType, name, getName: () => name }),
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },
       computeDigest: (alg, text) => [...crypto.createHash('sha256').update(String(text), 'utf8').digest()].map((b) => (b > 127 ? b - 256 : b)),

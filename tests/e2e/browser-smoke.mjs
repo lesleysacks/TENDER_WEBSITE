@@ -264,12 +264,16 @@ try {
 
   // ---- Requirements + Stage 1 ----
   await type('[data-qty-input]', '25000');
-  check('packaging and delivery wording', (await text('.pack-text')) === 'The cost to customize your pack will depend on your individual needs.'
-    && (await text('#delivery-hint')) === 'We will provide a list of our trusted transporters for you to choose from.'
+  check('Step 03 and Step 04 say packaging and delivery are additional costs, quoted separately', (await text('.pack-text')) === 'Customising your packs is an additional cost, quoted separately from your Base-Cost-Quotation. The price depends on your individual needs.'
+    && /^Delivery is an additional cost, quoted separately from your Base-Cost-Quotation\. Before we quote it, we confirm the exact route from our Paarl facility to your delivery point\./.test(await text('#delivery-hint'))
+    && (await text('.cost-result-extra')) === 'Packaging and delivery are additional costs, quoted separately.'
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
+  check('the extra-cost note under the customise box shows only when it is ticked', await evaluate('document.querySelector("[data-packaging-note]").hidden'));
   await click('[data-req="packaging"]');
+  check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
   await click('[data-req="collect"]');
-  check('ticking collection disables the delivery point', await evaluate('document.querySelector("[data-req=deliveryPoint]").disabled'));
+  check('ticking collection disables the delivery point and changes the delivery text', await evaluate('document.querySelector("[data-req=deliveryPoint]").disabled')
+    && (await text('#delivery-hint')) === 'Collection from our Paarl facility, by arrangement. No delivery cost.');
   await click('[data-req="collect"]');
   await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
   await click('[data-save-draft]');
@@ -309,7 +313,8 @@ try {
   const draft = store.list()[0];
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
   check('draft captured stickers, delivery point and qualifying answer', draft?.requirements.packaging && draft?.requirements.delivery && draft?.requirements.deliveryPoint === 'Polokwane district depot' && draft?.requirements.leadType === 'tender-secured');
-  check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot');
+  check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot: route confirmed first, additional cost quoted separately');
+  check('summary says customised packs are an additional cost', (await text('[data-summary="packaging"]')) === 'Yes: additional cost, quoted separately');
   check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R10,000.00');
   check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R4.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
 
@@ -355,7 +360,7 @@ try {
   await goto(`${BASE}/faq.html`);
   const faqCount = await evaluate('document.querySelectorAll(".faq-category details").length');
   check('FAQ page keeps a short, categorised list', faqCount >= 15 && faqCount <= 30 && (await evaluate('document.querySelectorAll(".faq-category").length')) === 7, `${faqCount} questions`);
-  check('"Most asked questions" comes first, with the first two answers open', await evaluate('(() => { const first = document.querySelector(".faq-category"); const d = [...first.querySelectorAll("details")]; return first.id === "popular" && /Most asked questions/.test(first.querySelector("h2").textContent) && d.length === 10 && d[0].open && d[1].open && !d[2].open && document.querySelector(".faq-index li a").getAttribute("href") === "#popular"; })()'));
+  check('"Most asked questions" comes first, with the first two answers open', await evaluate('(() => { const first = document.querySelector(".faq-category"); const d = [...first.querySelectorAll("details")]; return first.id === "popular" && /Most asked questions/.test(first.querySelector("h2").textContent) && d.length === 11 && d[0].open && d[1].open && !d[2].open && document.querySelector(".faq-index li a").getAttribute("href") === "#popular"; })()'));
   check('FAQ answers use bold and italic emphasis', (await evaluate('document.querySelectorAll(".faq-category p strong").length')) >= 20 && (await evaluate('document.querySelectorAll(".faq-category p em").length')) >= 4);
   check('FAQ text has no double spaces or stray typos', await evaluate('(() => { const t = [...document.querySelectorAll(".faq-category p, .faq-category summary")].map(e => e.textContent).join(" "); return !/\\S  \\S/.test(t) && !/NPO ,|indications only|R0,40|\\bYes\\.[A-Z]/.test(t); })()'));
   check('no FAQ question appears twice', await evaluate('(() => { const q = [...document.querySelectorAll(".faq-category summary")].map(s => s.textContent.trim().toLowerCase()); return new Set(q).size === q.length; })()'));

@@ -264,3 +264,117 @@ test('Vercel config: the page may call Apps Script, and server files are not dep
   const ignored = fs.readFileSync(path.join(root, '.vercelignore'), 'utf8').split('\n').map((l) => l.trim());
   for (const entry of ['server/', 'tests/', 'data/', 'docs/', 'apps-script/', 'dist/']) assert.ok(ignored.includes(entry), entry);
 });
+
+// ---------------------------------------------------------------- artwork uploads
+
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('fake image bytes')]);
+const b64 = (buffer) => buffer.toString('base64');
+const upload = (t, draft, fileName, buffer, extra = {}) =>
+  t.post({ action: 'upload', ref: draft.lead.reference, token: draft.editToken, fileName, data: b64(buffer), ...extra });
+const artworkFolders = (t) => [...t.drive.items.values()].filter((i) => i.kind === 'folder' && i.name === 'Customisation artwork');
+
+test('setup creates the Customisation artwork folder and the hidden artwork column', () => {
+  const t = ready();
+  assert.equal(artworkFolders(t).length, 1);
+  assert.ok(t.properties.get('ARTWORK_FOLDER_ID'));
+  assert.equal(t.leads.cell(1, M.REGISTER_COLUMNS.length + 7), '_artwork');
+});
+
+test('a PNG logo is saved in the lead\'s own folder, recorded on the lead and shown in the Sheet', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  const reply = upload(t, draft, 'My Logo (final).png', PNG);
+  assert.equal(reply.status, 200);
+  assert.equal(reply.count, 1);
+  const folder = [...t.drive.items.values()].find((i) => i.kind === 'folder' && i.name === draft.lead.reference);
+  assert.ok(folder, 'a folder per reference');
+  assert.equal(folder.parent.name, 'Customisation artwork');
+  const file = [...t.drive.items.values()].find((i) => i.kind === 'file' && i.parent === folder);
+  assert.equal(file.name, `${draft.lead.reference}_artwork_1_My-Logo-final.png`, 'the visitor\'s file name is cleaned');
+  assert.equal(file.blob.contentType, 'image/png');
+  assert.equal(t.leads.rowObject(2)['Stickers/Decals'], 'Yes · 1 artwork file');
+  // The draft can be restored with its files listed, and the customer sees only names and sizes.
+  const view = t.post({ action: 'get', ref: draft.lead.reference, token: draft.editToken });
+  assert.deepEqual(view.lead.artwork.map((f) => f.name), [file.name]);
+  assert.equal(JSON.stringify(view).includes('drive.google.com'), false, 'no Drive link reaches the browser');
+});
+
+test('the team email links to the artwork folder, and the customer email confirms the files', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  upload(t, draft, 'logo.png', PNG);
+  upload(t, draft, 'brief.pdf', Buffer.from('%PDF-1.4 fake'));
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  const [team, customer] = t.sent;
+  assert.match(team.htmlBody, /Open artwork files/);
+  assert.match(team.body, /Artwork files \(2 artwork files\): https:\/\/drive\.google\.com\/drive\/folders\//);
+  assert.match(customer.body, /We received 2 artwork files/);
+  assert.match(customer.body, /additional costs, quoted separately/);
+});
+
+test('without artwork the customer is told how to send it', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  assert.match(t.sent[1].body, new RegExp(`email your logo or artwork to .* quoting ${draft.lead.reference}`));
+  assert.match(t.sent[0].body, /Artwork uploaded: none yet/);
+});
+
+test('uploads are refused for the wrong content, type, size, token, state and volume', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  // A script renamed to .png, and a type we do not accept
+  assert.equal(upload(t, draft, 'evil.png', Buffer.from('<script>alert(1)</script>')).status, 415);
+  assert.equal(upload(t, draft, 'tool.exe', Buffer.from('MZ\u0090\u0000')).status, 415);
+  assert.equal(upload(t, draft, 'photo.jpg', PNG).status, 415, 'content must match the extension');
+  assert.equal(upload(t, draft, 'logo.png', Buffer.alloc(0)).status, 415);
+  assert.equal(t.post({ action: 'upload', ref: draft.lead.reference, token: draft.editToken, fileName: 'a.png', data: '!!!not base64!!!' }).status, 415);
+  // Too big: 10 MB + 1 byte
+  assert.equal(upload(t, draft, 'big.png', Buffer.concat([PNG, Buffer.alloc(10 * 1024 * 1024)])).status, 413);
+  // Wrong or missing token, unknown reference
+  assert.equal(t.post({ action: 'upload', ref: draft.lead.reference, token: 'a'.repeat(64), fileName: 'a.png', data: b64(PNG) }).status, 404);
+  assert.equal(t.post({ action: 'upload', ref: 'PLH-00000000', token: draft.editToken, fileName: 'a.png', data: b64(PNG) }).status, 404);
+  assert.equal(t.post({ action: 'upload', ref: draft.lead.reference, fileName: 'a.png', data: b64(PNG) }).status, 404);
+  // Upload fields on any other action are tampering
+  assert.equal(t.post({ action: 'update', ref: draft.lead.reference, token: draft.editToken, requirements: REQUIREMENTS, data: b64(PNG) }).status, 400);
+  assert.equal([...t.drive.items.values()].filter((i) => i.kind === 'file' && /artwork/.test(i.name)).length, 0, 'nothing was saved');
+
+  // Five files fit; the sixth does not
+  for (let i = 1; i <= 5; i += 1) assert.equal(upload(t, draft, `logo${i}.png`, PNG).status, 200);
+  assert.equal(upload(t, draft, 'logo6.png', PNG).status, 429);
+
+  // Not after the enquiry is submitted
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  assert.equal(upload(t, draft, 'late.png', PNG).status, 409);
+});
+
+test('only an upload may be large; every other request still stops at 8 KB', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  const filler = 'x'.repeat(9000);
+  assert.equal(t.post({ action: 'update', ref: draft.lead.reference, token: draft.editToken, requirements: REQUIREMENTS, website: filler }).status, 413);
+  // An upload body that does not start with the upload action cannot use the larger allowance.
+  const sneaky = JSON.stringify({ ref: draft.lead.reference, action: 'upload', data: filler });
+  assert.equal(t.post(sneaky).status, 413);
+  // Beyond even the upload allowance
+  assert.equal(t.post(`{"action":"upload","data":"${'A'.repeat(15 * 1024 * 1024)}"}`).status, 413);
+});
+
+test('uploads share the site-wide hourly cap', () => {
+  const t = ready();
+  t.gas.LIMITS.uploadsPerHour = 2;
+  const first = t.post({ action: 'create', requirements: REQUIREMENTS });
+  const second = t.post({ action: 'create', requirements: REQUIREMENTS, idempotencyKey: 'key-00000002' });
+  assert.equal(upload(t, first, 'a.png', PNG).status, 200);
+  assert.equal(upload(t, second, 'b.png', PNG).status, 200);
+  assert.equal(upload(t, first, 'c.png', PNG).status, 429);
+});
+
+test('SVG and EPS logos are accepted; an SVG with a script outside an svg document is not', () => {
+  const t = ready();
+  const draft = t.post({ action: 'create', requirements: REQUIREMENTS });
+  assert.equal(upload(t, draft, 'logo.svg', Buffer.from('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"></svg>')).status, 200);
+  assert.equal(upload(t, draft, 'logo.eps', Buffer.from('%!PS-Adobe-3.0 EPSF-3.0')).status, 200);
+  assert.equal(upload(t, draft, 'logo.ai', Buffer.from('%PDF-1.5 illustrator')).status, 200);
+  assert.equal(upload(t, draft, 'x.svg', Buffer.from('<html><script>alert(1)</script></html>')).status, 415);
+});

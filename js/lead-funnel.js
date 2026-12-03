@@ -44,6 +44,10 @@
     confirmationReference: $('[data-confirmation-reference]'),
     whatsapp: $('[data-whatsapp-link]'),
     newEnquiry: $('[data-new-enquiry]'),
+    artwork: $('[data-artwork]'),
+    artworkInput: $('[data-artwork-input]'),
+    artworkList: $('[data-artwork-list]'),
+    confirmationArtwork: $('[data-confirmation-artwork]'),
   };
 
   if (!estimator || !els.stage1) return;
@@ -124,11 +128,12 @@
    * always replies HTTP 200; the real status is in the JSON body.
    */
   function appsScriptRequest(method, path, body) {
-    const [, reference, submit] = path.match(/^\/leads\/([^/]+)(\/submit)?$/) || [];
+    const [, reference, submit] = path.match(/^\/leads\/([^/]+)(\/submit|\/artwork)?$/) || [];
     let action;
     if (path === '/config') action = 'config';
     else if (path === '/leads' && method === 'POST') action = 'create';
-    else if (submit) action = 'submit';
+    else if (submit === '/submit') action = 'submit';
+    else if (submit === '/artwork') action = 'upload';
     else if (method === 'PATCH') action = 'update';
     else action = 'get';
     const payload = { action, ...(body || {}) };
@@ -211,6 +216,73 @@
     return data;
   }
 
+  // ---------- Artwork uploads (logo or artwork for customised packs) ----------
+
+  const ART = { maxBytes: 10 * 1024 * 1024, maxFiles: 5, maxTotal: 25 * 1024 * 1024, types: /\.(pdf|png|jpe?g|svg|eps|ai)$/i };
+  let artworkFiles = []; // [{ name, size, state: 'saved' | 'uploading' | 'error', message }]
+  const emailFallback = 'Please email it to us instead, quoting your reference.';
+
+  const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+  function renderArtwork() {
+    if (!els.artwork) return;
+    // Only with the Apps Script backend, a saved draft, and "customize my packs" ticked.
+    const wanted = Boolean(APPS_SCRIPT) && stage === 'draft' && Boolean(currentRequirements().packaging);
+    els.artwork.hidden = !wanted;
+    els.artworkList.innerHTML = '';
+    for (const file of artworkFiles) {
+      const li = document.createElement('li');
+      li.className = `artwork-item is-${file.state}`;
+      const mark = file.state === 'saved' ? '✓' : file.state === 'uploading' ? '…' : '!';
+      const detail = file.state === 'saved' ? 'Saved' : file.state === 'uploading' ? 'Uploading…' : file.message;
+      li.textContent = `${mark} ${file.name} (${formatSize(file.size)}): ${detail}`;
+      els.artworkList.appendChild(li);
+    }
+  }
+
+  function readBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => reject(new Error('We could not read that file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadArtworkFile(file) {
+    const entry = { name: file.name, size: file.size, state: 'uploading', message: '' };
+    const saved = artworkFiles.filter((f) => f.state === 'saved');
+    if (!ART.types.test(file.name)) entry.message = 'Not a supported type. Use PDF, PNG, JPG, SVG, EPS or AI.';
+    else if (file.size === 0) entry.message = 'That file is empty.';
+    else if (file.size > ART.maxBytes) entry.message = `Over 10 MB. Please send a smaller version, or ${emailFallback.toLowerCase()}`;
+    else if (saved.length >= ART.maxFiles) entry.message = `Up to ${ART.maxFiles} files. ${emailFallback}`;
+    else if (saved.reduce((sum, f) => sum + f.size, 0) + file.size > ART.maxTotal) entry.message = `Over 25 MB in total. ${emailFallback}`;
+    if (entry.message) {
+      entry.state = 'error';
+      artworkFiles.push(entry);
+      renderArtwork();
+      return;
+    }
+    artworkFiles.push(entry);
+    renderArtwork();
+    try {
+      await syncPromise;
+      const data = await readBase64(file);
+      await api('POST', `/leads/${session.reference}/artwork`, { fileName: file.name, data });
+      entry.state = 'saved';
+    } catch (error) {
+      entry.state = 'error';
+      entry.message = error.message || `The upload failed. ${emailFallback}`;
+    }
+    renderArtwork();
+  }
+
+  async function onArtworkPicked() {
+    const files = Array.from(els.artworkInput.files || []);
+    els.artworkInput.value = '';
+    for (const file of files) await uploadArtworkFile(file); // one at a time keeps each request small and in order
+  }
+
   // ---------- Progress ----------
 
   function setProgress(percent) {
@@ -247,13 +319,16 @@
     els.summary('unit').textContent = local.unitPriceCents ? P.formatRand(requirements.targetUnitPriceCents) : '—';
     els.summary('pack').textContent = local.packPriceCents ? P.formatRand(requirements.targetPackPriceCents ?? local.packPriceCents) : '—';
     els.summary('total').textContent = total ? P.formatRand(total) : '—';
-    els.summary('packaging').textContent = requirements.packaging ? 'Yes' : 'No — plain white packs';
+    els.summary('packaging').textContent = requirements.packaging
+      ? 'Yes: additional cost, quoted separately'
+      : 'No: plain packs';
     els.summary('delivery').textContent = !requirements.delivery
-      ? 'Collection'
+      ? 'Collection from Paarl, by arrangement'
       : requirements.deliveryPoint
-        ? `To ${requirements.deliveryPoint}`
-        : 'Required — delivery point to be confirmed';
+        ? `To ${requirements.deliveryPoint}: route confirmed first, additional cost quoted separately`
+        : 'Delivery point to be confirmed: additional cost quoted separately';
     els.summary('leadType').textContent = S.describeLeadType(requirements) || '—';
+    renderArtwork();
   }
 
   // ---------- Step 1 ("Which describes you?") lives in the hero: keep a reminder by the Save button ----------
@@ -475,6 +550,11 @@
       return;
     }
 
+    if (artworkFiles.some((f) => f.state === 'uploading')) {
+      els.formStatus.textContent = 'Please wait for your files to finish uploading.';
+      return;
+    }
+
     setBusy(els.submit, true, 'Submitting your enquiry…');
     try {
       await syncNow();
@@ -483,7 +563,7 @@
         website: els.form.elements.website.value,
         turnstileToken: turnstile.token || undefined,
       });
-      showConfirmation(data.lead.reference);
+      showConfirmation(data.lead.reference, artworkFiles.filter((f) => f.state === 'saved').length);
     } catch (error) {
       resetTurnstile(); // tokens are single-use
       if (error.code === 'validation') showFieldErrors(error.errors);
@@ -493,8 +573,15 @@
     }
   }
 
-  function showConfirmation(reference) {
+  function showConfirmation(reference, artworkCount = 0) {
     stage = 'submitted';
+    artworkFiles = [];
+    if (els.confirmationArtwork) {
+      els.confirmationArtwork.hidden = !artworkCount;
+      els.confirmationArtwork.textContent = artworkCount
+        ? `We received ${artworkCount} artwork file${artworkCount === 1 ? '' : 's'}. You can email more, quoting your reference.`
+        : '';
+    }
     setProgress(100);
     writeSession(null);
     els.stage1.hidden = true;
@@ -514,6 +601,7 @@
   function resetToStart(message) {
     writeSession(null);
     stage = 'start';
+    artworkFiles = [];
     pendingSync = false;
     clearTimeout(syncTimer);
     setProgress(0);
@@ -584,6 +672,7 @@
   }
   estimator.subscribe(scheduleSync);
   els.form.addEventListener('submit', submitEnquiry);
+  els.artworkInput?.addEventListener('change', onArtworkPicked);
   els.editRequirements.addEventListener('click', () => {
     document.getElementById('quantity-step').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     estimator.focusQuantity();
@@ -626,6 +715,7 @@
       });
       if (els.leadTypeOther) els.leadTypeOther.value = lead.requirements.leadTypeOther || '';
       renderStep1Status();
+      artworkFiles = (lead.artwork || []).map((f) => ({ name: f.name, size: f.size, state: 'saved', message: '' }));
       enterDraftStage(lead);
       pendingSync = false;
     } catch (error) {
