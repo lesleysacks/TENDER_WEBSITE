@@ -87,8 +87,8 @@
       `Price wanted per pack of 10: ${Pricing.formatRand(req.targetPackPriceCents)}`,
       `Estimated selling price: ${Pricing.formatRand(req.targetTotalCents)}`,
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
-      `Stickers/decals on packs: ${yesNo(req.packaging)}`,
-      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'}` : 'customer will collect'}`,
+      `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
+      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost, to be quoted separately)` : 'customer will collect from Paarl'}`,
       `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }

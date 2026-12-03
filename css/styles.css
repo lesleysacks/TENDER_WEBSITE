@@ -373,6 +373,8 @@ section[tabindex="-1"]:focus { outline: none; }
 .cost-result-main { margin-top: 0.15rem; font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.2; overflow-wrap: anywhere; }
 .cost-result-base { margin-top: 0.4rem; color: #c5d2ce; font-size: 0.85rem; }
 .cost-result-base:empty { display: none; }
+.cost-result-extra { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgb(255 255 255 / 18%); color: #c5d2ce; font-size: 0.85rem; }
+.cost-result-extra strong { color: #fff; }
 
 /* Packaging and delivery */
 .pack-text { margin: 0.6rem 0 0.8rem; color: var(--ink-2); font-size: 0.92rem; }

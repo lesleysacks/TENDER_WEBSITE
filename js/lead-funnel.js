@@ -247,12 +247,14 @@
     els.summary('unit').textContent = local.unitPriceCents ? P.formatRand(requirements.targetUnitPriceCents) : '—';
     els.summary('pack').textContent = local.packPriceCents ? P.formatRand(requirements.targetPackPriceCents ?? local.packPriceCents) : '—';
     els.summary('total').textContent = total ? P.formatRand(total) : '—';
-    els.summary('packaging').textContent = requirements.packaging ? 'Yes' : 'No — plain white packs';
+    els.summary('packaging').textContent = requirements.packaging
+      ? 'Yes: additional cost, quoted separately'
+      : 'No: plain packs';
     els.summary('delivery').textContent = !requirements.delivery
-      ? 'Collection'
+      ? 'Collection from Paarl, by arrangement'
       : requirements.deliveryPoint
-        ? `To ${requirements.deliveryPoint}`
-        : 'Required — delivery point to be confirmed';
+        ? `To ${requirements.deliveryPoint}: route confirmed first, additional cost quoted separately`
+        : 'Delivery point to be confirmed: additional cost quoted separately';
     els.summary('leadType').textContent = S.describeLeadType(requirements) || '—';
   }
 
