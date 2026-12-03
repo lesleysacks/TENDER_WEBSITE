@@ -3,7 +3,7 @@
  * SEO generator. Writes everything that depends on the site address in one go:
  *   - the <!-- seo:start --> … <!-- seo:end --> block in each page's <head>
  *     (title, description, canonical, Open Graph, Twitter, JSON-LD)
- *   - robots.txt and sitemap.xml
+ *   - robots.txt, sitemap.xml and llms.txt
  *
  * The FAQ structured data is built from the questions visible on faq.html, so the two never drift.
  * Business details (phone, area, social links…) come from seo.config.json and are only published
@@ -97,6 +97,24 @@ PAGES.push({
           { '@type': 'ListItem', position: 2, name: 'Procurement', item: `${site}/procurement.html` },
         ],
       },
+      // The product and its price are stated in the "Supplier at a glance" table on this page.
+      {
+        '@type': 'Product',
+        '@id': `${site}/#product`,
+        name: 'PureLine Hygiene sanitary pads, pack of 10',
+        description:
+          '10 individually wrapped, standard-length, ultra-absorbent, sterile sanitary pads with wings per sealed pack. SANS 1043 compliant, tested by the SABS laboratory.',
+        brand: { '@type': 'Brand', name: 'PureLine Hygiene' },
+        manufacturer: { '@id': `${site}/#organization` },
+        image: `${site}/assets/photography/product-pads.webp`,
+        offers: {
+          '@type': 'Offer',
+          price: '4.00',
+          priceCurrency: 'ZAR',
+          url: `${site}/procurement.html`,
+          seller: { '@id': `${site}/#organization` },
+        },
+      },
     ],
   }),
 });
@@ -104,7 +122,7 @@ PAGES.push({
 function organization(site, cfg) {
   const b = cfg.business || {};
   const org = {
-    '@type': ['Organization', 'Manufacturer'],
+    '@type': 'Organization',
     '@id': `${site}/#organization`,
     name: BRAND,
     url: `${site}/`,
@@ -228,6 +246,45 @@ function robots(site) {
   return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`;
 }
 
+/** llms.txt: a plain-language summary for AI assistants. Facts only, all stated on the site. */
+function llms(site) {
+  return `# PureLine Hygiene
+
+> Sanitary pad manufacturer and supplier in Paarl, Western Cape, South Africa.
+> Bulk supply for government tenders, NGOs, charities, institutions, procurement
+> officers and businesses building their own brand (private label).
+
+## What we supply
+- Sanitary pads in sealed packs of 10: individually wrapped, standard-length, ultra-absorbent, sterile, with wings
+- Price: R4.00 per pack of 10 (R0.40 per pad), the same for every customer; no bulk discounts
+- Small trial orders are welcome; there is no upper limit
+- Private label: packs branded with customised stickers (additional cost); samples on request; consultation for new brands
+- Quotations for tenders and RFQs
+
+## Credentials
+- B-BBEE Level 2, 100% women owned
+- SANS 1043 compliant, tested by the SABS laboratory
+- CSD registered, SARS tax compliant, VAT and CIPC registered (documents sent on request)
+
+## Where we supply
+- Facility in Paarl, Western Cape
+- Across South Africa and to neighbouring countries such as Lesotho
+- Prices are ex-factory; delivery through our list of trusted transporters (for the customer's account), or collection by arrangement
+
+## How to order
+- Use the estimator on the home page to request a Base-Cost-Quotation (quote request); it is not a confirmed order
+- Orders are confirmed with a signed supply agreement
+
+## Key pages
+- Home and estimator: ${site}/
+- Frequently asked questions: ${site}/faq.html
+- For procurement officers: ${site}/procurement.html
+
+## Contact
+- Email: through the "PureLine Hygiene" email link on any page of ${site}/
+`;
+}
+
 function sitemap(site, lastmod) {
   const urls = PAGES.map(
     (p) =>
@@ -247,6 +304,7 @@ function build(cfg) {
   }
   files['robots.txt'] = robots(site);
   files['sitemap.xml'] = sitemap(site, cfg.lastModified);
+  files['llms.txt'] = llms(site);
   return files;
 }
 
