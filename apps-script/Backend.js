@@ -23,7 +23,7 @@ var M = PureLineLeadMessages;
 var CONFIG = {
   FOLDER_NAME: 'PureLine Hygiene',
   SHEETS: { dashboard: 'Dashboard', leads: 'Leads', settings: 'Settings', help: 'How to use', chartData: 'Chart data' },
-  WEBSITE_URL: 'https://pureline-sable.vercel.app',
+  WEBSITE_URL: 'https://www.pureline.co.za',
   DRAFT_RETENTION_DAYS: 30,
   IDEMPOTENCY_SECONDS: 15 * 60,
   HISTORY_LIMIT: 50,
