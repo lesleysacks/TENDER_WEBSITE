@@ -327,6 +327,9 @@
   const STAFF_STATUS_LABELS = Object.freeze(['Under Review', 'Contacted', 'Quoted', 'Won', 'Lost']);
 
   const yesNo = (value) => (value ? 'Yes' : 'No');
+  /** Artwork files the customer uploaded with the enquiry: { folderUrl, files: [{ name, url, size, at }] }. */
+  const artworkFiles = (lead) => (lead && lead.artwork && Array.isArray(lead.artwork.files) ? lead.artwork.files : []);
+  const filesLabel = (n) => `${n} artwork file${n === 1 ? '' : 's'}`;
   const rands = (cents) => (typeof cents === 'number' && isFinite(cents) ? Math.round(cents) / 100 : '');
   const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const tierLabel = (id) => {
@@ -364,7 +367,7 @@
       'Our price /pad': rands(req.unitPriceCents),
       'Our total': rands(req.totalCents),
       'Pricing tier': tierLabel(req.pricingTier),
-      'Stickers/Decals': yesNo(req.packaging),
+      'Stickers/Decals': req.packaging && artworkFiles(lead).length ? `Yes · ${filesLabel(artworkFiles(lead).length)}` : yesNo(req.packaging),
       Delivery: req.delivery ? 'Deliver' : 'Collect',
       'Delivery point': req.deliveryPoint || '',
       'Staff notes': '',
@@ -382,6 +385,9 @@
       `Estimated selling price: ${Pricing.formatRand(req.targetTotalCents)}`,
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
+      ...(req.packaging
+        ? [artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet']
+        : []),
       `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost, to be quoted separately)` : 'customer will collect from Paarl'}`,
       `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
@@ -401,6 +407,7 @@
         `Submitted: ${lead.submittedAt}`,
         ...(quick.row ? ['', `Open this enquiry in the lead register: ${quick.row}`] : []),
         ...(quick.dashboard ? [`Dashboard: ${quick.dashboard}`] : []),
+        ...(quick.artwork ? [`Artwork files (${filesLabel(artworkFiles(lead).length)}): ${quick.artwork}`] : []),
         '',
         `Name: ${c.fullName}`,
         `Company: ${c.company || '-'}`,
@@ -427,6 +434,14 @@
         '',
         'This is a quote request, not a confirmed order. We will contact you with your Base-Cost-Quotation (BCQ).',
         `Questions? Reply to this email or write to ${contactAddress}, quoting ${lead.id}.`,
+        ...(lead.requirements && lead.requirements.packaging
+          ? [
+              artworkFiles(lead).length
+                ? `We received ${filesLabel(artworkFiles(lead).length)} for your customised packs.`
+                : `To customise your packs, email your logo or artwork to ${contactAddress}, quoting ${lead.id}.`,
+              'Customising your packs and delivery are additional costs, quoted separately from your Base-Cost-Quotation.',
+            ]
+          : ['Delivery, if you need it, is an additional cost quoted separately after we confirm the exact route.']),
         '',
         describeRequirements(lead),
       ].join('\n'),
@@ -440,6 +455,7 @@
     STAFF_STATUS_LABELS,
     toLeadRegisterRow,
     describeRequirements,
+    artworkFiles,
     buildInternalNotification,
     buildCustomerAcknowledgement,
   });
@@ -483,6 +499,11 @@ var CONFIG = {
  */
 var LIMITS = {
   maxBodyChars: 8 * 1024,
+  maxUploadBodyChars: 14 * 1024 * 1024, // a 10 MB file as base64 plus the JSON around it; only for the upload action
+  maxArtworkBytes: 10 * 1024 * 1024, // one file
+  maxArtworkFiles: 5, // per enquiry
+  maxArtworkTotalBytes: 25 * 1024 * 1024, // per enquiry
+  uploadsPerHour: 100, // whole site
   draftsPerHour: 300, // new drafts, whole site
   submitsPerHour: 150, // submissions, whole site
   readsPerHour: 2000, // get + update calls, whole site (protects the daily Google quotas)
@@ -494,12 +515,13 @@ var LIMITS = {
 };
 
 /** Only these request fields are accepted; anything else is treated as tampering. */
-var ALLOWED_FIELDS = ['action', 'ref', 'token', 'requirements', 'contact', 'idempotencyKey', 'website', 'turnstileToken', 'elapsedMs'];
+var ALLOWED_FIELDS = ['action', 'ref', 'token', 'requirements', 'contact', 'idempotencyKey', 'website', 'turnstileToken', 'elapsedMs', 'fileName', 'data'];
+var UPLOAD_FIELDS = ['fileName', 'data'];
 var IDEMPOTENCY_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 var TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 
 // Hidden columns after the visible register columns. They hold what the website needs.
-var SYSTEM_COLUMNS = ['_tokenHash', '_updatedAt', '_consent', '_requirements', '_draftSnapshot', '_history'];
+var SYSTEM_COLUMNS = ['_tokenHash', '_updatedAt', '_consent', '_requirements', '_draftSnapshot', '_history', '_artwork'];
 var HEADERS = M.REGISTER_COLUMNS.concat(SYSTEM_COLUMNS);
 var REFERENCE_PATTERN = /^PLH-[0-9A-F]{8}$/;
 
@@ -512,7 +534,7 @@ var STATUS_CODES = (function () {
 var ERROR_STATUS = {
   validation: 422, not_found: 404, conflict: 409, invalid_json: 400, payload_too_large: 413,
   rejected: 400, rate_limited: 429, verification_failed: 403, unknown_action: 400, forbidden: 403,
-  too_fast: 400, busy: 503,
+  too_fast: 400, busy: 503, unsupported_file: 415,
 };
 
 function LeadError_(code, message, details) {
@@ -538,7 +560,9 @@ function doGet() {
 function doPost(e) {
   try {
     var raw = e && e.postData && typeof e.postData.contents === 'string' ? e.postData.contents : '';
-    if (raw.length > LIMITS.maxBodyChars) throw LeadError_('payload_too_large', 'Request is too large.');
+    // Only an upload may be large, and the page always sends its action first.
+    var isUpload = raw.indexOf('{"action":"upload"') === 0;
+    if (raw.length > (isUpload ? LIMITS.maxUploadBodyChars : LIMITS.maxBodyChars)) throw LeadError_('payload_too_large', 'Request is too large.');
     var body;
     try {
       body = JSON.parse(raw || '{}');
@@ -568,8 +592,9 @@ function handleRequest_(body) {
 
   var action = body.action;
   if (action === 'config') return { turnstileSiteKey: turnstileSiteKey_() || null };
-  if (['create', 'get', 'update', 'submit'].indexOf(action) === -1) throw LeadError_('unknown_action', 'Unknown action.');
+  if (['create', 'get', 'update', 'submit', 'upload'].indexOf(action) === -1) throw LeadError_('unknown_action', 'Unknown action.');
   checkShape_(body);
+  if (action === 'upload') return uploadArtwork_(body); // takes the lock itself, only around the Sheet work
 
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LIMITS.lockWaitMs)) throw LeadError_('busy', 'We are busy right now. Please try again in a moment.');
@@ -597,6 +622,8 @@ function checkShape_(body) {
   ['requirements', 'contact'].forEach(function (key) {
     if (body[key] !== undefined && (body[key] === null || typeof body[key] !== 'object' || Array.isArray(body[key]))) throw rejected;
   });
+  if (body.action !== 'upload') UPLOAD_FIELDS.forEach(function (key) { if (body[key] !== undefined) throw rejected; });
+  UPLOAD_FIELDS.forEach(function (key) { if (body[key] !== undefined && typeof body[key] !== 'string') throw rejected; });
   if (body.website !== undefined && typeof body.website !== 'string') throw rejected;
   if (body.turnstileToken !== undefined && typeof body.turnstileToken !== 'string') throw rejected;
 }
@@ -644,6 +671,7 @@ function publicView_(lead) {
     createdAt: lead.createdAt,
     submittedAt: lead.submittedAt || null,
     requirements: lead.requirements,
+    artwork: (lead.artwork && lead.artwork.files ? lead.artwork.files : []).map(function (f) { return { name: f.name, size: f.size }; }),
   };
 }
 
@@ -744,6 +772,116 @@ function submitEnquiry_(body) {
   return { lead: publicView_(lead), alreadySubmitted: false };
 }
 
+// ---- Artwork uploads (logo or artwork for customised packs) ----
+
+/**
+ * What a file really is, judged by its first bytes and not by what the visitor says it is.
+ * Returns { kind, mime, extensions } or null when the type is not accepted.
+ */
+function detectArtwork_(bytes) {
+  var b = function (i) { return bytes[i] === undefined ? -1 : bytes[i] & 0xff; };
+  var starts = function (list) { for (var i = 0; i < list.length; i += 1) if (b(i) !== list[i]) return false; return true; };
+  if (starts([0x25, 0x50, 0x44, 0x46, 0x2d])) return { kind: 'pdf', mime: 'application/pdf', extensions: ['pdf', 'ai'] };
+  if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { kind: 'png', mime: 'image/png', extensions: ['png'] };
+  if (starts([0xff, 0xd8, 0xff])) return { kind: 'jpg', mime: 'image/jpeg', extensions: ['jpg', 'jpeg'] };
+  if (starts([0x25, 0x21, 0x50, 0x53]) || starts([0xc5, 0xd0, 0xd3, 0xc6])) return { kind: 'eps', mime: 'application/postscript', extensions: ['eps', 'ai'] };
+  // SVG is text: look at the start only, and it must not be anything but an svg document.
+  var head = '';
+  for (var i = 0; i < Math.min(bytes.length, 600); i += 1) head += String.fromCharCode(b(i));
+  head = head.replace(/^ï»¿/, '').replace(/^\s+/, '');
+  if (/^(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) {
+    return { kind: 'svg', mime: 'image/svg+xml', extensions: ['svg'] };
+  }
+  return null;
+}
+
+/** A safe file name: letters, digits, dash and underscore only, never the visitor's own name. */
+function artworkFileName_(reference, index, originalName, extension) {
+  var base = String(originalName || '').replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
+  return reference + '_artwork_' + index + '_' + base + '.' + extension;
+}
+
+function artworkFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ARTWORK_FOLDER_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (error) { /* deleted: make a new one below */ }
+  }
+  var parentId = props.getProperty('FOLDER_ID');
+  var parent = parentId ? DriveApp.getFolderById(parentId) : findOrCreateFolder_(null, CONFIG.FOLDER_NAME);
+  var folder = findOrCreateFolder_(parent, 'Customisation artwork');
+  props.setProperty('ARTWORK_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+/**
+ * Saves one artwork file for a draft enquiry. The Sheet work happens under the lock, but decoding
+ * and saving the file do not, so a large upload never holds up other visitors.
+ */
+function uploadArtwork_(body) {
+  // 1. Cheap checks first, with no Sheet or Drive access.
+  if (typeof body.data !== 'string' || !body.data) throw LeadError_('unsupported_file', 'We could not read that file. Please try another.');
+  if (body.data.length > Math.ceil(LIMITS.maxArtworkBytes * 4 / 3) + 8) {
+    throw LeadError_('payload_too_large', 'That file is over 10 MB. Please send a smaller version, or email it to us quoting your reference.');
+  }
+  var bytes;
+  try { bytes = Utilities.base64Decode(body.data); } catch (error) { throw LeadError_('unsupported_file', 'We could not read that file. Please try another.'); }
+  if (!bytes || !bytes.length) throw LeadError_('unsupported_file', 'We could not read that file. Please try another.');
+  if (bytes.length > LIMITS.maxArtworkBytes) throw LeadError_('payload_too_large', 'That file is over 10 MB. Please send a smaller version, or email it to us quoting your reference.');
+  var type = detectArtwork_(bytes);
+  var name = typeof body.fileName === 'string' ? body.fileName.slice(0, 200) : '';
+  var extension = (name.match(/\.([A-Za-z0-9]{1,5})$/) || [])[1];
+  extension = extension ? extension.toLowerCase() : '';
+  if (!type || type.extensions.indexOf(extension) === -1) {
+    throw LeadError_('unsupported_file', 'We can accept PDF, PNG, JPG, SVG, EPS or AI files. Please try another file.');
+  }
+
+  // 2. Check the draft and reserve a place, under the lock.
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LIMITS.lockWaitMs)) throw LeadError_('busy', 'We are busy right now. Please try again in a moment.');
+  var reference;
+  var index;
+  try {
+    var found = authorise_(body.ref, body.token);
+    var lead = found.lead;
+    if (lead.status !== 'DRAFT') throw LeadError_('conflict', 'This enquiry has already been submitted. Please email your artwork to us, quoting your reference.');
+    var current = lead.artwork && lead.artwork.files ? lead.artwork.files : [];
+    var total = current.reduce(function (sum, file) { return sum + (file.size || 0); }, 0);
+    if (current.length >= LIMITS.maxArtworkFiles || total + bytes.length > LIMITS.maxArtworkTotalBytes) {
+      throw LeadError_('rate_limited', 'You have reached the upload limit for this enquiry. Please email any more files to us, quoting your reference.');
+    }
+    if (!underLeadCap_('upload', lead.id, LIMITS.maxArtworkFiles + 3)) throw tooManyRequests_();
+    if (!underHourlyCap_('upload', LIMITS.uploadsPerHour)) throw tooManyRequests_();
+    reference = lead.id;
+    index = current.length + 1;
+  } finally {
+    lock.releaseLock();
+  }
+
+  // 3. Save the file, outside the lock.
+  var folder = findOrCreateFolder_(artworkFolder_(), reference);
+  var fileName = artworkFileName_(reference, index, name, extension);
+  var file = folder.createFile(Utilities.newBlob(bytes, type.mime, fileName));
+  var saved = { name: fileName, url: file.getUrl(), size: bytes.length, at: new Date().toISOString() };
+
+  // 4. Record it on the lead, under the lock again, reading the latest row.
+  if (!lock.tryLock(LIMITS.lockWaitMs)) throw LeadError_('busy', 'We are busy right now. Please try again in a moment.');
+  try {
+    var latest = authorise_(body.ref, body.token);
+    var lead2 = latest.lead;
+    var artwork = lead2.artwork && lead2.artwork.files ? lead2.artwork : { folderUrl: '', files: [] };
+    artwork.folderUrl = folder.getUrl();
+    artwork.files = artwork.files.concat([saved]);
+    lead2.artwork = artwork;
+    lead2.updatedAt = saved.at;
+    pushHistory_(lead2, { at: saved.at, event: 'ARTWORK_UPLOADED', status: lead2.status, file: fileName });
+    writeLead_(latest.row, lead2, latest.values);
+    return { file: { name: fileName, size: saved.size }, count: artwork.files.length, limit: LIMITS.maxArtworkFiles };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /** Unknown reference and wrong token look identical, so references cannot be probed. */
 function authorise_(reference, token) {
   var notFound = LeadError_('not_found', 'Enquiry not found.');
@@ -759,19 +897,20 @@ function pushHistory_(lead, entry) {
 }
 
 /** Direct links into the Sheet for the team email: the enquiry's own row and the dashboard. */
-function sheetLinks_(row) {
+function sheetLinks_(row, lead) {
   var ss = spreadsheet_();
   var url = ss.getUrl().replace(/\/edit.*$/, '/edit');
   var links = { register: url + '#gid=' + leadsSheet_().getSheetId() };
   if (row) links.row = links.register + '&range=A' + row;
   var dashboard = ss.getSheetByName(CONFIG.SHEETS.dashboard);
   if (dashboard) links.dashboard = url + '#gid=' + dashboard.getSheetId();
+  if (lead && lead.artwork && lead.artwork.folderUrl && lead.artwork.files.length) links.artwork = lead.artwork.folderUrl;
   return links;
 }
 
 function enquiryEmails_(lead, row) {
   var team = notifyEmail_();
-  var links = sheetLinks_(row);
+  var links = sheetLinks_(row, lead);
   var internal = M.buildInternalNotification(lead, links);
   var ack = M.buildCustomerAcknowledgement(lead, team);
   return [
@@ -804,8 +943,10 @@ function internalEmailHtml_(lead, links) {
     ['Price wanted', money(row['Price wanted /pad']) + ' per pad · ' + money(row['Price wanted /pack']) + ' per pack'],
     ['Customer total', money(row['Customer total'])],
     ['Our indicative total', money(row['Our total'])],
-    ['Stickers/decals', row['Stickers/Decals']],
-    ['Delivery', row.Delivery === 'Collect' ? 'Customer will collect' : 'Deliver to ' + (row['Delivery point'] || '(not given yet)')],
+    ['Customised packs', row['Stickers/Decals'] === 'No' ? 'No' : row['Stickers/Decals'] + ' (additional cost, quoted separately)'],
+    ['Delivery', row.Delivery === 'Collect'
+      ? 'Customer will collect from Paarl'
+      : 'Deliver to ' + (row['Delivery point'] || '(not given yet)') + ' (confirm the exact route first; additional cost, quoted separately)'],
   ];
   var button = function (url, label, primary) {
     return '<a href="' + escapeHtml_(url) + '" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:4px;font-weight:bold;text-decoration:none;' +
@@ -818,6 +959,7 @@ function internalEmailHtml_(lead, links) {
     '<p style="margin:0 0 16px">',
     links.row ? button(links.row, 'Open this enquiry in Google Sheets', true) : '',
     links.dashboard ? button(links.dashboard, 'Open dashboard', false) : '',
+    links.artwork ? button(links.artwork, 'Open artwork files', false) : '',
     '</p>',
     '<table style="border-collapse:collapse;width:100%">',
     lines.map(function (line) {
@@ -943,6 +1085,7 @@ function rowToLead_(values) {
     consent: parseJson_(r._consent, null),
     tokenHash: String(r._tokenHash || ''),
     history: parseJson_(r._history, []),
+    artwork: parseJson_(r._artwork, { folderUrl: '', files: [] }),
   };
 }
 
@@ -976,6 +1119,7 @@ function writeLead_(rowNumber, lead, previous) {
     JSON.stringify(lead.requirements),
     lead.draftSnapshot ? JSON.stringify(lead.draftSnapshot) : '',
     JSON.stringify(lead.history || []),
+    JSON.stringify(lead.artwork || { folderUrl: '', files: [] }),
   ];
   var values = visible.concat(system);
   if (rowNumber) sheet.getRange(rowNumber, 1, 1, HEADERS.length).setValues([values]);
@@ -1344,8 +1488,10 @@ function setup() {
   if (!inFolder) sheetFile.moveTo(folder);
   var templates = findOrCreateFolder_(folder, 'Templates');
   var quotes = findOrCreateFolder_(folder, 'Quotes');
+  var artwork = findOrCreateFolder_(folder, 'Customisation artwork');
   props.setProperty('FOLDER_ID', folder.getId());
   props.setProperty('QUOTES_FOLDER_ID', quotes.getId());
+  props.setProperty('ARTWORK_FOLDER_ID', artwork.getId());
 
   // ---- Tabs ----
   var tabs = CONFIG.SHEETS;
@@ -1373,6 +1519,7 @@ function setup() {
     folder: folder.getUrl(),
     templates: templates.getUrl(),
     quotes: quotes.getUrl(),
+    artwork: artwork.getUrl(),
     quoteTemplate: quoteTemplate.getUrl(),
     emailTemplates: emailTemplates.getUrl(),
     website: setting_('Website') || CONFIG.WEBSITE_URL,
@@ -1438,6 +1585,8 @@ function ensureDoc_(props, key, name, folder, build) {
 var BRAND = { ink: '#14232a', teal: '#2f6f68', paper: '#f4f2ec', aqua: '#e6f2ef', grey: '#efefef', green: '#e3f3e8', amber: '#fbf4e4' };
 
 function setupLeadsSheet_(sheet) {
+  // An older Leads tab has fewer columns: add the new hidden ones on the end (nothing moves).
+  if (sheet.getMaxColumns() < HEADERS.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), HEADERS.length - sheet.getMaxColumns());
   var header = sheet.getRange(1, 1, 1, HEADERS.length);
   var current = sheet.getLastRow() ? header.getValues()[0] : [];
   if (current.join('|') !== HEADERS.join('|')) {
@@ -1559,7 +1708,7 @@ function setupDashboard_(sheet, links) {
     [link(links.website, '→ Website'), '', 'Pads requested this month', '=SUMIFS(' + L + 'L:L,' + L + 'C:C,">="&(EOMONTH(TODAY(),-1)+1),' + notDraft + ')'],
     [link(links.gmail, '→ Gmail inbox'), '', 'Pads requested in total', '=SUMIFS(' + L + 'L:L,' + notDraft + ')'],
     [link(links.script, '→ Apps Script editor'), '', 'Value at customer prices', '=SUMIFS(' + L + 'Q:Q,' + notDraft + ')'],
-    ['', '', 'Value at our prices', '=SUMIFS(' + L + 'S:S,' + notDraft + ')'],
+    [link(links.artwork, '→ Customisation artwork folder'), '', 'Value at our prices', '=SUMIFS(' + L + 'S:S,' + notDraft + ')'],
     ['', '', 'Secured tenders', '=COUNTIFS(' + L + 'K:K,"Tender",' + notDraft + ')'],
     ['', '', 'Preparing tenders', '=COUNTIFS(' + L + 'K:K,"Preparation",' + notDraft + ')'],
     ['', '', 'NGOs / institutions', '=COUNTIFS(' + L + 'K:K,"NGO / Institution",' + notDraft + ')'],
@@ -1779,6 +1928,7 @@ function buildStartHereDoc_(doc, links) {
     ['Quotation template', links.quoteTemplate],
     ['Email reply templates', links.emailTemplates],
     ['Quotes folder', links.quotes],
+    ['Customisation artwork folder', links.artwork],
     ['Website', links.website],
     ['Apps Script editor', links.script],
   ].forEach(function (item) {

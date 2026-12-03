@@ -33,6 +33,9 @@
   const STAFF_STATUS_LABELS = Object.freeze(['Under Review', 'Contacted', 'Quoted', 'Won', 'Lost']);
 
   const yesNo = (value) => (value ? 'Yes' : 'No');
+  /** Artwork files the customer uploaded with the enquiry: { folderUrl, files: [{ name, url, size, at }] }. */
+  const artworkFiles = (lead) => (lead && lead.artwork && Array.isArray(lead.artwork.files) ? lead.artwork.files : []);
+  const filesLabel = (n) => `${n} artwork file${n === 1 ? '' : 's'}`;
   const rands = (cents) => (typeof cents === 'number' && isFinite(cents) ? Math.round(cents) / 100 : '');
   const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const tierLabel = (id) => {
@@ -70,7 +73,7 @@
       'Our price /pad': rands(req.unitPriceCents),
       'Our total': rands(req.totalCents),
       'Pricing tier': tierLabel(req.pricingTier),
-      'Stickers/Decals': yesNo(req.packaging),
+      'Stickers/Decals': req.packaging && artworkFiles(lead).length ? `Yes · ${filesLabel(artworkFiles(lead).length)}` : yesNo(req.packaging),
       Delivery: req.delivery ? 'Deliver' : 'Collect',
       'Delivery point': req.deliveryPoint || '',
       'Staff notes': '',
@@ -88,6 +91,9 @@
       `Estimated selling price: ${Pricing.formatRand(req.targetTotalCents)}`,
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
+      ...(req.packaging
+        ? [artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet']
+        : []),
       `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost, to be quoted separately)` : 'customer will collect from Paarl'}`,
       `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
@@ -107,6 +113,7 @@
         `Submitted: ${lead.submittedAt}`,
         ...(quick.row ? ['', `Open this enquiry in the lead register: ${quick.row}`] : []),
         ...(quick.dashboard ? [`Dashboard: ${quick.dashboard}`] : []),
+        ...(quick.artwork ? [`Artwork files (${filesLabel(artworkFiles(lead).length)}): ${quick.artwork}`] : []),
         '',
         `Name: ${c.fullName}`,
         `Company: ${c.company || '-'}`,
@@ -133,6 +140,14 @@
         '',
         'This is a quote request, not a confirmed order. We will contact you with your Base-Cost-Quotation (BCQ).',
         `Questions? Reply to this email or write to ${contactAddress}, quoting ${lead.id}.`,
+        ...(lead.requirements && lead.requirements.packaging
+          ? [
+              artworkFiles(lead).length
+                ? `We received ${filesLabel(artworkFiles(lead).length)} for your customised packs.`
+                : `To customise your packs, email your logo or artwork to ${contactAddress}, quoting ${lead.id}.`,
+              'Customising your packs and delivery are additional costs, quoted separately from your Base-Cost-Quotation.',
+            ]
+          : ['Delivery, if you need it, is an additional cost quoted separately after we confirm the exact route.']),
         '',
         describeRequirements(lead),
       ].join('\n'),
@@ -146,6 +161,7 @@
     STAFF_STATUS_LABELS,
     toLeadRegisterRow,
     describeRequirements,
+    artworkFiles,
     buildInternalNotification,
     buildCustomerAcknowledgement,
   });
