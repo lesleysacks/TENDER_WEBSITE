@@ -34,23 +34,16 @@
     return groupDigits(String(normaliseQuantity(value)));
   }
 
-  // The slider uses a squared curve so small quantities stay selectable on a 0–1,000,000 range.
-  function snap(quantity) {
-    if (quantity < 1000) return Math.round(quantity / 10) * 10;
-    if (quantity < 10000) return Math.round(quantity / 100) * 100;
-    if (quantity < 100000) return Math.round(quantity / 500) * 500;
-    return Math.round(quantity / 5000) * 5000;
-  }
-
+  // The slider is a straight line from 0 to 100,000 packs (1,000,000 pads), so a quarter of the way
+  // is 25,000 packs. Each of the 1,000 steps is 100 packs; typed values stay exact.
   function sliderToQuantity(position) {
-    const p = Math.min(SLIDER_STEPS, Math.max(0, Number(position) || 0));
-    if (p === SLIDER_STEPS) return MAX_QUANTITY;
-    return normaliseQuantity(snap(MAX_QUANTITY * (p / SLIDER_STEPS) ** 2));
+    const p = Math.min(SLIDER_STEPS, Math.max(0, Math.round(Number(position) || 0)));
+    return normaliseQuantity((MAX_QUANTITY * p) / SLIDER_STEPS);
   }
 
   function quantityToSlider(quantity) {
     const q = normaliseQuantity(quantity);
-    return Math.round(Math.sqrt(q / MAX_QUANTITY) * SLIDER_STEPS);
+    return Math.round((q / MAX_QUANTITY) * SLIDER_STEPS);
   }
 
   function stepFor(quantity) {

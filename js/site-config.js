@@ -22,10 +22,6 @@ window.PURELINE_CONFIG = Object.freeze({
     logistics: 'assets/photography/factory-hero.webp', // supplied image of a pad production line
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
-      individual: 'assets/photography/individual-pads.webp',
-      'small-packs': 'assets/photography/small-packs.webp',
-      'multiple-packs': 'assets/photography/multiple-packs.webp',
-      'bulk-packaging': 'assets/photography/bulk-packaging.webp',
       pallet: 'assets/photography/pallets.webp',
       'large-scale': 'assets/photography/large-scale.webp',
     }),

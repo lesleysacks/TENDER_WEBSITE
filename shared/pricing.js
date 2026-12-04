@@ -30,8 +30,9 @@
   // Pads are counted loose and shown as packs of 10.
   const PACK_SIZE = 10;
 
-  // The "price you want" slider (in cents per pad). It starts at, and cannot go below, our base cost of R4.00 per pack.
-  const TARGET_PRICE = Object.freeze({ minCents: STARTING_UNIT_PRICE_CENTS, maxCents: 300, stepCents: 1, defaultCents: STARTING_UNIT_PRICE_CENTS });
+  // The "price you want" slider (in cents per pad). It starts at R0: customers choose their own price.
+  // Our base cost is R4.00 per pack; a lower price is allowed but flagged for the team to review.
+  const TARGET_PRICE = Object.freeze({ minCents: 0, maxCents: 300, stepCents: 1, defaultCents: 0 });
 
   /** 25 pads -> { packs: 2, loose: 5 } */
   function packsOf(quantity) {
@@ -43,20 +44,26 @@
     return Number.isInteger(cents) && cents >= TARGET_PRICE.minCents && cents <= TARGET_PRICE.maxCents;
   }
 
+  /** True when the customer's price is above R0 but below our base cost of R4.00 per pack. */
+  function isBelowBaseCost(cents) {
+    return Number.isInteger(cents) && cents > 0 && cents < STARTING_UNIT_PRICE_CENTS;
+  }
+
   /**
    * The customer's own price: price per pack of 10 and the estimated selling price
-   * (quantity × chosen price per pad). Returns no estimate for zero quantity or an invalid price.
+   * (quantity × chosen price per pad). hasEstimate needs both a quantity and a price above R0;
+   * totalCents is still given (R0.00) while either is zero, so the page can show it.
    */
   function estimateTargetPrice(quantity, unitCents) {
     const q = Number(quantity);
     const cents = Number(unitCents);
     const packPriceCents = isValidTargetPrice(cents) ? cents * PACK_SIZE : null;
-    const valid = Number.isInteger(q) && q > 0 && q <= MAX_PRICED_QUANTITY && packPriceCents !== null;
+    const inRange = Number.isInteger(q) && q >= 0 && q <= MAX_PRICED_QUANTITY && packPriceCents !== null;
     return {
-      hasEstimate: valid,
+      hasEstimate: inRange && q > 0 && cents > 0,
       unitPriceCents: isValidTargetPrice(cents) ? cents : null,
       packPriceCents,
-      totalCents: valid ? q * cents : null,
+      totalCents: inRange ? q * cents : null,
     };
   }
 
@@ -111,6 +118,7 @@
     estimateSupplyCost,
     packsOf,
     isValidTargetPrice,
+    isBelowBaseCost,
     estimateTargetPrice,
     parseRandInput,
     formatRand,

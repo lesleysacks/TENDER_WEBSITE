@@ -26,8 +26,9 @@
     tierStage: $('[data-visual-tier]'),
     tierLabel: $('[data-visual-tier-label]'),
     tierRange: $('[data-visual-tier-range]'),
-    galleryToggle: $('[data-gallery-toggle]'),
-    gallery: $('[data-gallery]'),
+    supply: $('[data-visual-supply]'),
+    supplyFoot: $('[data-visual-foot]'),
+    priceNote: $('[data-price-note]'),
     qtyLoose: $('[data-qty-loose]'),
     priceInput: $('[data-price-input]'),
     priceRange: $('[data-price-range]'),
@@ -39,7 +40,6 @@
     costBase: $('[data-cost-base]'),
     costPackPrice: $('[data-cost-pack-price]'),
     costTotal: $('[data-cost-total]'),
-    costEmpty: $('[data-cost-empty]'),
     packaging: $('[data-req="packaging"]'),
     collect: $('[data-req="collect"]'),
     deliveryPoint: $('[data-req="deliveryPoint"]'),
@@ -51,7 +51,7 @@
 
   const PRICE = P.TARGET_PRICE;
   // delivery: true unless the customer ticks "I will arrange collection".
-  const state = { quantity: 10000, targetCents: PRICE.defaultCents, packaging: false, delivery: true, deliveryPoint: '' };
+  const state = { quantity: 0, targetCents: PRICE.defaultCents, packaging: false, delivery: true, deliveryPoint: '' };
 
   const centsText = (cents) => (cents / 100).toFixed(2); // 30 -> "0.30" (input shows the R prefix)
   const packsText = (quantity) => {
@@ -96,7 +96,14 @@
   }
 
   function renderVisualiser() {
+    // Only pallet and large-scale supply have a picture; smaller quantities show just the product.
     const tier = V.getVisualTier(state.quantity);
+    els.supply.hidden = !tier;
+    els.supplyFoot.hidden = !tier;
+    if (!tier) {
+      currentTierId = null;
+      return;
+    }
     els.tierStage.style.setProperty('--tier-progress', V.tierProgress(state.quantity).toFixed(3));
     if (tier.id !== currentTierId) {
       currentTierId = tier.id;
@@ -106,11 +113,7 @@
       void els.tierStage.offsetWidth; // restart the entrance transition
       els.tierStage.classList.add('is-entering');
       els.tierLabel.textContent = tier.label;
-      els.tierRange.textContent = `${tier.range} pads`;
-      $$('[data-gallery-tier]', els.gallery).forEach((item) => {
-        if (item.dataset.galleryTier === tier.id) item.setAttribute('aria-current', 'true');
-        else item.removeAttribute('aria-current');
-      });
+      els.tierRange.textContent = `${tier.range} packs`;
     }
   }
 
@@ -122,11 +125,11 @@
     // "You asked for 4,050 packs at your required price of R3.50 per pack. This comes to R14,175.00"
     els.costPacks.textContent = packsLabel;
     els.costPackPrice.textContent = P.formatRand(state.targetCents * P.PACK_SIZE);
-    els.costEmpty.hidden = wanted.hasEstimate;
-    // Step 2 is complete once there is a quantity and a valid price (the same rule as saving).
+    // Step 2 is complete once there are packs and a price above R0 (the same rule as saving).
     if (els.step2) els.step2.dataset.done = String(Boolean(wanted.hasEstimate));
-    els.costTotal.textContent = wanted.hasEstimate ? P.formatRand(wanted.totalCents) : '—';
+    els.costTotal.textContent = P.formatRand(wanted.totalCents || 0);
     els.costBase.textContent = wanted.hasEstimate ? `${Q.formatQuantity(state.quantity)} pads in total.` : '';
+    if (els.priceNote) els.priceNote.hidden = !P.isBelowBaseCost(state.targetCents);
   }
 
   function setTargetPrice(cents, source) {
@@ -151,36 +154,6 @@
     renderVisualiser();
     renderCost();
     if (changed) emit();
-  }
-
-  // ---------- Gallery ----------
-
-  function buildGallery() {
-    els.gallery.innerHTML = V.VISUAL_TIERS.map(
-      (tier) => `
-        <li>
-          <button class="gallery-item" type="button" data-gallery-tier="${tier.id}">
-            <span class="gallery-art">${tierImage(tier)}</span>
-            <span class="gallery-label">${tier.label}</span>
-            <span class="gallery-range">${tier.range} pads</span>
-          </button>
-        </li>`
-    ).join('');
-
-    els.gallery.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-gallery-tier]');
-      if (!button) return;
-      const tier = V.VISUAL_TIERS.find((t) => t.id === button.dataset.galleryTier);
-      setQuantity(tier.min === 0 ? 500 : tier.min);
-    });
-  }
-
-  function setGalleryOpen(open) {
-    els.galleryToggle.setAttribute('aria-expanded', String(open));
-    els.galleryToggle.querySelector('[data-gallery-toggle-text]').textContent = open
-      ? 'Hide supply gallery'
-      : 'View supply gallery';
-    els.gallery.closest('[data-gallery-region]').hidden = !open;
   }
 
   // ---------- Events ----------
@@ -280,10 +253,6 @@
     emit();
   });
 
-  els.galleryToggle.addEventListener('click', () =>
-    setGalleryOpen(els.galleryToggle.getAttribute('aria-expanded') !== 'true')
-  );
-
   // ---------- Public API ----------
 
   const api = Object.freeze({
@@ -321,8 +290,6 @@
   els.product.innerHTML = photos.product
     ? `<img src="${photos.product}" alt="PureLine Hygiene sanitary pads, individually wrapped, sold in packs of 10" loading="lazy" decoding="async" />`
     : art.productIllustration();
-  buildGallery();
-  setGalleryOpen(false);
   els.packaging.checked = state.packaging;
   els.collect.checked = !state.delivery;
   els.deliveryPoint.value = state.deliveryPoint;

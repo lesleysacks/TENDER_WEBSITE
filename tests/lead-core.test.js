@@ -40,7 +40,9 @@ test('edit tokens are random, stored only as hashes and compared safely', () => 
 
 test('requirement validation', () => {
   const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: false, leadType: 'own-brand' };
-  assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 5 }).errors.targetUnitPriceCents);
+  assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 5 }).ok, 'prices below R4.00 per pack are allowed');
+  assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 0 }).errors.targetUnitPriceCents, 'a price of R0 cannot be saved');
+  assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: -1 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 301 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: 0.355 }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: undefined }).errors.targetUnitPriceCents);

@@ -9,7 +9,7 @@ const V = require('../js/visual-tiers');
 test('starting price is R0.40 per pad (R4.00 per pack)', () => {
   assert.equal(P.STARTING_UNIT_PRICE_CENTS, 40);
   assert.equal(P.formatRand(40 * P.PACK_SIZE), 'R4.00');
-  assert.equal(P.TARGET_PRICE.minCents, 40, 'customers cannot go below R4.00 per pack');
+  assert.equal(P.TARGET_PRICE.minCents, 0, 'the price slider starts at R0');
 });
 
 test('estimated total = quantity × unit price, in rand', () => {
@@ -35,8 +35,13 @@ test('price you want: price per pack of 10 and estimated selling price', () => {
   assert.equal(P.formatRand(e.totalCents), 'R4,500.00');
   assert.equal(P.estimateTargetPrice(0, 45).hasEstimate, false);
   assert.equal(P.estimateTargetPrice(0, 45).packPriceCents, 450, 'pack price still shown at zero quantity');
-  assert.equal(P.estimateTargetPrice(1000, 39).hasEstimate, false, 'below R4.00 per pack');
-  assert.equal(P.TARGET_PRICE.defaultCents, 40);
+  assert.equal(P.estimateTargetPrice(0, 0).totalCents, 0, 'R0.00 shown at 0 packs and R0');
+  assert.equal(P.estimateTargetPrice(1000, 0).hasEstimate, false, 'a price of R0 is not a usable estimate');
+  assert.equal(P.estimateTargetPrice(1000, 39).hasEstimate, true, 'prices below R4.00 per pack are allowed');
+  assert.equal(P.isBelowBaseCost(39), true);
+  assert.equal(P.isBelowBaseCost(40), false);
+  assert.equal(P.isBelowBaseCost(0), false, 'R0 is not a price yet');
+  assert.equal(P.TARGET_PRICE.defaultCents, 0);
 });
 
 test('typed rand prices are parsed to cents', () => {
@@ -77,21 +82,25 @@ test('quantity input parsing and thousands separators', () => {
   assert.equal(Q.formatQuantity(0), '0');
 });
 
-test('slider spans 0 to 1,000,000 and stays in sync with typed quantities', () => {
+test('slider is a straight line from 0 to 100,000 packs and stays in sync with typed quantities', () => {
   assert.equal(Q.sliderToQuantity(0), 0);
   assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS), 1000000);
+  // Quarters: 25,000 / 50,000 / 75,000 packs are 250,000 / 500,000 / 750,000 pads.
+  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.25), 250000);
+  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.5), 500000);
+  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.75), 750000);
   let previous = -1;
   for (let p = 0; p <= Q.SLIDER_STEPS; p += 1) {
     const q = Q.sliderToQuantity(p);
     assert.ok(q >= previous, 'monotonic');
     previous = q;
   }
-  // The slider is coarser than typed input (which stays exact); it must land close to the typed value.
+  // One slider step is 100 packs; typed input stays exact and the slider lands within one step of it.
   for (const q of [0, 500, 10000, 250000, 1000000]) {
     const back = Q.sliderToQuantity(Q.quantityToSlider(q));
-    assert.ok(Math.abs(back - q) <= Math.max(50, q * 0.03), `round-trip ${q} -> ${back}`);
+    assert.ok(Math.abs(back - q) <= 500, `round-trip ${q} -> ${back}`);
   }
-  assert.equal(Q.sliderToQuantity(Q.quantityToSlider(10000)), 10000);
+  assert.equal(Q.sliderToQuantity(Q.quantityToSlider(250000)), 250000);
 });
 
 test('+/- controls step to round numbers and respect bounds', () => {
@@ -104,14 +113,11 @@ test('+/- controls step to round numbers and respect bounds', () => {
   assert.equal(Q.stepQuantity(1000000, 1), 1000000);
 });
 
-test('visual tiers match the agreed quantity bands', () => {
-  const expectations = [
-    [0, 'individual'], [999, 'individual'], [1000, 'small-packs'], [9999, 'small-packs'],
-    [10000, 'multiple-packs'], [49999, 'multiple-packs'], [50000, 'bulk-packaging'],
-    [199999, 'bulk-packaging'], [200000, 'pallet'], [499999, 'pallet'],
-    [500000, 'large-scale'], [1000000, 'large-scale'],
-  ];
-  for (const [q, id] of expectations) assert.equal(V.getVisualTier(q).id, id, `quantity ${q}`);
+test('only pallet and large-scale supply have a picture', () => {
+  assert.deepEqual(V.VISUAL_TIERS.map((t) => t.id), ['pallet', 'large-scale']);
+  const expectations = [[0, null], [199999, null], [200000, 'pallet'], [499999, 'pallet'], [500000, 'large-scale'], [1000000, 'large-scale']];
+  for (const [q, id] of expectations) assert.equal(V.getVisualTier(q)?.id ?? null, id, `quantity ${q}`);
   assert.equal(V.tierProgress(0), 0);
   assert.equal(V.tierProgress(1000000), 1);
+  assert.equal(V.VISUAL_TIERS[0].range, '20,000 – 49,999', 'ranges are shown in packs');
 });

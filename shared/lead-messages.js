@@ -89,6 +89,9 @@
       `Price wanted per pad: ${Pricing.formatRand(req.targetUnitPriceCents)}`,
       `Price wanted per pack of 10: ${Pricing.formatRand(req.targetPackPriceCents)}`,
       `Estimated selling price: ${Pricing.formatRand(req.targetTotalCents)}`,
+      ...(Pricing.isBelowBaseCost(req.targetUnitPriceCents)
+        ? ['Note: this price is below our base cost of R4.00 per pack, so our team will review it.']
+        : []),
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
       ...(req.packaging

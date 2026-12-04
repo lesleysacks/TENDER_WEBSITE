@@ -256,7 +256,7 @@ function llms(site) {
 
 ## What we supply
 - Sanitary pads in sealed packs of 10: individually wrapped, standard-length, ultra-absorbent, sterile, with wings
-- Price: R4.00 per pack of 10 (R0.40 per pad), the same for every customer; no bulk discounts
+- Base cost: R4.00 per pack of 10 (R0.40 per pad). Customers choose the price they would like to pay in the estimator and the team confirms it in a formal quotation
 - Small trial orders are welcome; there is no upper limit
 - Private label: packs branded with customised stickers (additional cost); samples on request; consultation for new brands
 - Quotations for tenders and RFQs

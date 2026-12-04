@@ -36,6 +36,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(base);
 await page.locator('input[name=leadType][value=tender-secured]').check({ force: true });
 await page.locator('[data-pack-input]').fill('500');
+await page.locator('[data-pack-price-input]').fill('4.00');
 await page.locator('[data-save-draft]').click();
 await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 15000 });
 
