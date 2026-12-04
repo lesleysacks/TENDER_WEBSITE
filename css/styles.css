@@ -391,7 +391,9 @@ section[tabindex="-1"]:focus { outline: none; }
 .cost-result { margin-top: 1rem; padding: 0.9rem 1.1rem; background: var(--ink); color: #fff; }
 .cost-result-kicker { color: #c5d2ce; font-size: 0.92rem; font-weight: 500; line-height: 1.4; }
 .cost-result-kicker strong { color: #fff; font-weight: 700; }
-.cost-result-main { margin-top: 0.15rem; font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.2; overflow-wrap: anywhere; }
+.cost-result-main { margin-top: 0.3rem; line-height: 1.2; }
+.cost-result-line { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.3vw, 1.2rem); }
+.cost-result-amount { display: block; margin-top: 0.15rem; font-size: clamp(1.7rem, 7vw, 2.3rem); font-weight: 700; overflow-wrap: anywhere; }
 .cost-result-base { margin-top: 0.4rem; color: #c5d2ce; font-size: 0.85rem; }
 .cost-result-base:empty { display: none; }
 .cost-result-extra { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgb(255 255 255 / 18%); color: #c5d2ce; font-size: 0.85rem; }

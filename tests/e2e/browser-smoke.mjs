@@ -212,6 +212,7 @@ try {
   await evaluate('document.querySelector("[data-price-mark=\\"150\\"]").click()');
   check('clicking the R15.00 mark sets R15.00 per pack', (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15.00' || (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15');
   await evaluate('document.querySelector("[data-price-mark=\\"0\\"]").click()');
+  check('Base-Cost-Quotation sentence is on one line with the amount underneath', await evaluate('(() => { const l = document.querySelector(".cost-result-line"); const a = document.querySelector(".cost-result-amount"); const lh = parseFloat(getComputedStyle(l).lineHeight); return l.getBoundingClientRect().height < lh * 1.5 && a.getBoundingClientRect().top >= l.getBoundingClientRect().bottom - 1 && l.scrollWidth <= l.parentElement.clientWidth + 1; })()'));
   check('price slider starts at R0 with the minus button off', (await evaluate('document.querySelector("[data-price-range]").min')) === '0'
     && await evaluate('document.querySelector("[data-price-step=\\"-1\\"]").disabled') && /^R0\.00/.test(await text('[data-price-mark="0"]')));
   await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "250"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
