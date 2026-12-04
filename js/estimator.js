@@ -33,8 +33,6 @@
     priceInput: $('[data-price-input]'),
     priceRange: $('[data-price-range]'),
     priceSteps: $$('[data-price-step]'),
-    priceMin: $('[data-price-min]'),
-    priceMax: $('[data-price-max]'),
     packPriceInput: $('[data-pack-price-input]'),
     costPacks: $('[data-cost-packs]'),
     costBase: $('[data-cost-base]'),
@@ -91,6 +89,7 @@
   }
 
   function renderPriceControls(source) {
+    $$('[data-price-mark]').forEach((mark) => mark.classList.toggle('is-active', Number(mark.dataset.priceMark) === state.targetCents));
     if (source !== 'range') els.priceRange.value = String(state.targetCents);
     els.priceRange.setAttribute('aria-valuetext', `${P.formatRand(state.targetCents * P.PACK_SIZE)} per pack of 10`);
     if (source !== 'input') els.priceInput.value = centsText(state.targetCents);
@@ -202,6 +201,10 @@
   els.steps.forEach((button) =>
     button.addEventListener('click', () => setQuantity(Q.stepQuantity(state.quantity, Number(button.dataset.qtyStep))))
   );
+
+  $$('[data-price-mark]').forEach((mark) => {
+    mark.addEventListener('click', () => setTargetPrice(Number(mark.dataset.priceMark), 'mark'));
+  });
 
   els.priceRange.addEventListener('input', () => setTargetPrice(Number(els.priceRange.value), 'range'));
   els.priceInput.addEventListener('input', () => {
@@ -342,8 +345,6 @@
   renderDelivery();
   Object.assign(els.priceRange, { min: PRICE.minCents, max: PRICE.maxCents, step: PRICE.stepCents });
   // The slider moves in 1c per pad = 10c per pack; its scale is shown per pack.
-  els.priceMin.textContent = `${P.formatRand(PRICE.minCents * P.PACK_SIZE)} / pack`;
-  els.priceMax.textContent = `${P.formatRand(PRICE.maxCents * P.PACK_SIZE)} / pack`;
   renderPriceControls();
   setQuantity(state.quantity);
 })();

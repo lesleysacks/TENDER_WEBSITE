@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=47" />
+    <link rel="stylesheet" href="css/styles.css?v=48" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -211,20 +211,20 @@
                   </span>
                 </label>
               </div>
-              <div class="qty-marks" role="group" aria-label="Jump to a quantity">
-                <div class="qty-marks-track">
-                  <button type="button" class="qty-mark" data-pos="0" data-qty-mark="0" aria-label="Set to 0 packs"><span>0</span><i aria-hidden="true">▼</i></button>
-                  <button type="button" class="qty-mark" data-pos="25" data-qty-mark="25000" aria-label="Set to 25,000 packs"><span>25,000</span><i aria-hidden="true">▼</i></button>
-                  <button type="button" class="qty-mark" data-pos="50" data-qty-mark="50000" aria-label="Set to 50,000 packs"><span>50,000</span><i aria-hidden="true">▼</i></button>
-                  <button type="button" class="qty-mark" data-pos="75" data-qty-mark="75000" aria-label="Set to 75,000 packs"><span>75,000</span><i aria-hidden="true">▼</i></button>
-                  <button type="button" class="qty-mark" data-pos="100" data-qty-mark="100000" aria-label="Set to 100,000 packs"><span>100,000</span><i aria-hidden="true">▼</i></button>
-                </div>
-              </div>
               <div class="qty-slider-row">
                 <button class="qty-step" type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
                 <label class="visually-hidden" for="qty-range">Quantity slider</label>
                 <input id="qty-range" class="qty-range" type="range" min="0" max="1000" step="1" value="0" data-qty-range />
                 <button class="qty-step" type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+              </div>
+              <div class="qty-marks" role="group" aria-label="Jump to a quantity">
+                <div class="qty-marks-track">
+                  <button type="button" class="qty-mark" data-pos="0" data-qty-mark="0" aria-label="Set to 0 packs"><i aria-hidden="true"></i><span>0</span></button>
+                  <button type="button" class="qty-mark" data-pos="25" data-qty-mark="25000" aria-label="Set to 25,000 packs"><i aria-hidden="true"></i><span>25,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="50" data-qty-mark="50000" aria-label="Set to 50,000 packs"><i aria-hidden="true"></i><span>50,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="75" data-qty-mark="75000" aria-label="Set to 75,000 packs"><i aria-hidden="true"></i><span>75,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="100" data-qty-mark="100000" aria-label="Set to 100,000 packs"><i aria-hidden="true"></i><span>100,000</span></button>
+                </div>
               </div>
               <p class="hint" id="qty-hint">Type in either box, drag, or use − / +. <span data-qty-loose></span></p>
 
@@ -274,8 +274,14 @@
               </div>
               <label class="visually-hidden" for="price-range">Price per pack slider</label>
               <input id="price-range" class="qty-range" type="range" data-price-range />
-              <div class="range-scale mono" aria-hidden="true">
-                <span data-price-min></span><span data-price-max></span>
+              <div class="qty-marks qty-marks-flush" role="group" aria-label="Jump to a price per pack">
+                <div class="qty-marks-track">
+                  <button type="button" class="qty-mark" data-pos="0" data-price-mark="0" aria-label="Set price to R0.00 per pack"><i aria-hidden="true"></i><span>R0.00</span></button>
+                  <button type="button" class="qty-mark" data-pos="25" data-price-mark="75" aria-label="Set price to R7.50 per pack"><i aria-hidden="true"></i><span>R7.50</span></button>
+                  <button type="button" class="qty-mark" data-pos="50" data-price-mark="150" aria-label="Set price to R15.00 per pack"><i aria-hidden="true"></i><span>R15.00</span></button>
+                  <button type="button" class="qty-mark" data-pos="75" data-price-mark="225" aria-label="Set price to R22.50 per pack"><i aria-hidden="true"></i><span>R22.50</span></button>
+                  <button type="button" class="qty-mark" data-pos="100" data-price-mark="300" aria-label="Set price to R30.00 per pack"><i aria-hidden="true"></i><span>R30.00</span></button>
+                </div>
               </div>
               <p class="price-note" data-price-note role="status" hidden>Our base cost is <strong>R4.00 per pack</strong>. Our team will review a lower price and confirm it in your formal quotation.</p>
 
@@ -436,6 +442,17 @@
                 <button class="btn-link" type="button" data-edit-requirements>Edit requirements</button>
               </div>
 
+              <section class="payment-terms" data-payment-terms aria-labelledby="payment-terms-title">
+                <h4 id="payment-terms-title">Payment terms</h4>
+                <ol>
+                  <li>A <strong>deposit of 30%</strong> is required to secure your order.</li>
+                  <li>The <strong>balance</strong> is required before the goods leave our depot.</li>
+                  <li>If your goods need to be transported to a packaging facility or any other destination, they are considered to have left our depot, and <strong>payment in full</strong> is required before your goods depart.</li>
+                  <li>If you cancel your order between payment of the deposit and completion of your order, the <strong>deposit is non-refundable</strong>.</li>
+                  <li>If you cancel your order after it is completed, you will be required to <strong>pay in full</strong>, with no discounts or refund of monies paid.</li>
+                </ol>
+              </section>
+
               <form class="contact-form" data-contact-form novalidate>
                 <div class="field-grid">
                   <label class="field">
@@ -469,16 +486,6 @@
                   </label>
                 </div>
 
-                <section class="payment-terms" data-payment-terms aria-labelledby="payment-terms-title">
-                  <h4 id="payment-terms-title">Payment terms</h4>
-                  <ol>
-                    <li>A <strong>deposit of 30%</strong> is required to secure your order.</li>
-                    <li>The <strong>balance</strong> is required before the goods leave our depot.</li>
-                    <li>If your goods need to be transported to a packaging facility or any other destination, they are considered to have left our depot, and <strong>payment in full</strong> is required before your goods depart.</li>
-                    <li>If you cancel your order between payment of the deposit and completion of your order, the <strong>deposit is non-refundable</strong>.</li>
-                    <li>If you cancel your order after it is completed, you will be required to <strong>pay in full</strong>, with no discounts or refund of monies paid.</li>
-                  </ol>
-                </section>
 
                 <div class="consent">
                   <label class="check-option">
@@ -537,14 +544,14 @@
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=47"></script>
-    <script src="shared/pricing.js?v=47"></script>
-    <script src="shared/lead-schema.js?v=47"></script>
-    <script src="js/site-config.js?v=47"></script>
-    <script src="js/visual-tiers.js?v=47"></script>
-    <script src="js/illustrations.js?v=47"></script>
-    <script src="js/site.js?v=47"></script>
-    <script src="js/estimator.js?v=47"></script>
-    <script src="js/lead-funnel.js?v=47"></script>
+    <script src="shared/quantity.js?v=48"></script>
+    <script src="shared/pricing.js?v=48"></script>
+    <script src="shared/lead-schema.js?v=48"></script>
+    <script src="js/site-config.js?v=48"></script>
+    <script src="js/visual-tiers.js?v=48"></script>
+    <script src="js/illustrations.js?v=48"></script>
+    <script src="js/site.js?v=48"></script>
+    <script src="js/estimator.js?v=48"></script>
+    <script src="js/lead-funnel.js?v=48"></script>
   </body>
 </html>
