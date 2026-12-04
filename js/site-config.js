@@ -28,7 +28,7 @@ window.PURELINE_CONFIG = Object.freeze({
       'assets/photography/hero-5.webp',
       'assets/photography/hero-6.webp',
     ]),
-    heroSeconds: 5,
+    heroSeconds: 3,
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
       pallet: 'assets/photography/pallets.webp',
