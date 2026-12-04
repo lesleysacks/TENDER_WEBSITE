@@ -26,24 +26,28 @@
     tierStage: $('[data-visual-tier]'),
     tierLabel: $('[data-visual-tier-label]'),
     tierRange: $('[data-visual-tier-range]'),
-    galleryToggle: $('[data-gallery-toggle]'),
-    gallery: $('[data-gallery]'),
+    supply: $('[data-visual-supply]'),
+    supplyFoot: $('[data-visual-foot]'),
+    priceNote: $('[data-price-note]'),
     qtyLoose: $('[data-qty-loose]'),
     priceInput: $('[data-price-input]'),
     priceRange: $('[data-price-range]'),
     priceSteps: $$('[data-price-step]'),
-    priceMin: $('[data-price-min]'),
-    priceMax: $('[data-price-max]'),
     packPriceInput: $('[data-pack-price-input]'),
     costPacks: $('[data-cost-packs]'),
     costBase: $('[data-cost-base]'),
     costPackPrice: $('[data-cost-pack-price]'),
     costTotal: $('[data-cost-total]'),
-    costEmpty: $('[data-cost-empty]'),
     packaging: $('[data-req="packaging"]'),
     collect: $('[data-req="collect"]'),
     deliveryPoint: $('[data-req="deliveryPoint"]'),
     packagingNote: $('[data-packaging-note]'),
+    packagingPanel: $('[data-packaging-panel]'),
+    packagingOptions: $$('[data-req="packagingOption"]'),
+    packagingNotes: $('[data-req="packagingNotes"]'),
+    deliveryPanel: $('[data-delivery-panel]'),
+    deliveryTypes: $$('[data-req="deliveryType"]'),
+    deliveryProximity: $('[data-req="deliveryProximity"]'),
     deliveryHint: $('[data-delivery-hint]'),
   };
 
@@ -51,7 +55,7 @@
 
   const PRICE = P.TARGET_PRICE;
   // delivery: true unless the customer ticks "I will arrange collection".
-  const state = { quantity: 10000, targetCents: PRICE.defaultCents, packaging: false, delivery: true, deliveryPoint: '' };
+  const state = { quantity: 0, targetCents: PRICE.defaultCents, packaging: false, packagingOption: '', packagingNotes: '', delivery: true, deliveryPoint: '', deliveryType: '', deliveryProximity: '' };
 
   const centsText = (cents) => (cents / 100).toFixed(2); // 30 -> "0.30" (input shows the R prefix)
   const packsText = (quantity) => {
@@ -85,6 +89,7 @@
   }
 
   function renderPriceControls(source) {
+    $$('[data-price-mark]').forEach((mark) => mark.classList.toggle('is-active', Number(mark.dataset.priceMark) === state.targetCents));
     if (source !== 'range') els.priceRange.value = String(state.targetCents);
     els.priceRange.setAttribute('aria-valuetext', `${P.formatRand(state.targetCents * P.PACK_SIZE)} per pack of 10`);
     if (source !== 'input') els.priceInput.value = centsText(state.targetCents);
@@ -96,21 +101,24 @@
   }
 
   function renderVisualiser() {
-    const tier = V.getVisualTier(state.quantity);
-    els.tierStage.style.setProperty('--tier-progress', V.tierProgress(state.quantity).toFixed(3));
-    if (tier.id !== currentTierId) {
-      currentTierId = tier.id;
+    // Below pallet size the supply panel stays as a faded placeholder (pallet picture).
+    const real = V.getVisualTier(state.quantity);
+    const tier = real || V.VISUAL_TIERS[0];
+    $$('[data-qty-mark]').forEach((mark) => mark.classList.toggle('is-active', Number(mark.dataset.qtyMark) * P.PACK_SIZE === state.quantity));
+    els.supply.hidden = false;
+    els.supplyFoot.hidden = false;
+    els.supply.classList.toggle('is-placeholder', !real);
+    els.tierStage.style.setProperty('--tier-progress', real ? V.tierProgress(state.quantity).toFixed(3) : '1');
+    const key = real ? tier.id : 'placeholder';
+    if (key !== currentTierId) {
+      currentTierId = key;
       els.tierStage.dataset.tier = tier.id;
       els.tierStage.innerHTML = tierImage(tier);
       els.tierStage.classList.remove('is-entering');
       void els.tierStage.offsetWidth; // restart the entrance transition
       els.tierStage.classList.add('is-entering');
-      els.tierLabel.textContent = tier.label;
-      els.tierRange.textContent = `${tier.range} pads`;
-      $$('[data-gallery-tier]', els.gallery).forEach((item) => {
-        if (item.dataset.galleryTier === tier.id) item.setAttribute('aria-current', 'true');
-        else item.removeAttribute('aria-current');
-      });
+      els.tierLabel.textContent = real ? tier.label : 'Pallet quantities start from 20,000 packs';
+      els.tierRange.textContent = real ? `${tier.range} packs` : '';
     }
   }
 
@@ -122,11 +130,11 @@
     // "You asked for 4,050 packs at your required price of R3.50 per pack. This comes to R14,175.00"
     els.costPacks.textContent = packsLabel;
     els.costPackPrice.textContent = P.formatRand(state.targetCents * P.PACK_SIZE);
-    els.costEmpty.hidden = wanted.hasEstimate;
-    // Step 2 is complete once there is a quantity and a valid price (the same rule as saving).
+    // Step 2 is complete once there are packs and a price above R0 (the same rule as saving).
     if (els.step2) els.step2.dataset.done = String(Boolean(wanted.hasEstimate));
-    els.costTotal.textContent = wanted.hasEstimate ? P.formatRand(wanted.totalCents) : '—';
+    els.costTotal.textContent = P.formatRand(wanted.totalCents || 0);
     els.costBase.textContent = wanted.hasEstimate ? `${Q.formatQuantity(state.quantity)} pads in total.` : '';
+    if (els.priceNote) els.priceNote.hidden = !P.isBelowBaseCost(state.targetCents);
   }
 
   function setTargetPrice(cents, source) {
@@ -153,37 +161,11 @@
     if (changed) emit();
   }
 
-  // ---------- Gallery ----------
-
-  function buildGallery() {
-    els.gallery.innerHTML = V.VISUAL_TIERS.map(
-      (tier) => `
-        <li>
-          <button class="gallery-item" type="button" data-gallery-tier="${tier.id}">
-            <span class="gallery-art">${tierImage(tier)}</span>
-            <span class="gallery-label">${tier.label}</span>
-            <span class="gallery-range">${tier.range} pads</span>
-          </button>
-        </li>`
-    ).join('');
-
-    els.gallery.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-gallery-tier]');
-      if (!button) return;
-      const tier = V.VISUAL_TIERS.find((t) => t.id === button.dataset.galleryTier);
-      setQuantity(tier.min === 0 ? 500 : tier.min);
-    });
-  }
-
-  function setGalleryOpen(open) {
-    els.galleryToggle.setAttribute('aria-expanded', String(open));
-    els.galleryToggle.querySelector('[data-gallery-toggle-text]').textContent = open
-      ? 'Hide supply gallery'
-      : 'View supply gallery';
-    els.gallery.closest('[data-gallery-region]').hidden = !open;
-  }
-
   // ---------- Events ----------
+
+  $$('[data-qty-mark]').forEach((mark) => {
+    mark.addEventListener('click', () => setQuantity(Number(mark.dataset.qtyMark) * P.PACK_SIZE, 'mark'));
+  });
 
   els.range.addEventListener('input', () => setQuantity(Q.sliderToQuantity(els.range.value), 'range'));
 
@@ -219,6 +201,10 @@
   els.steps.forEach((button) =>
     button.addEventListener('click', () => setQuantity(Q.stepQuantity(state.quantity, Number(button.dataset.qtyStep))))
   );
+
+  $$('[data-price-mark]').forEach((mark) => {
+    mark.addEventListener('click', () => setTargetPrice(Number(mark.dataset.priceMark), 'mark'));
+  });
 
   els.priceRange.addEventListener('input', () => setTargetPrice(Number(els.priceRange.value), 'range'));
   els.priceInput.addEventListener('input', () => {
@@ -260,6 +246,9 @@
     els.deliveryPoint.closest('.field').classList.toggle('is-disabled', !state.delivery);
     // Packaging and delivery are additional costs, quoted separately from the Base-Cost-Quotation.
     if (els.packagingNote) els.packagingNote.hidden = !state.packaging;
+    // The questions open when customising is ticked, and the delivery questions once a delivery point is typed.
+    if (els.packagingPanel) els.packagingPanel.hidden = !state.packaging;
+    if (els.deliveryPanel) els.deliveryPanel.hidden = !(state.delivery && state.deliveryPoint.trim());
     if (els.deliveryHint) {
       if (!els.deliveryHint.dataset.html) els.deliveryHint.dataset.html = els.deliveryHint.innerHTML;
       if (state.delivery) els.deliveryHint.innerHTML = els.deliveryHint.dataset.html;
@@ -277,12 +266,29 @@
   );
   els.deliveryPoint.addEventListener('input', () => {
     state.deliveryPoint = els.deliveryPoint.value;
+    renderDelivery();
     emit();
   });
-
-  els.galleryToggle.addEventListener('click', () =>
-    setGalleryOpen(els.galleryToggle.getAttribute('aria-expanded') !== 'true')
+  els.packagingOptions.forEach((radio) =>
+    radio.addEventListener('change', () => {
+      state.packagingOption = radio.checked ? radio.value : state.packagingOption;
+      emit();
+    })
   );
+  els.packagingNotes.addEventListener('input', () => {
+    state.packagingNotes = els.packagingNotes.value;
+    emit();
+  });
+  els.deliveryTypes.forEach((radio) =>
+    radio.addEventListener('change', () => {
+      state.deliveryType = radio.checked ? radio.value : state.deliveryType;
+      emit();
+    })
+  );
+  els.deliveryProximity.addEventListener('input', () => {
+    state.deliveryProximity = els.deliveryProximity.value;
+    emit();
+  });
 
   // ---------- Public API ----------
 
@@ -291,13 +297,25 @@
       quantity: state.quantity,
       targetUnitPriceCents: state.targetCents,
       packaging: state.packaging,
+      packagingOption: state.packaging ? state.packagingOption : '',
+      packagingNotes: state.packaging ? state.packagingNotes.replace(/\s+/g, ' ').trim() : '',
       delivery: state.delivery,
       deliveryPoint: state.deliveryPoint.replace(/\s+/g, ' ').trim(),
+      deliveryType: state.delivery ? state.deliveryType : '',
+      deliveryProximity: state.delivery ? state.deliveryProximity.replace(/\s+/g, ' ').trim() : '',
     }),
     setRequirements(requirements) {
       state.packaging = Boolean(requirements.packaging);
       state.delivery = Boolean(requirements.delivery);
       state.deliveryPoint = typeof requirements.deliveryPoint === 'string' ? requirements.deliveryPoint : '';
+      state.packagingOption = requirements.packagingOption || '';
+      state.packagingNotes = requirements.packagingNotes || '';
+      state.deliveryType = requirements.deliveryType || '';
+      state.deliveryProximity = requirements.deliveryProximity || '';
+      els.packagingOptions.forEach((radio) => { radio.checked = radio.value === state.packagingOption; });
+      els.packagingNotes.value = state.packagingNotes;
+      els.deliveryTypes.forEach((radio) => { radio.checked = radio.value === state.deliveryType; });
+      els.deliveryProximity.value = state.deliveryProximity;
       els.packaging.checked = state.packaging;
       els.collect.checked = !state.delivery;
       els.deliveryPoint.value = state.deliveryPoint;
@@ -321,16 +339,12 @@
   els.product.innerHTML = photos.product
     ? `<img src="${photos.product}" alt="PureLine Hygiene sanitary pads, individually wrapped, sold in packs of 10" loading="lazy" decoding="async" />`
     : art.productIllustration();
-  buildGallery();
-  setGalleryOpen(false);
   els.packaging.checked = state.packaging;
   els.collect.checked = !state.delivery;
   els.deliveryPoint.value = state.deliveryPoint;
   renderDelivery();
   Object.assign(els.priceRange, { min: PRICE.minCents, max: PRICE.maxCents, step: PRICE.stepCents });
   // The slider moves in 1c per pad = 10c per pack; its scale is shown per pack.
-  els.priceMin.textContent = `${P.formatRand(PRICE.minCents * P.PACK_SIZE)} / pack`;
-  els.priceMax.textContent = `${P.formatRand(PRICE.maxCents * P.PACK_SIZE)} / pack`;
   renderPriceControls();
   setQuantity(state.quantity);
 })();

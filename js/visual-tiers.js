@@ -11,23 +11,22 @@
 
   const VISUAL_TIERS = Object.freeze(
     [
-      { id: 'individual', min: 0, max: 999, label: 'Individual pads', range: '0 – 999' },
-      { id: 'small-packs', min: 1000, max: 9999, label: 'Small packs', range: '1,000 – 9,999' },
-      { id: 'multiple-packs', min: 10000, max: 49999, label: 'Multiple packs', range: '10,000 – 49,999' },
-      { id: 'bulk-packaging', min: 50000, max: 199999, label: 'Bulk packaging', range: '50,000 – 199,999' },
-      { id: 'pallet', min: 200000, max: 499999, label: 'Pallet quantities', range: '200,000 – 499,999' },
-      { id: 'large-scale', min: 500000, max: 1000000, label: 'Large-scale supply', range: '500,000 – 1,000,000' },
+      // Quantities are pads; the ranges are shown in packs of 10.
+      { id: 'pallet', min: 200000, max: 499999, label: 'Pallet quantities', range: '20,000 – 49,999' },
+      { id: 'large-scale', min: 500000, max: 1000000, label: 'Large-scale supply', range: '50,000 – 100,000' },
     ].map((tier) => Object.freeze(tier))
   );
 
+  /** The picture for this quantity, or null below pallet size (no picture is shown then). */
   function getVisualTier(quantity) {
     const q = Math.max(0, Math.min(1000000, Math.round(Number(quantity) || 0)));
-    return VISUAL_TIERS.find((tier) => q >= tier.min && q <= tier.max);
+    return VISUAL_TIERS.find((tier) => q >= tier.min && q <= tier.max) || null;
   }
 
   /** 0..1 position inside the tier, used for gentle CSS scaling as quantity grows. */
   function tierProgress(quantity) {
     const tier = getVisualTier(quantity);
+    if (!tier) return 0;
     const q = Math.max(tier.min, Math.min(tier.max, Number(quantity) || 0));
     return (q - tier.min) / (tier.max - tier.min);
   }

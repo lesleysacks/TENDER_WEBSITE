@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=43" />
+    <link rel="stylesheet" href="css/styles.css?v=51" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -217,8 +217,14 @@
                 <input id="qty-range" class="qty-range" type="range" min="0" max="1000" step="1" value="0" data-qty-range />
                 <button class="qty-step" type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
               </div>
-              <div class="range-scale mono" aria-hidden="true">
-                <span>0</span><span>25,000</span><span>100,000 packs</span>
+              <div class="qty-marks" role="group" aria-label="Jump to a quantity">
+                <div class="qty-marks-track">
+                  <button type="button" class="qty-mark" data-pos="0" data-qty-mark="0" aria-label="Set to 0 packs"><i aria-hidden="true"></i><span>0</span></button>
+                  <button type="button" class="qty-mark" data-pos="25" data-qty-mark="25000" aria-label="Set to 25,000 packs"><i aria-hidden="true"></i><span>25,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="50" data-qty-mark="50000" aria-label="Set to 50,000 packs"><i aria-hidden="true"></i><span>50,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="75" data-qty-mark="75000" aria-label="Set to 75,000 packs"><i aria-hidden="true"></i><span>75,000</span></button>
+                  <button type="button" class="qty-mark" data-pos="100" data-qty-mark="100000" aria-label="Set to 100,000 packs"><i aria-hidden="true"></i><span>100,000</span></button>
+                </div>
               </div>
               <p class="hint" id="qty-hint">Type in either box, drag, or use − / +. <span data-qty-loose></span></p>
 
@@ -227,7 +233,7 @@
                   <div class="visual-stage visual-product" data-visual-product></div>
                   <figcaption><span class="visual-kicker">Product</span>10 individually wrapped, standard-length, ultra-absorbent, sterile sanitary pads with wings</figcaption>
                 </figure>
-                <figure class="visual-panel">
+                <figure class="visual-panel" data-visual-supply>
                   <div class="visual-stage visual-tier" data-visual-tier aria-live="polite"></div>
                   <figcaption>
                     <span class="visual-kicker">Supply volume</span>
@@ -236,15 +242,8 @@
                   </figcaption>
                 </figure>
               </div>
-              <div class="visual-foot">
+              <div class="visual-foot" data-visual-foot>
                 <p class="hint">Photos show typical volumes — not packaging specifications.</p>
-                <button class="btn-link" type="button" data-gallery-toggle aria-expanded="false" aria-controls="supply-gallery">
-                  <span data-gallery-toggle-text>View supply gallery</span>
-                </button>
-              </div>
-              <div class="gallery-region" id="supply-gallery" data-gallery-region hidden>
-                <p class="hint">Pick a volume to set the quantity.</p>
-                <ul class="gallery" data-gallery></ul>
               </div>
             </section>
 
@@ -275,17 +274,23 @@
               </div>
               <label class="visually-hidden" for="price-range">Price per pack slider</label>
               <input id="price-range" class="qty-range" type="range" data-price-range />
-              <div class="range-scale mono" aria-hidden="true">
-                <span data-price-min></span><span data-price-max></span>
+              <div class="qty-marks qty-marks-flush" role="group" aria-label="Jump to a price per pack">
+                <div class="qty-marks-track">
+                  <button type="button" class="qty-mark" data-pos="0" data-price-mark="0" aria-label="Set price to R0.00 per pack"><i aria-hidden="true"></i><span>R0.00</span></button>
+                  <button type="button" class="qty-mark" data-pos="25" data-price-mark="75" aria-label="Set price to R7.50 per pack"><i aria-hidden="true"></i><span>R7.50</span></button>
+                  <button type="button" class="qty-mark" data-pos="50" data-price-mark="150" aria-label="Set price to R15.00 per pack"><i aria-hidden="true"></i><span>R15.00</span></button>
+                  <button type="button" class="qty-mark" data-pos="75" data-price-mark="225" aria-label="Set price to R22.50 per pack"><i aria-hidden="true"></i><span>R22.50</span></button>
+                  <button type="button" class="qty-mark" data-pos="100" data-price-mark="300" aria-label="Set price to R30.00 per pack"><i aria-hidden="true"></i><span>R30.00</span></button>
+                </div>
               </div>
+              <p class="price-note" data-price-note role="status" hidden>Our base cost is <strong>R4.00 per pack</strong>. Our team will review a lower price and confirm it in your formal quotation.</p>
 
               <div class="cost-result" aria-live="polite">
                 <p class="cost-result-kicker">You asked for <strong data-cost-packs></strong> at your required price of <strong data-cost-pack-price></strong> per pack.</p>
-                <p class="cost-result-main mono">Your Base-Cost-Quotation comes to <span data-cost-total></span></p>
+                <p class="cost-result-main mono"><span class="cost-result-line">Your Base-Cost-Quotation comes to</span> <span class="cost-result-amount" data-cost-total></span></p>
                 <p class="cost-result-base" data-cost-base></p>
                 <p class="cost-result-extra">Packaging and delivery are <strong>additional costs</strong>, quoted separately.</p>
               </div>
-              <p class="cost-empty" data-cost-empty hidden>Choose a quantity to see your estimate.</p>
               <p class="disclaimer">Indicative estimate — final pricing is subject to confirmation.</p>
             </section>
           </div>
@@ -300,7 +305,60 @@
                 <input type="checkbox" data-req="packaging" />
                 <span>I would like to customize my packs.</span>
               </label>
-              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation. You can upload your logo or artwork in the next step.</p>
+              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation.</p>
+
+              <div class="expand-panel" data-packaging-panel hidden>
+                <p class="panel-intro">Our packs are white polyethylene heat-sealed bags containing 10 individually wrapped sterile sanitary pads.</p>
+                <fieldset class="option-set">
+                  <legend>Customisation options <em>(choose one, or describe your own under Extra details)</em></legend>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="stickers" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Adhesive stickers</strong> printed with the details your customer needs, about 100mm x 100mm.
+                      <span class="option-notes">
+                        You must provide the artwork to print the sticker. You must agree on a print volume and colour scheme with our recommended suppliers, which we will share with you. You can expect to pay <strong>75c or less</strong> per sticker, but be aware there is a minimum order quantity (usually ten thousand units).
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="own-bag" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Packed into your own bag</strong> (brand developers).
+                      <span class="option-notes">
+                        You must decide on your design and provide the artwork to a packaging contractor. We can only recommend designers for your pack. These bags need special packaging equipment and there are relatively few specialists in bespoke packaging. Depending on your quantity and budget this can cost as little as <strong>R1 per bag</strong>, up to <strong>R3 per bag</strong>.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="sleeve-12" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>12 packs of ten combined into one sleeve</strong> (mostly for tenders).
+                      <span class="option-notes">
+                        Decide on the bag of 12 configuration. Decide the quantity you need, and whether you need decals or printed bags. We can point you in the right direction, but negotiations and design are between the packaging contractor and yourself.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="call-me" data-req="packagingOption" />
+                    <span class="custom-option-body"><strong>Call me</strong> to discuss any alternatives I may require.</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Extra details</span>
+                  <textarea rows="4" maxlength="1000" data-req="packagingNotes" placeholder="Describe any details or alternatives you may require"></textarea>
+                </label>
+                <div class="artwork" data-artwork hidden>
+                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
+                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. Your files are sent when you press <strong>Save and continue</strong>.</p>
+                  <label class="btn btn-outline-dark artwork-pick">
+                    <span>Choose files</span>
+                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
+                  </label>
+                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
+                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
+                </div>
+                <p class="panel-disclaimer"><strong>Please note:</strong> PureLine Hygiene produces world-class sanitary pads. We are not packaging specialists. To customise your packaging you will need to know exactly what you require before you open discussions with packaging experts.</p>
+              </div>
             </section>
 
             <!-- Step 4: delivery -->
@@ -316,6 +374,25 @@
                 <input type="checkbox" data-req="collect" />
                 <span>No delivery needed — I will arrange collection.</span>
               </label>
+            
+              <div class="expand-panel" data-delivery-panel hidden>
+                <p class="panel-intro"><strong>Please note:</strong> delivery is an additional cost for your own account.</p>
+                <fieldset class="option-set">
+                  <legend>Delivery options</legend>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="single" data-req="deliveryType" />
+                    <span class="custom-option-body">Single load to one destination</span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="multiple" data-req="deliveryType" />
+                    <span class="custom-option-body">Many smaller loads to various destinations</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Proximity from the nearest major centre <em>(town or city)</em></span>
+                  <input type="text" maxlength="120" autocomplete="off" data-req="deliveryProximity" placeholder="e.g. 40 km from Polokwane" />
+                </label>
+              </div>
             </section>
           </div>
 
@@ -365,6 +442,17 @@
                 <button class="btn-link" type="button" data-edit-requirements>Edit requirements</button>
               </div>
 
+              <section class="payment-terms" data-payment-terms aria-labelledby="payment-terms-title">
+                <h4 id="payment-terms-title">Payment terms</h4>
+                <ol>
+                  <li>A <strong>deposit of 30%</strong> is required to secure your order.</li>
+                  <li>The <strong>balance</strong> is required before the goods leave our depot.</li>
+                  <li>If your goods need to be transported to a packaging facility or any other destination, they are considered to have left our depot, and <strong>payment in full</strong> is required before your goods depart.</li>
+                  <li>If you cancel your order between payment of the deposit and completion of your order, the <strong>deposit is non-refundable</strong>.</li>
+                  <li>If you cancel your order after it is completed, you will be required to <strong>pay in full</strong>, with no discounts or refund of monies paid.</li>
+                </ol>
+              </section>
+
               <form class="contact-form" data-contact-form novalidate>
                 <div class="field-grid">
                   <label class="field">
@@ -398,16 +486,6 @@
                   </label>
                 </div>
 
-                <div class="artwork" data-artwork hidden>
-                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
-                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. We will quote the extra cost with your formal quotation.</p>
-                  <label class="btn btn-outline-dark artwork-pick">
-                    <span>Choose files</span>
-                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
-                  </label>
-                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
-                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
-                </div>
 
                 <div class="consent">
                   <label class="check-option">
@@ -466,14 +544,14 @@
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=43"></script>
-    <script src="shared/pricing.js?v=43"></script>
-    <script src="shared/lead-schema.js?v=43"></script>
-    <script src="js/site-config.js?v=43"></script>
-    <script src="js/visual-tiers.js?v=43"></script>
-    <script src="js/illustrations.js?v=43"></script>
-    <script src="js/site.js?v=43"></script>
-    <script src="js/estimator.js?v=43"></script>
-    <script src="js/lead-funnel.js?v=43"></script>
+    <script src="shared/quantity.js?v=51"></script>
+    <script src="shared/pricing.js?v=51"></script>
+    <script src="shared/lead-schema.js?v=51"></script>
+    <script src="js/site-config.js?v=51"></script>
+    <script src="js/visual-tiers.js?v=51"></script>
+    <script src="js/illustrations.js?v=51"></script>
+    <script src="js/site.js?v=51"></script>
+    <script src="js/estimator.js?v=51"></script>
+    <script src="js/lead-funnel.js?v=51"></script>
   </body>
 </html>

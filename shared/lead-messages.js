@@ -73,12 +73,22 @@
       'Our price /pad': rands(req.unitPriceCents),
       'Our total': rands(req.totalCents),
       'Pricing tier': tierLabel(req.pricingTier),
-      'Stickers/Decals': req.packaging && artworkFiles(lead).length ? `Yes · ${filesLabel(artworkFiles(lead).length)}` : yesNo(req.packaging),
+      'Stickers/Decals': req.packaging
+        ? ['Yes', packagingChoice(req) && packagingChoice(req).short, artworkFiles(lead).length ? filesLabel(artworkFiles(lead).length) : ''].filter(Boolean).join(' · ')
+        : yesNo(req.packaging),
       Delivery: req.delivery ? 'Deliver' : 'Collect',
-      'Delivery point': req.deliveryPoint || '',
+      'Delivery point': deliveryPointCell(req),
       'Staff notes': '',
       'Quote link': '',
     };
+  }
+
+  const packagingChoice = (req) => Schema.PACKAGING_OPTIONS.find((option) => option.value === req.packagingOption) || null;
+  const deliveryChoice = (req) => Schema.DELIVERY_TYPES.find((option) => option.value === req.deliveryType) || null;
+  // Register cell: the place, then the kind of load and the nearest major centre when given.
+  function deliveryPointCell(req) {
+    const extra = [req.delivery && deliveryChoice(req) ? deliveryChoice(req).label : '', req.delivery && req.deliveryProximity ? `nearest major centre: ${req.deliveryProximity}` : ''].filter(Boolean).join('; ');
+    return [req.deliveryPoint || '', extra ? `(${extra})` : ''].filter(Boolean).join(' ');
   }
 
   function describeRequirements(lead) {
@@ -89,12 +99,21 @@
       `Price wanted per pad: ${Pricing.formatRand(req.targetUnitPriceCents)}`,
       `Price wanted per pack of 10: ${Pricing.formatRand(req.targetPackPriceCents)}`,
       `Estimated selling price: ${Pricing.formatRand(req.targetTotalCents)}`,
+      ...(Pricing.isBelowBaseCost(req.targetUnitPriceCents)
+        ? ['Note: this price is below our base cost of R4.00 per pack, so our team will review it.']
+        : []),
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
       ...(req.packaging
-        ? [artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet']
+        ? [
+            `Customisation option: ${packagingChoice(req) ? packagingChoice(req).label : 'not chosen'}`,
+            ...(req.packagingNotes ? [`Extra details: ${req.packagingNotes}`] : []),
+            artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet',
+          ]
         : []),
-      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost, to be quoted separately)` : 'customer will collect from Paarl'}`,
+      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost for the customer's own account, to be quoted separately)` : 'customer will collect from Paarl'}`,
+      ...(req.delivery && deliveryChoice(req) ? [`Delivery type: ${deliveryChoice(req).label}`] : []),
+      ...(req.delivery && req.deliveryProximity ? [`Nearest major centre: ${req.deliveryProximity}`] : []),
       `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }
