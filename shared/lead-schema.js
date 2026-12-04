@@ -32,7 +32,25 @@
   );
 
   const MAX_QUANTITY = 1000000;
-  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80 });
+  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80, packagingNotes: 1000, deliveryProximity: 120 });
+
+  // "Choose one option" under Step 03 Packaging (customised packs). The team replies with the detail.
+  const PACKAGING_OPTIONS = Object.freeze(
+    [
+      { value: 'stickers', label: 'Adhesive stickers on the packs (about 100mm x 100mm)', short: 'Stickers' },
+      { value: 'own-bag', label: 'Packed into my own bag (brand developers)', short: 'Own bag' },
+      { value: 'sleeve-12', label: '12 packs of ten combined into one sleeve', short: '12-pack sleeve' },
+      { value: 'call-me', label: 'Call me to discuss alternatives', short: 'Call me' },
+    ].map((option) => Object.freeze(option))
+  );
+
+  // Step 04 Delivery: the kind of load. "Nearest major centre" is a separate text answer.
+  const DELIVERY_TYPES = Object.freeze(
+    [
+      { value: 'single', label: 'Single load to one destination' },
+      { value: 'multiple', label: 'Many smaller loads to various destinations' },
+    ].map((option) => Object.freeze(option))
+  );
 
   // Trim, drop control characters and collapse internal whitespace.
   function cleanText(value) {
@@ -87,6 +105,20 @@
       else if (leadTypeOther.length > LIMITS.leadTypeOther) errors.leadTypeOther = 'Please keep your description under 80 characters.';
     }
 
+    // Customisation and delivery answers are optional and only kept when they apply.
+    const packagingOption = source.packaging === true ? cleanText(source.packagingOption) : '';
+    if (packagingOption && !PACKAGING_OPTIONS.some((option) => option.value === packagingOption)) {
+      errors.packagingOption = 'Choose one of the customisation options.';
+    }
+    const packagingNotes = source.packaging === true ? cleanText(source.packagingNotes) : '';
+    if (packagingNotes.length > LIMITS.packagingNotes) errors.packagingNotes = 'Please keep your extra details under 1,000 characters.';
+    const deliveryType = source.delivery === true ? cleanText(source.deliveryType) : '';
+    if (deliveryType && !DELIVERY_TYPES.some((option) => option.value === deliveryType)) {
+      errors.deliveryType = 'Choose one of the delivery options.';
+    }
+    const deliveryProximity = source.delivery === true ? cleanText(source.deliveryProximity) : '';
+    if (deliveryProximity.length > LIMITS.deliveryProximity) errors.deliveryProximity = 'Please keep this under 120 characters.';
+
     const ok = Object.keys(errors).length === 0;
     return {
       ok,
@@ -96,8 +128,12 @@
             quantity,
             targetUnitPriceCents: source.targetUnitPriceCents,
             packaging: source.packaging,
+            packagingOption,
+            packagingNotes,
             delivery: source.delivery,
             deliveryPoint,
+            deliveryType,
+            deliveryProximity,
             leadType: source.leadType,
             leadTypeOther,
           }
@@ -153,6 +189,8 @@
     STATUS_LABELS,
     LEAD_TYPES,
     LIMITS,
+    PACKAGING_OPTIONS,
+    DELIVERY_TYPES,
     cleanText,
     getLeadType,
     describeLeadType,

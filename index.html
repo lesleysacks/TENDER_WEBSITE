@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=45" />
+    <link rel="stylesheet" href="css/styles.css?v=46" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -293,7 +293,60 @@
                 <input type="checkbox" data-req="packaging" />
                 <span>I would like to customize my packs.</span>
               </label>
-              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation. You can upload your logo or artwork in the next step.</p>
+              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation.</p>
+
+              <div class="expand-panel" data-packaging-panel hidden>
+                <p class="panel-intro">Our packs are white polyethylene heat-sealed bags containing 10 individually wrapped sterile sanitary pads.</p>
+                <fieldset class="option-set">
+                  <legend>Customisation options <em>(choose one, or describe your own under Extra details)</em></legend>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="stickers" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Adhesive stickers</strong> printed with the details your customer needs, about 100mm x 100mm.
+                      <span class="option-notes">
+                        You must provide the artwork to print the sticker. You must agree on a print volume and colour scheme with our recommended suppliers, which we will share with you. You can expect to pay <strong>75c or less</strong> per sticker, but be aware there is a minimum order quantity (usually ten thousand units).
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="own-bag" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Packed into your own bag</strong> (brand developers).
+                      <span class="option-notes">
+                        You must decide on your design and provide the artwork to a packaging contractor. We can only recommend designers for your pack. These bags need special packaging equipment and there are relatively few specialists in bespoke packaging. Depending on your quantity and budget this can cost as little as <strong>R1 per bag</strong>, up to <strong>R3 per bag</strong>.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="sleeve-12" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>12 packs of ten combined into one sleeve</strong> (mostly for tenders).
+                      <span class="option-notes">
+                        Decide on the bag of 12 configuration. Decide the quantity you need, and whether you need decals or printed bags. We can point you in the right direction, but negotiations and design are between the packaging contractor and yourself.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="call-me" data-req="packagingOption" />
+                    <span class="custom-option-body"><strong>Call me</strong> to discuss any alternatives I may require.</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Extra details</span>
+                  <textarea rows="4" maxlength="1000" data-req="packagingNotes" placeholder="Describe any details or alternatives you may require"></textarea>
+                </label>
+                <div class="artwork" data-artwork hidden>
+                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
+                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. Your files are sent when you press <strong>Save and continue</strong>.</p>
+                  <label class="btn btn-outline-dark artwork-pick">
+                    <span>Choose files</span>
+                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
+                  </label>
+                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
+                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
+                </div>
+                <p class="panel-disclaimer"><strong>Please note:</strong> PureLine Hygiene produces world-class sanitary pads. We are not packaging specialists. To customise your packaging you will need to know exactly what you require before you open discussions with packaging experts.</p>
+              </div>
             </section>
 
             <!-- Step 4: delivery -->
@@ -309,6 +362,25 @@
                 <input type="checkbox" data-req="collect" />
                 <span>No delivery needed — I will arrange collection.</span>
               </label>
+            
+              <div class="expand-panel" data-delivery-panel hidden>
+                <p class="panel-intro"><strong>Please note:</strong> delivery is an additional cost for your own account.</p>
+                <fieldset class="option-set">
+                  <legend>Delivery options</legend>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="single" data-req="deliveryType" />
+                    <span class="custom-option-body">Single load to one destination</span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="multiple" data-req="deliveryType" />
+                    <span class="custom-option-body">Many smaller loads to various destinations</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Proximity from the nearest major centre <em>(town or city)</em></span>
+                  <input type="text" maxlength="120" autocomplete="off" data-req="deliveryProximity" placeholder="e.g. 40 km from Polokwane" />
+                </label>
+              </div>
             </section>
           </div>
 
@@ -402,17 +474,6 @@
                   </label>
                 </div>
 
-                <div class="artwork" data-artwork hidden>
-                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
-                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. We will quote the extra cost with your formal quotation.</p>
-                  <label class="btn btn-outline-dark artwork-pick">
-                    <span>Choose files</span>
-                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
-                  </label>
-                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
-                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
-                </div>
-
                 <div class="consent">
                   <label class="check-option">
                     <input name="privacyConsent" type="checkbox" required aria-describedby="err-privacyConsent" />
@@ -470,14 +531,14 @@
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=45"></script>
-    <script src="shared/pricing.js?v=45"></script>
-    <script src="shared/lead-schema.js?v=45"></script>
-    <script src="js/site-config.js?v=45"></script>
-    <script src="js/visual-tiers.js?v=45"></script>
-    <script src="js/illustrations.js?v=45"></script>
-    <script src="js/site.js?v=45"></script>
-    <script src="js/estimator.js?v=45"></script>
-    <script src="js/lead-funnel.js?v=45"></script>
+    <script src="shared/quantity.js?v=46"></script>
+    <script src="shared/pricing.js?v=46"></script>
+    <script src="shared/lead-schema.js?v=46"></script>
+    <script src="js/site-config.js?v=46"></script>
+    <script src="js/visual-tiers.js?v=46"></script>
+    <script src="js/illustrations.js?v=46"></script>
+    <script src="js/site.js?v=46"></script>
+    <script src="js/estimator.js?v=46"></script>
+    <script src="js/lead-funnel.js?v=46"></script>
   </body>
 </html>

@@ -282,13 +282,23 @@ try {
     && (await text('.cost-result-extra')) === 'Packaging and delivery are additional costs, quoted separately.'
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
   check('the extra-cost note under the customise box shows only when it is ticked', await evaluate('document.querySelector("[data-packaging-note]").hidden'));
+  check('packaging questions and delivery questions stay closed until needed', await evaluate('document.querySelector("[data-packaging-panel]").hidden && document.querySelector("[data-delivery-panel]").hidden'));
   await click('[data-req="packaging"]');
   check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
+  check('ticking customise opens the packaging questions: 4 options, extra details, the disclaimer', await evaluate('(() => { const p = document.querySelector("[data-packaging-panel]"); return !p.hidden && p.querySelectorAll("input[name=packagingOption]").length === 4 && !!p.querySelector("textarea") && /not packaging specialists/.test(p.textContent) && /heat-sealed bags containing 10 individually wrapped/.test(p.textContent); })()'));
+  check('an option explains itself only when chosen', await evaluate('getComputedStyle(document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes")).display === "none"'));
+  await click('input[name="packagingOption"][value="stickers"]');
+  check('choosing stickers shows its notes (75c, minimum order)', await evaluate('(() => { const n = document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes"); return getComputedStyle(n).display !== "none" && /75c or less/.test(n.textContent) && /ten thousand/.test(n.textContent); })()'));
+  await type('[data-req="packagingNotes"]', 'Our logo in teal on the front');
   await click('[data-req="collect"]');
   check('ticking collection disables the delivery point and changes the delivery text', await evaluate('document.querySelector("[data-req=deliveryPoint]").disabled')
     && (await text('#delivery-hint')) === 'Collection from our Paarl facility, by arrangement. No delivery cost.');
+  check('collection closes the delivery questions', await evaluate('document.querySelector("[data-delivery-panel]").hidden'));
   await click('[data-req="collect"]');
   await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
+  check('typing a delivery point opens the delivery questions (own account note, 2 load options, nearest centre)', await evaluate('(() => { const p = document.querySelector("[data-delivery-panel]"); return !p.hidden && /additional cost for your own account/.test(p.textContent) && p.querySelectorAll("input[name=deliveryType]").length === 2 && !!p.querySelector("[data-req=deliveryProximity]"); })()'));
+  await click('input[name="deliveryType"][value="multiple"]');
+  await type('[data-req="deliveryProximity"]', '40 km from Polokwane');
   await click('[data-save-draft]');
   check('qualifying answer is required before saving', /Choose what best describes you/.test(await text('[data-stage1-error]')) && store.list().length === 0);
   check('missing Step 1: reminder by the Save button and the card is highlighted', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'missing'
@@ -325,9 +335,11 @@ try {
   check('progress shows 50%', /^50%/.test(await text('[data-progress-text]')));
   const draft = store.list()[0];
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
+  check('draft saved the customisation and delivery answers', draft?.requirements.packagingOption === 'stickers' && draft?.requirements.packagingNotes === 'Our logo in teal on the front'
+    && draft?.requirements.deliveryType === 'multiple' && draft?.requirements.deliveryProximity === '40 km from Polokwane');
   check('draft captured stickers, delivery point and qualifying answer', draft?.requirements.packaging && draft?.requirements.delivery && draft?.requirements.deliveryPoint === 'Polokwane district depot' && draft?.requirements.leadType === 'tender-secured');
   check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot: route confirmed first, additional cost quoted separately');
-  check('summary says customised packs are an additional cost', (await text('[data-summary="packaging"]')) === 'Yes: additional cost, quoted separately');
+  check('summary says customised packs are an additional cost', (await text('[data-summary="packaging"]')) === 'Yes (Stickers): additional cost, quoted separately');
   check('payment terms show under the requirement summary, before the form', await evaluate('(() => { const t = document.querySelector("[data-payment-terms]"); const f = document.querySelector("[data-contact-form]"); const sum = document.querySelector(".summary"); return !!t && t.querySelectorAll("li").length === 5 && /30%/.test(t.textContent) && /non-refundable/.test(t.textContent) && !!(sum.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING); })()'));
   check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R10,000.00');
   check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R4.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));

@@ -170,7 +170,25 @@
   );
 
   const MAX_QUANTITY = 1000000;
-  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80 });
+  const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80, packagingNotes: 1000, deliveryProximity: 120 });
+
+  // "Choose one option" under Step 03 Packaging (customised packs). The team replies with the detail.
+  const PACKAGING_OPTIONS = Object.freeze(
+    [
+      { value: 'stickers', label: 'Adhesive stickers on the packs (about 100mm x 100mm)', short: 'Stickers' },
+      { value: 'own-bag', label: 'Packed into my own bag (brand developers)', short: 'Own bag' },
+      { value: 'sleeve-12', label: '12 packs of ten combined into one sleeve', short: '12-pack sleeve' },
+      { value: 'call-me', label: 'Call me to discuss alternatives', short: 'Call me' },
+    ].map((option) => Object.freeze(option))
+  );
+
+  // Step 04 Delivery: the kind of load. "Nearest major centre" is a separate text answer.
+  const DELIVERY_TYPES = Object.freeze(
+    [
+      { value: 'single', label: 'Single load to one destination' },
+      { value: 'multiple', label: 'Many smaller loads to various destinations' },
+    ].map((option) => Object.freeze(option))
+  );
 
   // Trim, drop control characters and collapse internal whitespace.
   function cleanText(value) {
@@ -225,6 +243,20 @@
       else if (leadTypeOther.length > LIMITS.leadTypeOther) errors.leadTypeOther = 'Please keep your description under 80 characters.';
     }
 
+    // Customisation and delivery answers are optional and only kept when they apply.
+    const packagingOption = source.packaging === true ? cleanText(source.packagingOption) : '';
+    if (packagingOption && !PACKAGING_OPTIONS.some((option) => option.value === packagingOption)) {
+      errors.packagingOption = 'Choose one of the customisation options.';
+    }
+    const packagingNotes = source.packaging === true ? cleanText(source.packagingNotes) : '';
+    if (packagingNotes.length > LIMITS.packagingNotes) errors.packagingNotes = 'Please keep your extra details under 1,000 characters.';
+    const deliveryType = source.delivery === true ? cleanText(source.deliveryType) : '';
+    if (deliveryType && !DELIVERY_TYPES.some((option) => option.value === deliveryType)) {
+      errors.deliveryType = 'Choose one of the delivery options.';
+    }
+    const deliveryProximity = source.delivery === true ? cleanText(source.deliveryProximity) : '';
+    if (deliveryProximity.length > LIMITS.deliveryProximity) errors.deliveryProximity = 'Please keep this under 120 characters.';
+
     const ok = Object.keys(errors).length === 0;
     return {
       ok,
@@ -234,8 +266,12 @@
             quantity,
             targetUnitPriceCents: source.targetUnitPriceCents,
             packaging: source.packaging,
+            packagingOption,
+            packagingNotes,
             delivery: source.delivery,
             deliveryPoint,
+            deliveryType,
+            deliveryProximity,
             leadType: source.leadType,
             leadTypeOther,
           }
@@ -291,6 +327,8 @@
     STATUS_LABELS,
     LEAD_TYPES,
     LIMITS,
+    PACKAGING_OPTIONS,
+    DELIVERY_TYPES,
     cleanText,
     getLeadType,
     describeLeadType,
@@ -375,12 +413,22 @@
       'Our price /pad': rands(req.unitPriceCents),
       'Our total': rands(req.totalCents),
       'Pricing tier': tierLabel(req.pricingTier),
-      'Stickers/Decals': req.packaging && artworkFiles(lead).length ? `Yes · ${filesLabel(artworkFiles(lead).length)}` : yesNo(req.packaging),
+      'Stickers/Decals': req.packaging
+        ? ['Yes', packagingChoice(req) && packagingChoice(req).short, artworkFiles(lead).length ? filesLabel(artworkFiles(lead).length) : ''].filter(Boolean).join(' · ')
+        : yesNo(req.packaging),
       Delivery: req.delivery ? 'Deliver' : 'Collect',
-      'Delivery point': req.deliveryPoint || '',
+      'Delivery point': deliveryPointCell(req),
       'Staff notes': '',
       'Quote link': '',
     };
+  }
+
+  const packagingChoice = (req) => Schema.PACKAGING_OPTIONS.find((option) => option.value === req.packagingOption) || null;
+  const deliveryChoice = (req) => Schema.DELIVERY_TYPES.find((option) => option.value === req.deliveryType) || null;
+  // Register cell: the place, then the kind of load and the nearest major centre when given.
+  function deliveryPointCell(req) {
+    const extra = [req.delivery && deliveryChoice(req) ? deliveryChoice(req).label : '', req.delivery && req.deliveryProximity ? `nearest major centre: ${req.deliveryProximity}` : ''].filter(Boolean).join('; ');
+    return [req.deliveryPoint || '', extra ? `(${extra})` : ''].filter(Boolean).join(' ');
   }
 
   function describeRequirements(lead) {
@@ -397,9 +445,15 @@
       `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
       ...(req.packaging
-        ? [artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet']
+        ? [
+            `Customisation option: ${packagingChoice(req) ? packagingChoice(req).label : 'not chosen'}`,
+            ...(req.packagingNotes ? [`Extra details: ${req.packagingNotes}`] : []),
+            artworkFiles(lead).length ? `Artwork uploaded: ${filesLabel(artworkFiles(lead).length)}` : 'Artwork uploaded: none yet',
+          ]
         : []),
-      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost, to be quoted separately)` : 'customer will collect from Paarl'}`,
+      `Delivery: ${req.delivery ? `deliver to ${req.deliveryPoint || '(delivery point not given yet)'} (route to be confirmed first; additional cost for the customer's own account, to be quoted separately)` : 'customer will collect from Paarl'}`,
+      ...(req.delivery && deliveryChoice(req) ? [`Delivery type: ${deliveryChoice(req).label}`] : []),
+      ...(req.delivery && req.deliveryProximity ? [`Nearest major centre: ${req.deliveryProximity}`] : []),
       `Requirement: ${Schema.describeLeadType(req) || '—'}`,
     ].join('\n');
   }
@@ -667,8 +721,12 @@ function priceRequirements_(value) {
     targetPackPriceCents: target.packPriceCents,
     targetTotalCents: target.totalCents,
     packaging: value.packaging,
+    packagingOption: value.packagingOption || '',
+    packagingNotes: value.packagingNotes || '',
     delivery: value.delivery,
     deliveryPoint: value.deliveryPoint || '',
+    deliveryType: value.deliveryType || '',
+    deliveryProximity: value.deliveryProximity || '',
     leadType: value.leadType,
     leadTypeOther: value.leadTypeOther || '',
   };
@@ -1356,7 +1414,7 @@ function placeholderValues_(r, settings, today) {
     'Price wanted /pad': formatMoney_(r['Price wanted /pad']),
     'Price wanted /pack': formatMoney_(r['Price wanted /pack']),
     'Customer total': formatMoney_(r['Customer total']),
-    'Stickers/Decals': r['Stickers/Decals'] === 'Yes' ? 'Yes – stickers/decals on packs (we do not print)' : 'No – plain white heat-sealed packs',
+    'Stickers/Decals': String(r['Stickers/Decals']).indexOf('Yes') === 0 ? 'Yes – customised packs (we do not print; see the enquiry details)' : 'No – plain white heat-sealed packs',
     Delivery: r.Delivery === 'Collect' ? 'Collection by customer' : 'Delivery to ' + (String(r['Delivery point'] || '') || 'delivery point to be confirmed'),
     'Delivery point': String(r['Delivery point'] || '') || 'to be confirmed',
     'Quote link': String(r['Quote link'] || ''),

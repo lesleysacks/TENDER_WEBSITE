@@ -217,24 +217,25 @@
   }
 
   // ---------- Artwork uploads (logo or artwork for customised packs) ----------
+  // Files are chosen in Step 03. A file cannot go to Drive until the draft exists, so before
+  // "Save and continue" it waits in the browser (state 'queued') and is sent right after saving.
 
   const ART = { maxBytes: 10 * 1024 * 1024, maxFiles: 5, maxTotal: 25 * 1024 * 1024, types: /\.(pdf|png|jpe?g|svg|eps|ai)$/i };
-  let artworkFiles = []; // [{ name, size, state: 'saved' | 'uploading' | 'error', message }]
+  let artworkFiles = []; // [{ name, size, state: 'queued' | 'uploading' | 'saved' | 'error', message, file }]
   const emailFallback = 'Please email it to us instead, quoting your reference.';
 
   const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
   function renderArtwork() {
     if (!els.artwork) return;
-    // Only with the Apps Script backend, a saved draft, and "customize my packs" ticked.
-    const wanted = Boolean(APPS_SCRIPT) && stage === 'draft' && Boolean(currentRequirements().packaging);
-    els.artwork.hidden = !wanted;
+    // Only with the Apps Script backend, and while "customize my packs" is ticked.
+    els.artwork.hidden = !(Boolean(APPS_SCRIPT) && stage !== 'submitted' && Boolean(currentRequirements().packaging));
     els.artworkList.innerHTML = '';
     for (const file of artworkFiles) {
       const li = document.createElement('li');
       li.className = `artwork-item is-${file.state}`;
-      const mark = file.state === 'saved' ? '✓' : file.state === 'uploading' ? '…' : '!';
-      const detail = file.state === 'saved' ? 'Saved' : file.state === 'uploading' ? 'Uploading…' : file.message;
+      const mark = file.state === 'saved' ? '✓' : file.state === 'error' ? '!' : '…';
+      const detail = { saved: 'Saved', uploading: 'Uploading…', queued: 'Ready: sent when you save and continue' }[file.state] || file.message;
       li.textContent = `${mark} ${file.name} (${formatSize(file.size)}): ${detail}`;
       els.artworkList.appendChild(li);
     }
@@ -249,27 +250,15 @@
     });
   }
 
-  async function uploadArtworkFile(file) {
-    const entry = { name: file.name, size: file.size, state: 'uploading', message: '' };
-    const saved = artworkFiles.filter((f) => f.state === 'saved');
-    if (!ART.types.test(file.name)) entry.message = 'Not a supported type. Use PDF, PNG, JPG, SVG, EPS or AI.';
-    else if (file.size === 0) entry.message = 'That file is empty.';
-    else if (file.size > ART.maxBytes) entry.message = `Over 10 MB. Please send a smaller version, or ${emailFallback.toLowerCase()}`;
-    else if (saved.length >= ART.maxFiles) entry.message = `Up to ${ART.maxFiles} files. ${emailFallback}`;
-    else if (saved.reduce((sum, f) => sum + f.size, 0) + file.size > ART.maxTotal) entry.message = `Over 25 MB in total. ${emailFallback}`;
-    if (entry.message) {
-      entry.state = 'error';
-      artworkFiles.push(entry);
-      renderArtwork();
-      return;
-    }
-    artworkFiles.push(entry);
+  async function sendArtwork(entry) {
+    entry.state = 'uploading';
     renderArtwork();
     try {
       await syncPromise;
-      const data = await readBase64(file);
-      await api('POST', `/leads/${session.reference}/artwork`, { fileName: file.name, data });
+      const data = await readBase64(entry.file);
+      await api('POST', `/leads/${session.reference}/artwork`, { fileName: entry.name, data });
       entry.state = 'saved';
+      entry.file = null;
     } catch (error) {
       entry.state = 'error';
       entry.message = error.message || `The upload failed. ${emailFallback}`;
@@ -277,10 +266,40 @@
     renderArtwork();
   }
 
+  async function addArtworkFile(file) {
+    const entry = { name: file.name, size: file.size, state: stage === 'draft' ? 'uploading' : 'queued', message: '', file };
+    const kept = artworkFiles.filter((f) => f.state !== 'error');
+    if (!ART.types.test(file.name)) entry.message = 'Not a supported type. Use PDF, PNG, JPG, SVG, EPS or AI.';
+    else if (file.size === 0) entry.message = 'That file is empty.';
+    else if (file.size > ART.maxBytes) entry.message = `Over 10 MB. Please send a smaller version, or ${emailFallback.toLowerCase()}`;
+    else if (kept.length >= ART.maxFiles) entry.message = `Up to ${ART.maxFiles} files. ${emailFallback}`;
+    else if (kept.reduce((sum, f) => sum + f.size, 0) + file.size > ART.maxTotal) entry.message = `Over 25 MB in total. ${emailFallback}`;
+    if (entry.message) {
+      entry.state = 'error';
+      entry.file = null;
+      artworkFiles.push(entry);
+      renderArtwork();
+      return;
+    }
+    artworkFiles.push(entry);
+    if (stage === 'draft') await sendArtwork(entry);
+    else renderArtwork();
+  }
+
+  /** Right after the draft is saved: send the files that were waiting (only if customising is still ticked). */
+  async function flushArtwork() {
+    if (!currentRequirements().packaging) {
+      artworkFiles = artworkFiles.filter((f) => f.state !== 'queued');
+      renderArtwork();
+      return;
+    }
+    for (const entry of artworkFiles.filter((f) => f.state === 'queued')) await sendArtwork(entry);
+  }
+
   async function onArtworkPicked() {
     const files = Array.from(els.artworkInput.files || []);
     els.artworkInput.value = '';
-    for (const file of files) await uploadArtworkFile(file); // one at a time keeps each request small and in order
+    for (const file of files) await addArtworkFile(file); // one at a time keeps each request small and in order
   }
 
   // ---------- Progress ----------
@@ -319,8 +338,9 @@
     els.summary('unit').textContent = local.unitPriceCents ? P.formatRand(requirements.targetUnitPriceCents) : '—';
     els.summary('pack').textContent = local.packPriceCents ? P.formatRand(requirements.targetPackPriceCents ?? local.packPriceCents) : '—';
     els.summary('total').textContent = total ? P.formatRand(total) : '—';
+    const option = S.PACKAGING_OPTIONS.find((o) => o.value === requirements.packagingOption);
     els.summary('packaging').textContent = requirements.packaging
-      ? 'Yes: additional cost, quoted separately'
+      ? `Yes${option ? ` (${option.short})` : ''}: additional cost, quoted separately`
       : 'No: plain packs';
     els.summary('delivery').textContent = !requirements.delivery
       ? 'Collection from Paarl, by arrangement'
@@ -390,7 +410,10 @@
         goToStep1(true, els.leadTypeOther);
         return;
       }
+      if (check.errors.targetUnitPriceCents) return showStage1Error('Choose the price you would like to pay in Step 2 (above R0.00), then save again.', $('[data-pack-price-input]'));
       if (check.errors.deliveryPoint) return showStage1Error(check.errors.deliveryPoint, $('[data-req="deliveryPoint"]'));
+      if (check.errors.packagingNotes) return showStage1Error(check.errors.packagingNotes, $('[data-req="packagingNotes"]'));
+      if (check.errors.deliveryProximity) return showStage1Error(check.errors.deliveryProximity, $('[data-req="deliveryProximity"]'));
       return showStage1Error('Please check your selections.');
     }
     showStage1Error('');
@@ -409,6 +432,7 @@
       draftIdempotencyKey = null;
       enterDraftStage(data.lead);
       revealStage2();
+      flushArtwork(); // files chosen in Step 03 go to Drive now that the draft exists
     } catch (error) {
       showStage1Error(error.message);
     } finally {
@@ -445,6 +469,7 @@
   }
 
   function scheduleSync() {
+    renderArtwork(); // the upload box follows the "customize my packs" tick, before and after saving
     if (stage !== 'draft') return;
     const requirements = currentRequirements();
     const syncCheck = S.validateRequirements(requirements);

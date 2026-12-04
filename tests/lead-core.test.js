@@ -180,3 +180,19 @@ test('WhatsApp links only exist for a configured number and carry the reference'
   assert.match(buildWhatsAppLink('+27 11 000 0000', 'PLH-8F3A92C7'), /^https:\/\/wa\.me\/27110000000\?text=.*PLH-8F3A92C7/);
   assert.equal(signPayload('x', 'secret').length, 64);
 });
+
+test('customisation and delivery answers are validated, cleaned and only kept when they apply', () => {
+  const good = { quantity: 5000, targetUnitPriceCents: 40, packaging: true, delivery: true, leadType: 'own-brand' };
+  const ok = S.validateRequirements({ ...good, packagingOption: 'stickers', packagingNotes: '  Logo\n in teal ', deliveryType: 'single', deliveryProximity: ' 40 km from Polokwane ' });
+  assert.ok(ok.ok);
+  assert.deepEqual([ok.value.packagingOption, ok.value.packagingNotes, ok.value.deliveryType, ok.value.deliveryProximity], ['stickers', 'Logo in teal', 'single', '40 km from Polokwane']);
+  assert.ok(S.validateRequirements({ ...good, packagingOption: 'gold-plated' }).errors.packagingOption);
+  assert.ok(S.validateRequirements({ ...good, deliveryType: 'drone' }).errors.deliveryType);
+  assert.ok(S.validateRequirements({ ...good, packagingNotes: 'x'.repeat(1001) }).errors.packagingNotes);
+  assert.ok(S.validateRequirements({ ...good, deliveryProximity: 'x'.repeat(121) }).errors.deliveryProximity);
+  // Not customising / collecting: the answers are dropped
+  const dropped = S.validateRequirements({ ...good, packaging: false, delivery: false, packagingOption: 'stickers', packagingNotes: 'x', deliveryType: 'single', deliveryProximity: 'y' });
+  assert.deepEqual([dropped.value.packagingOption, dropped.value.packagingNotes, dropped.value.deliveryType, dropped.value.deliveryProximity], ['', '', '', '']);
+  // Older drafts without the new fields still validate
+  assert.ok(S.validateRequirements(good).ok);
+});

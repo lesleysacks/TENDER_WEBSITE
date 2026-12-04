@@ -378,3 +378,22 @@ test('SVG and EPS logos are accepted; an SVG with a script outside an svg docume
   assert.equal(upload(t, draft, 'logo.ai', Buffer.from('%PDF-1.5 illustrator')).status, 200);
   assert.equal(upload(t, draft, 'x.svg', Buffer.from('<html><script>alert(1)</script></html>')).status, 415);
 });
+
+test('the customisation and delivery answers reach the Sheet row and the team email', () => {
+  const t = ready();
+  const draft = t.post({
+    action: 'create',
+    requirements: { ...REQUIREMENTS, packagingOption: 'own-bag', packagingNotes: 'Our logo in teal', deliveryType: 'multiple', deliveryProximity: '40 km from Polokwane' },
+  });
+  assert.equal(draft.status, 200);
+  t.post({ action: 'submit', ref: draft.lead.reference, token: draft.editToken, contact: CONTACT });
+  const row = t.leads.rowObject(2);
+  assert.equal(row['Stickers/Decals'], 'Yes · Own bag');
+  assert.equal(row['Delivery point'], 'Polokwane depot (Many smaller loads to various destinations; nearest major centre: 40 km from Polokwane)');
+  const team = t.sent[0].body;
+  assert.match(team, /Customisation option: Packed into my own bag \(brand developers\)/);
+  assert.match(team, /Extra details: Our logo in teal/);
+  assert.match(team, /Delivery type: Many smaller loads to various destinations/);
+  assert.match(team, /Nearest major centre: 40 km from Polokwane/);
+  assert.match(team, /additional cost for the customer's own account/);
+});

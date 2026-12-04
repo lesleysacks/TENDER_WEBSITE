@@ -38,8 +38,12 @@ function priceRequirements(requirements) {
     targetPackPriceCents: target.packPriceCents,
     targetTotalCents: target.totalCents,
     packaging: requirements.packaging,
+    packagingOption: requirements.packagingOption || '',
+    packagingNotes: requirements.packagingNotes || '',
     delivery: requirements.delivery,
     deliveryPoint: requirements.deliveryPoint || '',
+    deliveryType: requirements.deliveryType || '',
+    deliveryProximity: requirements.deliveryProximity || '',
     leadType: requirements.leadType,
     leadTypeOther: requirements.leadTypeOther || '',
   };

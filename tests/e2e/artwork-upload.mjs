@@ -37,20 +37,20 @@ await page.goto(base);
 await page.locator('input[name=leadType][value=tender-secured]').check({ force: true });
 await page.locator('[data-pack-input]').fill('500');
 await page.locator('[data-pack-price-input]').fill('4.00');
-await page.locator('[data-save-draft]').click();
-await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 15000 });
-
 check('upload block hidden until customise is ticked', await page.locator('[data-artwork]').isHidden());
 await page.locator('[data-req=packaging]').check({ force: true });
 await page.locator('[data-artwork]').waitFor({ state: 'visible', timeout: 5000 });
-check('ticking customise shows the upload block', await page.locator('[data-artwork]').isVisible());
+check('ticking customise opens the packaging questions with the upload box', await page.locator('[data-packaging-panel]').isVisible() && await page.locator('[data-artwork]').isVisible());
 
 const input = page.locator('[data-artwork-input]');
 await input.setInputFiles({ name: 'run.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
 check('a wrong type is refused in the browser', /Not a supported type/.test(await page.locator('[data-artwork-list]').innerText()));
 await input.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
-await page.locator('.artwork-item.is-saved').waitFor({ timeout: 10000 });
-check('a valid logo uploads and shows saved', /logo\.png.*Saved/.test(await page.locator('.artwork-item.is-saved').innerText()));
+check('before saving, the logo waits in the browser', /logo\.png.*sent when you save/.test(await page.locator('.artwork-item.is-queued').innerText()));
+await page.locator('[data-save-draft]').click();
+await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 15000 });
+await page.locator('.artwork-item.is-saved').waitFor({ timeout: 15000 });
+check('after Save and continue the logo is uploaded and shows saved', /logo\.png.*Saved/.test(await page.locator('.artwork-item.is-saved').innerText()));
 
 await page.reload();
 await page.locator('.artwork-item.is-saved').waitFor({ timeout: 10000 }).catch(() => {});

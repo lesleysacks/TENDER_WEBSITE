@@ -44,6 +44,12 @@
     collect: $('[data-req="collect"]'),
     deliveryPoint: $('[data-req="deliveryPoint"]'),
     packagingNote: $('[data-packaging-note]'),
+    packagingPanel: $('[data-packaging-panel]'),
+    packagingOptions: $$('[data-req="packagingOption"]'),
+    packagingNotes: $('[data-req="packagingNotes"]'),
+    deliveryPanel: $('[data-delivery-panel]'),
+    deliveryTypes: $$('[data-req="deliveryType"]'),
+    deliveryProximity: $('[data-req="deliveryProximity"]'),
     deliveryHint: $('[data-delivery-hint]'),
   };
 
@@ -51,7 +57,7 @@
 
   const PRICE = P.TARGET_PRICE;
   // delivery: true unless the customer ticks "I will arrange collection".
-  const state = { quantity: 0, targetCents: PRICE.defaultCents, packaging: false, delivery: true, deliveryPoint: '' };
+  const state = { quantity: 0, targetCents: PRICE.defaultCents, packaging: false, packagingOption: '', packagingNotes: '', delivery: true, deliveryPoint: '', deliveryType: '', deliveryProximity: '' };
 
   const centsText = (cents) => (cents / 100).toFixed(2); // 30 -> "0.30" (input shows the R prefix)
   const packsText = (quantity) => {
@@ -233,6 +239,9 @@
     els.deliveryPoint.closest('.field').classList.toggle('is-disabled', !state.delivery);
     // Packaging and delivery are additional costs, quoted separately from the Base-Cost-Quotation.
     if (els.packagingNote) els.packagingNote.hidden = !state.packaging;
+    // The questions open when customising is ticked, and the delivery questions once a delivery point is typed.
+    if (els.packagingPanel) els.packagingPanel.hidden = !state.packaging;
+    if (els.deliveryPanel) els.deliveryPanel.hidden = !(state.delivery && state.deliveryPoint.trim());
     if (els.deliveryHint) {
       if (!els.deliveryHint.dataset.html) els.deliveryHint.dataset.html = els.deliveryHint.innerHTML;
       if (state.delivery) els.deliveryHint.innerHTML = els.deliveryHint.dataset.html;
@@ -250,6 +259,27 @@
   );
   els.deliveryPoint.addEventListener('input', () => {
     state.deliveryPoint = els.deliveryPoint.value;
+    renderDelivery();
+    emit();
+  });
+  els.packagingOptions.forEach((radio) =>
+    radio.addEventListener('change', () => {
+      state.packagingOption = radio.checked ? radio.value : state.packagingOption;
+      emit();
+    })
+  );
+  els.packagingNotes.addEventListener('input', () => {
+    state.packagingNotes = els.packagingNotes.value;
+    emit();
+  });
+  els.deliveryTypes.forEach((radio) =>
+    radio.addEventListener('change', () => {
+      state.deliveryType = radio.checked ? radio.value : state.deliveryType;
+      emit();
+    })
+  );
+  els.deliveryProximity.addEventListener('input', () => {
+    state.deliveryProximity = els.deliveryProximity.value;
     emit();
   });
 
@@ -260,13 +290,25 @@
       quantity: state.quantity,
       targetUnitPriceCents: state.targetCents,
       packaging: state.packaging,
+      packagingOption: state.packaging ? state.packagingOption : '',
+      packagingNotes: state.packaging ? state.packagingNotes.replace(/\s+/g, ' ').trim() : '',
       delivery: state.delivery,
       deliveryPoint: state.deliveryPoint.replace(/\s+/g, ' ').trim(),
+      deliveryType: state.delivery ? state.deliveryType : '',
+      deliveryProximity: state.delivery ? state.deliveryProximity.replace(/\s+/g, ' ').trim() : '',
     }),
     setRequirements(requirements) {
       state.packaging = Boolean(requirements.packaging);
       state.delivery = Boolean(requirements.delivery);
       state.deliveryPoint = typeof requirements.deliveryPoint === 'string' ? requirements.deliveryPoint : '';
+      state.packagingOption = requirements.packagingOption || '';
+      state.packagingNotes = requirements.packagingNotes || '';
+      state.deliveryType = requirements.deliveryType || '';
+      state.deliveryProximity = requirements.deliveryProximity || '';
+      els.packagingOptions.forEach((radio) => { radio.checked = radio.value === state.packagingOption; });
+      els.packagingNotes.value = state.packagingNotes;
+      els.deliveryTypes.forEach((radio) => { radio.checked = radio.value === state.deliveryType; });
+      els.deliveryProximity.value = state.deliveryProximity;
       els.packaging.checked = state.packaging;
       els.collect.checked = !state.delivery;
       els.deliveryPoint.value = state.deliveryPoint;
