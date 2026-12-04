@@ -365,8 +365,15 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
-  check('hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
-  check('hero shows the factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
+  check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=hero-1]")'));
+  check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /hero-1\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
+  check('hero is a carousel of 6 photos with one dot each', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 6 && (await evaluate('document.querySelectorAll(".hero-dots button").length')) === 6
+    && (await evaluate('document.querySelectorAll(".hero-slide.is-active").length')) === 1);
+  check('the photos change by themselves every 5 seconds', await waitFor('document.querySelectorAll(".hero-slide")[1].classList.contains("is-active")', 7500)
+    && await evaluate('document.querySelectorAll(".hero-dots button")[1].getAttribute("aria-current") === "true"'));
+  await click('.hero-dots button:nth-child(4)');
+  check('a dot shows its photo', await evaluate('document.querySelectorAll(".hero-slide")[3].classList.contains("is-active")'));
+  check('every hero photo loads', await waitFor('[...document.querySelectorAll(".hero-slide")].every(i => i.complete && i.naturalWidth > 0)', 8000));
   check('footer: PURELINE HYGIENE on the left, "PureLine Hygiene" email link on the right (address hidden)', await evaluate('(() => { const b = document.querySelector(".footer-brand").getBoundingClientRect(), e = document.querySelector(".footer-email"); const r = e.getBoundingClientRect(); return document.querySelector(".footer-brand").textContent === "PURELINE HYGIENE" && e.getAttribute("href") === "mailto:Nextgeneration.ai7.0@gmail.com" && e.textContent.trim() === "PureLine Hygiene" && !document.body.innerText.includes("Nextgeneration") && r.left > b.right && Math.abs(r.right - document.querySelector(".footer-inner").getBoundingClientRect().right) < 2; })()'));
 
 
