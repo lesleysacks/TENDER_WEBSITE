@@ -203,7 +203,11 @@ try {
   check('at 0 packs and R0 the estimate reads R0.00', (await text('.cost-result-kicker')) === 'You asked for 0 packs at your required price of R0.00 per pack.'
     && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R0.00' && !(await evaluate('!!document.querySelector("[data-cost-empty]")')));
   check('Step 2 stays Required until there are packs and a price', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'false');
-  check('packs slider runs 0 to 100,000 packs with quarter marks', await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); const spans = [...document.querySelectorAll(".range-scale-quarters span")]; const box = document.querySelector(".range-scale-quarters").getBoundingClientRect(); const at = spans.map(s => { const b = s.getBoundingClientRect(); return (b.left + b.width / 2 - box.left) / box.width; }); return r.min === "0" && r.max === "1000" && spans.map(s => s.textContent).join("|") === "0|25,000|50,000|75,000|100,000 packs" && Math.abs(at[1] - 0.25) < 0.03 && Math.abs(at[2] - 0.5) < 0.03 && Math.abs(at[3] - 0.75) < 0.03; })()'));
+  check('packs slider runs 0 to 100,000 packs with 5 down-arrow marks on the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); const marks = [...document.querySelectorAll("[data-qty-mark]")]; const rb = r.getBoundingClientRect(); const thumb = 22; const want = [0, 0.25, 0.5, 0.75, 1].map(p => rb.left + thumb / 2 + (rb.width - thumb) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return r.min === "0" && r.max === "1000" && marks.length === 5 && marks.every(m => m.querySelector("i").textContent.trim() === "\u25BC") && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
+  for (const [mark, packs, pads] of [['25000', '25,000', '250,000'], ['100000', '100,000', '1,000,000'], ['0', '0', '0']]) {
+    await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").click()');
+    check('clicking the ' + packs + ' mark sets ' + packs + ' packs (' + pads + ' pads)', (await evaluate('document.querySelector("[data-pack-input]").value')) === packs && (await evaluate('document.querySelector("[data-qty-input]").value')) === pads && await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").classList.contains("is-active")'));
+  }
   check('price slider starts at R0 with the minus button off', (await evaluate('document.querySelector("[data-price-range]").min')) === '0'
     && await evaluate('document.querySelector("[data-price-step=\\"-1\\"]").disabled') && /^R0\.00 \/ pack/.test(await text('[data-price-min]')));
   await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "250"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
@@ -267,9 +271,9 @@ try {
   check('the supply gallery is gone', !(await evaluate('!!document.querySelector("[data-gallery-toggle], [data-gallery-region], [data-gallery]")')) && !/supply gallery/i.test(await text('body')));
   check('product panel shows the supplied photo', await evaluate('(() => { const i = document.querySelector("[data-visual-product] img"); return !!i && /product-pads\\.webp/.test(i.src); })()'));
   await type('[data-pack-input]', '19,999');
-  check('below 20,000 packs there is no supply-volume picture', await evaluate('document.querySelector("[data-visual-supply]").hidden'));
+  check('below 20,000 packs the supply panel stays as a faded pallet placeholder', await evaluate('(() => { const s = document.querySelector("[data-visual-supply]"); return !s.hidden && s.classList.contains("is-placeholder") && !!s.querySelector("img") && /start from 20,000 packs/.test(s.textContent); })()'));
   await type('[data-pack-input]', '20,000');
-  check('from 20,000 packs the pallet picture shows', await waitFor('!document.querySelector("[data-visual-supply]").hidden && document.querySelector("[data-visual-tier]").dataset.tier === "pallet"')
+  check('from 20,000 packs the pallet picture shows', await waitFor('!document.querySelector("[data-visual-supply]").classList.contains("is-placeholder") && document.querySelector("[data-visual-tier]").dataset.tier === "pallet"')
     && /20,000 – 49,999 packs/.test(await text('[data-visual-tier-range]')));
   await type('[data-pack-input]', '50,000');
   check('from 50,000 packs the large-scale picture shows', await waitFor('document.querySelector("[data-visual-tier]").dataset.tier === "large-scale"') && /50,000 – 100,000 packs/.test(await text('[data-visual-tier-range]')));
@@ -340,7 +344,7 @@ try {
   check('draft captured stickers, delivery point and qualifying answer', draft?.requirements.packaging && draft?.requirements.delivery && draft?.requirements.deliveryPoint === 'Polokwane district depot' && draft?.requirements.leadType === 'tender-secured');
   check('summary shows the delivery point', (await text('[data-summary="delivery"]')) === 'To Polokwane district depot: route confirmed first, additional cost quoted separately');
   check('summary says customised packs are an additional cost', (await text('[data-summary="packaging"]')) === 'Yes (Stickers): additional cost, quoted separately');
-  check('payment terms show under the requirement summary, before the form', await evaluate('(() => { const t = document.querySelector("[data-payment-terms]"); const f = document.querySelector("[data-contact-form]"); const sum = document.querySelector(".summary"); return !!t && t.querySelectorAll("li").length === 5 && /30%/.test(t.textContent) && /non-refundable/.test(t.textContent) && !!(sum.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING); })()'));
+  check('step 5 order: summary, contact fields, payment terms, then consent and submit', await evaluate('(() => { const t = document.querySelector("[data-payment-terms]"); const f = document.querySelector("[data-contact-form]"); const sum = document.querySelector(".summary"); const grid = f.querySelector(".field-grid"); const consent = f.querySelector(".consent"); const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return !!t && f.contains(t) && t.querySelectorAll("li").length === 5 && /30%/.test(t.textContent) && /non-refundable/.test(t.textContent) && after(sum, grid) && after(grid, t) && after(t, consent); })()'));
   check('summary shows the estimate', (await text('[data-summary="total"]')) === 'R10,000.00');
   check('summary shows price per pack of 10', (await text('[data-summary="pack"]')) === 'R4.00' && /2,500 packs of 10/.test(await text('[data-summary="quantity"]')));
 
@@ -377,8 +381,8 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
-  check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=hero-1]")'));
-  check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /hero-1\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
+  check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
+  check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
   check('hero is a carousel of 6 photos with one dot each', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 6 && (await evaluate('document.querySelectorAll(".hero-dots button").length')) === 6
     && (await evaluate('document.querySelectorAll(".hero-slide.is-active").length')) === 1);
   check('the photos change by themselves every 5 seconds', await waitFor('document.querySelectorAll(".hero-slide")[1].classList.contains("is-active")', 7500)

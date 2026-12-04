@@ -102,24 +102,24 @@
   }
 
   function renderVisualiser() {
-    // Only pallet and large-scale supply have a picture; smaller quantities show just the product.
-    const tier = V.getVisualTier(state.quantity);
-    els.supply.hidden = !tier;
-    els.supplyFoot.hidden = !tier;
-    if (!tier) {
-      currentTierId = null;
-      return;
-    }
-    els.tierStage.style.setProperty('--tier-progress', V.tierProgress(state.quantity).toFixed(3));
-    if (tier.id !== currentTierId) {
-      currentTierId = tier.id;
+    // Below pallet size the supply panel stays as a faded placeholder (pallet picture).
+    const real = V.getVisualTier(state.quantity);
+    const tier = real || V.VISUAL_TIERS[0];
+    $$('[data-qty-mark]').forEach((mark) => mark.classList.toggle('is-active', Number(mark.dataset.qtyMark) * P.PACK_SIZE === state.quantity));
+    els.supply.hidden = false;
+    els.supplyFoot.hidden = false;
+    els.supply.classList.toggle('is-placeholder', !real);
+    els.tierStage.style.setProperty('--tier-progress', real ? V.tierProgress(state.quantity).toFixed(3) : '1');
+    const key = real ? tier.id : 'placeholder';
+    if (key !== currentTierId) {
+      currentTierId = key;
       els.tierStage.dataset.tier = tier.id;
       els.tierStage.innerHTML = tierImage(tier);
       els.tierStage.classList.remove('is-entering');
       void els.tierStage.offsetWidth; // restart the entrance transition
       els.tierStage.classList.add('is-entering');
-      els.tierLabel.textContent = tier.label;
-      els.tierRange.textContent = `${tier.range} packs`;
+      els.tierLabel.textContent = real ? tier.label : 'Pallet quantities start from 20,000 packs';
+      els.tierRange.textContent = real ? `${tier.range} packs` : '';
     }
   }
 
@@ -163,6 +163,10 @@
   }
 
   // ---------- Events ----------
+
+  $$('[data-qty-mark]').forEach((mark) => {
+    mark.addEventListener('click', () => setQuantity(Number(mark.dataset.qtyMark) * P.PACK_SIZE, 'mark'));
+  });
 
   els.range.addEventListener('input', () => setQuantity(Q.sliderToQuantity(els.range.value), 'range'));
 

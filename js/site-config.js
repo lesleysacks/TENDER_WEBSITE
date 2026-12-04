@@ -21,7 +21,7 @@ window.PURELINE_CONFIG = Object.freeze({
   photography: Object.freeze({
     // Hero carousel: real photos of the production line, shown 5 seconds each, in this order.
     hero: Object.freeze([
-      'assets/photography/hero-1.webp',
+      'assets/photography/factory-hero.webp',
       'assets/photography/hero-2.webp',
       'assets/photography/hero-3.webp',
       'assets/photography/hero-4.webp',
