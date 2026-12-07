@@ -482,7 +482,6 @@ function internalEmailHtml_(lead, links) {
     ['Quantity', formatCount_(row['Quantity (pads)']) + ' pads (' + formatCount_(row['Packs of 10']) + ' packs of 10)'],
     ['Price wanted', money(row['Price wanted /pad']) + ' per pad · ' + money(row['Price wanted /pack']) + ' per pack'],
     ['Customer total', money(row['Customer total'])],
-    ['Our indicative total', money(row['Our total'])],
     ['Customised packs', row['Stickers/Decals'] === 'No' ? 'No' : row['Stickers/Decals'] + ' (additional cost, quoted separately)'],
     ['Delivery', row.Delivery === 'Collect'
       ? 'Customer will collect from Paarl'

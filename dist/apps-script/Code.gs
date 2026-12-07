@@ -442,7 +442,6 @@
       ...(Pricing.isBelowBaseCost(req.targetUnitPriceCents)
         ? ['Note: this price is below our base cost of R4.00 per pack, so our team will review it.']
         : []),
-      `Our indicative price per pad: ${Pricing.formatRand(req.unitPriceCents)} (total ${Pricing.formatRand(req.totalCents)})`,
       `Customised packs: ${req.packaging ? 'yes (additional cost, to be quoted separately)' : 'no'}`,
       ...(req.packaging
         ? [
@@ -1011,7 +1010,6 @@ function internalEmailHtml_(lead, links) {
     ['Quantity', formatCount_(row['Quantity (pads)']) + ' pads (' + formatCount_(row['Packs of 10']) + ' packs of 10)'],
     ['Price wanted', money(row['Price wanted /pad']) + ' per pad · ' + money(row['Price wanted /pack']) + ' per pack'],
     ['Customer total', money(row['Customer total'])],
-    ['Our indicative total', money(row['Our total'])],
     ['Customised packs', row['Stickers/Decals'] === 'No' ? 'No' : row['Stickers/Decals'] + ' (additional cost, quoted separately)'],
     ['Delivery', row.Delivery === 'Collect'
       ? 'Customer will collect from Paarl'
