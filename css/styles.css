@@ -734,8 +734,8 @@ section[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Moving logo strip (all screen sizes) ---------- */
 .logo-strip { position: absolute; top: 0; left: 0; right: 0; z-index: 1; background: rgb(10 20 25 / 65%); border-bottom: 1px solid rgb(255 255 255 / 15%); }
-.logo-run { display: flex; width: max-content; height: 4.5rem; align-items: center; animation: logo-run 60s linear infinite; }
-.logo-strip:hover .logo-run { animation-play-state: paused; }
+.logo-run { display: flex; width: max-content; height: 4.5rem; align-items: center; animation: logo-run 60s linear infinite; animation-delay: var(--strip-delay, 0s); }
+/* The strip never pauses: not on hover, not on touch, not on reload (see js/strip-sync.js for the start offset). */
 .logo-strip { overflow: hidden; }
 .logo-track { display: flex; flex: none; align-items: center; gap: 0.55rem; margin: 0; padding: 0 0.275rem; list-style: none; }
 .logo-track li { flex: none; display: grid; place-items: center; height: 3.5rem; padding: 0.3rem 0.65rem; background: #fff; border-radius: 0.35rem; }
