@@ -765,18 +765,29 @@ section[tabindex="-1"]:focus { outline: none; }
   .hero-eyebrow .hero-badges { grid-column: 1 / -1; }
 }
 
-/* "Inside a pad" tiles under the hero text: still, enlarge on hover or focus */
-.pad-gallery { position: relative; margin-top: 1.6rem; }
-.pad-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
-.pad-tiles li { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 0.6rem; background: #eef3f1; border: 2px solid rgb(255 255 255 / 85%); box-shadow: 0 4px 14px rgb(0 0 0 / 30%); transition: transform 250ms ease, box-shadow 250ms ease; cursor: default; }
-.pad-tiles img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.pad-cap { position: absolute; inset: auto 0 0 0; display: grid; gap: 0.15rem; padding: 0.5rem 0.6rem; background: linear-gradient(0deg, rgb(10 20 25 / 92%), rgb(10 20 25 / 70%)); color: #fff; font-size: 0.72rem; line-height: 1.3; }
-.pad-cap strong { font-size: 0.82rem; }
-.pad-cap span { display: none; }
-.pad-tiles li:hover, .pad-tiles li:focus { z-index: 5; transform: scale(1.3); box-shadow: 0 14px 34px rgb(0 0 0 / 55%); }
-.pad-tiles li:hover .pad-cap span, .pad-tiles li:focus .pad-cap span { display: block; }
-.pad-tiles li:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-.pad-note { margin: 0.7rem 0 0; font-size: 0.72rem; color: rgb(255 255 255 / 80%); }
-@media (max-width: 900px) { .pad-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; } }
-@media (max-width: 520px) { .pad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pad-tiles li:hover, .pad-tiles li:focus { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .pad-tiles li { transition: none; } .pad-tiles li:hover, .pad-tiles li:focus { transform: none; } }
+/* "Inside a pad" tiles: small, lined up under the hero text, bigger on hover, biggest on click */
+.pad-gallery { position: relative; margin-top: 1.1rem; }
+.pad-tiles { display: flex; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.pad-tiles li { position: relative; flex: none; width: 3.5rem; height: 3.5rem; }
+.pad-tile { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.pad-thumb { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 0.35rem; background: #eef3f1; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); transform-origin: left top; transition: transform 220ms ease, box-shadow 220ms ease; }
+.pad-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pad-tile:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 0.35rem; }
+.pad-cap { display: none; }
+.pad-note { margin: 0.55rem 0 0; font-size: 0.72rem; color: rgb(255 255 255 / 80%); }
+@media (min-width: 1000px) {
+  .pad-tiles li { width: 3.15rem; height: 3.15rem; }
+  .pad-tiles li:hover { z-index: 6; }
+  .pad-tiles li:hover .pad-thumb, .pad-tiles li:focus-within .pad-thumb { transform: scale(2.5); box-shadow: 0 12px 30px rgb(0 0 0 / 55%); }
+  .pad-tiles li:hover .pad-cap, .pad-tiles li:focus-within .pad-cap { display: grid; position: absolute; z-index: 7; top: 0; left: 8.4rem; width: 14rem; gap: 0.15rem; padding: 0.55rem 0.7rem; border-radius: 0.4rem; background: rgb(10 20 25 / 94%); color: #fff; font-size: 0.78rem; line-height: 1.35; }
+  .pad-cap strong { font-size: 0.86rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pad-thumb { transition: none; } }
+/* Click: larger view */
+.pad-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1.2rem; border: 0; border-radius: 0.7rem; background: #fff; color: var(--ink); box-shadow: 0 24px 70px rgb(0 0 0 / 60%); }
+.pad-dialog::backdrop { background: rgb(10 20 25 / 72%); }
+.pad-dialog img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 0.5rem; background: #eef3f1; }
+.pad-dialog h3 { margin: 0.8rem 0 0.2rem; font-size: 1.25rem; }
+.pad-dialog p { margin: 0; color: var(--ink-2); }
+.pad-dialog .pad-dialog-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.78rem; }
+.pad-close { position: absolute; top: 0.5rem; right: 0.6rem; z-index: 2; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / 92%); color: var(--ink); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }

@@ -96,4 +96,25 @@
       }
     }
   }
+
+  // ---------- "Inside a pad" pictures: click for a larger view ----------
+
+  const padDialog = $('[data-pad-dialog]');
+  if (padDialog && typeof padDialog.showModal === 'function') {
+    $$('[data-pad-open]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = button.closest('li');
+        const img = $('img', item);
+        $('[data-pad-dialog-img]', padDialog).src = img.currentSrc || img.src;
+        $('[data-pad-dialog-img]', padDialog).alt = img.alt;
+        $('[data-pad-dialog-title]', padDialog).textContent = $('.pad-cap strong', item).textContent;
+        $('[data-pad-dialog-text]', padDialog).textContent = $('.pad-cap > span', item).textContent;
+        padDialog.showModal();
+      });
+    });
+    const closeDialog = () => padDialog.close();
+    $('[data-pad-close]', padDialog).addEventListener('click', closeDialog);
+    // Clicking the dark area outside the picture closes it too.
+    padDialog.addEventListener('click', (event) => { if (event.target === padDialog) closeDialog(); });
+  }
 })();
