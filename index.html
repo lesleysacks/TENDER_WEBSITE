@@ -91,7 +91,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=60" />
+    <link rel="stylesheet" href="css/styles.css?v=62" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -143,11 +143,30 @@
 
           </div>
         </div>
+        <div class="container pad-gallery">
+          <ul class="pad-tiles" aria-label="What is inside a sanitary pad, from different angles">
+            <li tabindex="0"><img src="assets/pad/top-view.webp" width="320" height="320" alt="Top view of a sanitary pad with wings" loading="lazy" decoding="async" /><span class="pad-cap"><strong>Top view</strong><span>A soft top layer over an absorbent centre, shaped to follow the body.</span></span></li>
+            <li tabindex="0"><img src="assets/pad/layers.svg" width="320" height="320" alt="Illustration of a pad's three layers pulled apart" loading="lazy" decoding="async" /><span class="pad-cap"><strong>Inside the pad</strong><span>Soft top layer, an absorbent core that holds fluid, and a leak-resistant back layer.</span></span></li>
+            <li tabindex="0"><img src="assets/pad/profile.svg" width="320" height="320" alt="Illustration of a pad seen from the side showing its layers" loading="lazy" decoding="async" /><span class="pad-cap"><strong>Side view</strong><span>A slim, layered build with an adhesive strip and release paper underneath.</span></span></li>
+            <li tabindex="0"><img src="assets/pad/underside.svg" width="320" height="320" alt="Illustration of the underside of a pad with adhesive strips" loading="lazy" decoding="async" /><span class="pad-cap"><strong>Underside</strong><span>Adhesive strips keep the pad in place. Peel off the paper to use.</span></span></li>
+            <li tabindex="0"><img src="assets/pad/wings.svg" width="320" height="320" alt="Illustration of pad wings folding over" loading="lazy" decoding="async" /><span class="pad-cap"><strong>Wings</strong><span>Fold around the edges of underwear for extra side protection and a secure fit.</span></span></li>
+          </ul>
+          <p class="pad-note">Illustrative images, not a technical specification.</p>
+        </div>
       </section>
 
 
       <section id="calculator" class="estimator-section" aria-labelledby="estimator-title" tabindex="-1">
         <div class="container estimator">
+          <div class="funnel-progress" data-progress>
+            <div class="progress-head">
+              <span class="progress-title">Your progress</span>
+              <span class="progress-text mono" data-progress-text>0% · Start</span>
+            </div>
+            <div class="progress-track" data-progress-bar role="progressbar" aria-label="Enquiry progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="progress-fill"></span>
+            </div>
+          </div>
           <!-- Step 1: first step of the enquiry, directly below the information-only landing page -->
           <fieldset class="hero-qualify" id="lead-type">
             <legend><span class="hero-step-row"><span class="hero-step">Step 1</span><span class="hero-required">Required</span></span><span class="hero-question">Tick the box that best describes you.</span><span class="hero-choose">Choose one</span></legend>
@@ -164,22 +183,10 @@
             </div>
             <p class="procurement-note" data-procurement-note>Procurement officer? <a href="procurement.html" target="_blank" rel="noopener">See our supplier information and documents&nbsp;→</a></p>
           </fieldset>
-          <div class="funnel-progress" data-progress>
-            <div class="progress-head">
-              <div class="step2-head" data-step2 data-done="false">
-                <h2 id="estimator-title" class="hero-step-row"><span class="hero-step">Step 2</span><span class="hero-required" data-step2-badge>Required</span></h2>
-                <p class="est-tagline hero-question">Tell us what you need:</p>
-              </div>
-              <span class="progress-text mono" data-progress-text>0% · Start</span>
-            </div>
-            <div class="progress-track" data-progress-bar role="progressbar" aria-label="Enquiry progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span class="progress-fill"></span>
-            </div>
-            <ol class="progress-steps">
-              <li data-progress-step="0"><span class="step-dot" aria-hidden="true">1</span>Start</li>
-              <li data-progress-step="50"><span class="step-dot" aria-hidden="true">2</span>Requirements captured</li>
-              <li data-progress-step="100"><span class="step-dot" aria-hidden="true">3</span>Enquiry submitted</li>
-            </ol>
+
+          <div class="step2-head" data-step2 data-done="false">
+            <h2 id="estimator-title" class="hero-step-row"><span class="hero-step">Step 2</span><span class="hero-required" data-step2-badge>Required</span></h2>
+            <p class="est-tagline hero-question">Tell us what you need:</p>
           </div>
 
           <div class="est-row">
@@ -272,10 +279,10 @@
               <div class="qty-marks qty-marks-flush" role="group" aria-label="Jump to a price per pack">
                 <div class="qty-marks-track">
                   <button type="button" class="qty-mark" data-pos="0" data-price-mark="0" aria-label="Set price to R0.00 per pack"><i aria-hidden="true"></i><span>R0.00</span></button>
-                  <button type="button" class="qty-mark" data-pos="25" data-price-mark="75" aria-label="Set price to R7.50 per pack"><i aria-hidden="true"></i><span>R7.50</span></button>
-                  <button type="button" class="qty-mark" data-pos="50" data-price-mark="150" aria-label="Set price to R15.00 per pack"><i aria-hidden="true"></i><span>R15.00</span></button>
-                  <button type="button" class="qty-mark" data-pos="75" data-price-mark="225" aria-label="Set price to R22.50 per pack"><i aria-hidden="true"></i><span>R22.50</span></button>
-                  <button type="button" class="qty-mark" data-pos="100" data-price-mark="300" aria-label="Set price to R30.00 per pack"><i aria-hidden="true"></i><span>R30.00</span></button>
+                  <button type="button" class="qty-mark" data-pos="25" data-price-mark="37.5" aria-label="Set price to R3.75 per pack"><i aria-hidden="true"></i><span>R3.75</span></button>
+                  <button type="button" class="qty-mark" data-pos="50" data-price-mark="75" aria-label="Set price to R7.50 per pack"><i aria-hidden="true"></i><span>R7.50</span></button>
+                  <button type="button" class="qty-mark" data-pos="75" data-price-mark="112.5" aria-label="Set price to R11.25 per pack"><i aria-hidden="true"></i><span>R11.25</span></button>
+                  <button type="button" class="qty-mark" data-pos="100" data-price-mark="150" aria-label="Set price to R15.00 per pack"><i aria-hidden="true"></i><span>R15.00</span></button>
                 </div>
               </div>
               <p class="price-note" data-price-note role="status" hidden>Our base cost is <strong>R4.00 per pack</strong>. Our team will review a lower price and confirm it in your formal quotation.</p>
@@ -412,7 +419,7 @@
             <p class="form-error" data-stage1-error role="alert" hidden></p>
             <p class="success-note" data-stage1-success role="status" hidden>
               <span class="success-icon" aria-hidden="true">✓</span>
-              <span>Requirements saved — 50% complete. Add your contact details below to finish.</span>
+              <span>Requirements saved — 75% complete. Add your contact details below to finish.</span>
             </p>
           </section>
 
@@ -539,14 +546,14 @@
       <p class="container footer-about">PureLine Hygiene manufactures and supplies sanitary pads, packed in sealed bags of 10, for government tenders, the Sanitary Dignity programme, schools, NGOs and businesses across South Africa.</p>
     </footer>
 
-    <script src="shared/quantity.js?v=60"></script>
-    <script src="shared/pricing.js?v=60"></script>
-    <script src="shared/lead-schema.js?v=60"></script>
-    <script src="js/site-config.js?v=60"></script>
-    <script src="js/visual-tiers.js?v=60"></script>
-    <script src="js/illustrations.js?v=60"></script>
-    <script src="js/site.js?v=60"></script>
-    <script src="js/estimator.js?v=60"></script>
-    <script src="js/lead-funnel.js?v=60"></script>
+    <script src="shared/quantity.js?v=62"></script>
+    <script src="shared/pricing.js?v=62"></script>
+    <script src="shared/lead-schema.js?v=62"></script>
+    <script src="js/site-config.js?v=62"></script>
+    <script src="js/visual-tiers.js?v=62"></script>
+    <script src="js/illustrations.js?v=62"></script>
+    <script src="js/site.js?v=62"></script>
+    <script src="js/estimator.js?v=62"></script>
+    <script src="js/lead-funnel.js?v=62"></script>
   </body>
 </html>

@@ -192,6 +192,10 @@ try {
   check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
   check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
   check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  check('progress bar starts at 0% and sits above Step 1', /^0%/.test(await text('[data-progress-text]')) && await evaluate('document.querySelector(".funnel-progress").getBoundingClientRect().top < document.getElementById("lead-type").getBoundingClientRect().top'));
+  await click('input[name="leadType"][value="organisation"]');
+  check('ticking Step 1 sets the bar to 25%', /^25%/.test(await text('[data-progress-text]')));
+  await evaluate('document.querySelector("input[name=leadType][value=organisation]").checked = false; document.querySelector("input[name=leadType][value=organisation]").dispatchEvent(new Event("change", { bubbles: true }))');
   for (const [label, w, h] of [['desktop', 1366, 768], ['phone', 390, 844]]) {
     await viewport(w, h);
     await evaluate('document.getElementById("cost-title").scrollIntoView({ behavior: "instant" }); window.scrollBy({ top: 300, behavior: "instant" })');
@@ -218,6 +222,8 @@ try {
     check('clicking the ' + packs + ' mark sets ' + packs + ' packs (' + pads + ' pads)', (await evaluate('document.querySelector("[data-pack-input]").value')) === packs && (await evaluate('document.querySelector("[data-qty-input]").value')) === pads && await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").classList.contains("is-active")'));
   }
   check('price slider has the same 5 tick marks, numbers below, ticks on the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-price-range]"); const marks = [...document.querySelectorAll("[data-price-mark]")]; const rb = r.getBoundingClientRect(); const want = [0, 0.25, 0.5, 0.75, 1].map(p => rb.left + 11 + (rb.width - 22) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return marks.length === 5 && marks.every(m => m.getBoundingClientRect().top >= rb.bottom - 4) && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
+  await evaluate('document.querySelector("[data-price-mark=\\"37.5\\"]").click()');
+  check('clicking the R3.75 mark gives exactly R3.75 per pack (half of R7.50)', (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.75' && (await evaluate('document.querySelector("[data-price-range]").max')) === '150');
   await evaluate('document.querySelector("[data-price-mark=\\"150\\"]").click()');
   check('clicking the R15.00 mark sets R15.00 per pack', (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15.00' || (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15');
   await evaluate('document.querySelector("[data-price-mark=\\"0\\"]").click()');
@@ -323,10 +329,11 @@ try {
     && /Step 1 is not answered yet/.test(await text('[data-step1-status]'))
     && await evaluate('document.getElementById("lead-type").classList.contains("needs-answer")'));
   check('missing Step 1: the page takes the customer to the question', await waitFor('(() => { const r = document.getElementById("lead-type").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && document.activeElement.name === "leadType"; })()', 3000));
-  check('progress starts at 0%', /^0%/.test(await text('[data-progress-text]')));
+  check('progress bar already counts the packs and price chosen: 50% before Step 1 is ticked', /^50%/.test(await text('[data-progress-text]')));
 
   // ---- "Other" needs a description ----
   await click('input[name="leadType"][value="other"]');
+  check('ticking Step 1 as well moves the progress bar to 75%', /^75%/.test(await text('[data-progress-text]')) && (await evaluate('document.querySelector("[data-progress-bar]").getAttribute("aria-valuenow")')) === '75');
   check('choosing Other puts the cursor in its text box', await evaluate('document.activeElement === document.querySelector("[data-lead-type-other]")'));
   await click('[data-save-draft]');
   check('Other without a description is not saved', await waitFor('/describes you under "Other"/.test(document.querySelector("[data-stage1-error]").textContent)', 3000) && store.list().length === 0);
@@ -348,9 +355,9 @@ try {
     && (await text('[data-step1-answer]')) === 'Secured a tender');
   await click('[data-save-draft]');
   check('stage 1 saves a draft and shows stage 2', await waitFor('!document.querySelector("[data-stage2]").hidden'));
-  check('green "Requirements saved — 50% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 50% complete/.test(await text('[data-stage1-success]')));
+  check('green "Requirements saved — 75% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 75% complete/.test(await text('[data-stage1-success]')));
   check('no bot check shown when Turnstile is off', await evaluate('document.querySelector("[data-turnstile]").hidden'));
-  check('progress shows 50%', /^50%/.test(await text('[data-progress-text]')));
+  check('progress shows 75% (Step 1, packs and price all chosen)', /^75%/.test(await text('[data-progress-text]')));
   const draft = store.list()[0];
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
   check('draft saved the customisation and delivery answers', draft?.requirements.packagingOption === 'stickers' && draft?.requirements.packagingNotes === 'Our logo in teal on the front'
@@ -377,7 +384,7 @@ try {
   await click('[name="privacyConsent"]');
   await click('[data-submit-enquiry]');
   check('invalid email is flagged and nothing is submitted', !(await evaluate('document.querySelector("[data-error-for=email]").hidden')) && store.get(draft.id).status === 'DRAFT');
-  check('progress stays at 50% until the server accepts', /^50%/.test(await text('[data-progress-text]')));
+  check('progress stays at 75% until the server accepts', /^75%/.test(await text('[data-progress-text]')));
 
   await type('[name="email"]', 'thandi@example.co.za');
   await evaluate('(() => { const b = document.querySelector("[data-submit-enquiry]"); b.click(); b.click(); b.click(); })()');
@@ -396,6 +403,8 @@ try {
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
   check('logo strip shows above the eyebrow, with the no-endorsement note', await evaluate('(() => { const s = document.querySelector(".logo-strip"); const e = document.querySelector(".hero-eyebrow"); if (!s || getComputedStyle(s).display === "none") return false; const a = s.getBoundingClientRect(), b = e.getBoundingClientRect(); return s.querySelectorAll("img").length >= 12 && a.bottom <= b.top && /Not an endorsement/.test(s.textContent) && !document.querySelector(".serve"); })()'));
+  check('hero has five still pad tiles with images and descriptions', await evaluate('(() => { const l = [...document.querySelectorAll(".pad-tiles li")]; return l.length === 5 && l.every(x => x.querySelector("img").alt && x.querySelector(".pad-cap span").textContent.length > 20 && getComputedStyle(x).animationName === "none") && /Illustrative/.test(document.querySelector(".pad-note").textContent); })()'));
+  check('hovering or focusing a pad tile enlarges it and reveals the description (rules exist)', await evaluate('(() => { const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText); const grow = rules.some(r => /\\.pad-tiles li:hover/.test(r.selectorText) && /scale/.test(r.style.transform)); const show = rules.some(r => /\\.pad-tiles li:hover \\.pad-cap span/.test(r.selectorText) && r.style.display === "block"); return grow && show && document.querySelectorAll(".pad-tiles li[tabindex=\\"0\\"]").length === 5; })()'));
   check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
   check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
   check('hero has one static photo and no carousel dots', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 1

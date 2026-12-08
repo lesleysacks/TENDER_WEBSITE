@@ -304,8 +304,17 @@
 
   // ---------- Progress ----------
 
+  // The bar reacts as the customer chooses: 25% each for Step 1, the number of packs and the price.
+  let finished = false;
+  function refreshProgress() {
+    if (finished) return;
+    const req = currentRequirements();
+    const done = [Boolean(req.leadType), Number(req.quantity) > 0, Number(req.targetUnitPriceCents) > 0].filter(Boolean).length;
+    setProgress(done * 25);
+  }
+
   function setProgress(percent) {
-    const labels = { 0: 'Start', 50: 'Supply requirements captured', 100: 'Enquiry submitted' };
+    const labels = { 0: 'Start', 25: 'Good start', 50: 'Halfway', 75: 'Nearly there', 100: 'Enquiry submitted' };
     els.progress.style.setProperty('--progress', `${percent}%`);
     els.progressBar.setAttribute('aria-valuenow', String(percent));
     els.progressBar.setAttribute('aria-valuetext', `${percent}% — ${labels[percent]}`);
@@ -443,7 +452,7 @@
   function enterDraftStage(lead) {
     stage = 'draft';
     draftCreatedAt = Date.parse(lead.createdAt) || Date.now();
-    setProgress(50);
+    refreshProgress();
     renderSummary(lead.requirements);
     setSyncStatus('saved');
     els.saveDraft.querySelector('[data-label]').textContent = 'Continue to contact details';
@@ -607,6 +616,7 @@
         ? `We received ${artworkCount} artwork file${artworkCount === 1 ? '' : 's'}. You can email more, quoting your reference.`
         : '';
     }
+    finished = true;
     setProgress(100);
     writeSession(null);
     els.stage1.hidden = true;
@@ -629,7 +639,8 @@
     artworkFiles = [];
     pendingSync = false;
     clearTimeout(syncTimer);
-    setProgress(0);
+    finished = false;
+    refreshProgress();
     els.stage1.hidden = false;
     els.stage2.hidden = true;
     els.stage1Success.hidden = true;
@@ -672,6 +683,7 @@
         else if (input.checked) els.leadTypeOther.value = '';
       }
       renderStep1Status();
+      refreshProgress();
       scheduleSync();
     })
   );
@@ -695,7 +707,7 @@
       scheduleSync();
     });
   }
-  estimator.subscribe(scheduleSync);
+  estimator.subscribe(() => { refreshProgress(); scheduleSync(); });
   els.form.addEventListener('submit', submitEnquiry);
   els.artworkInput?.addEventListener('change', onArtworkPicked);
   els.editRequirements.addEventListener('click', () => {
@@ -723,7 +735,7 @@
 
   // Restore a saved draft (e.g. after a page refresh) so the customer does not lose it.
   async function restore() {
-    setProgress(0);
+    refreshProgress();
     if (!session) {
       preselectFromAddress();
       return;

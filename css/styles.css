@@ -242,7 +242,10 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 .funnel-progress .progress-head { margin-bottom: 0.55rem; }
 .funnel-progress .progress-steps { display: none; }
-@media (max-width: 760px) { .funnel-progress { padding: 0.5rem 0.85rem 0.6rem; } .funnel-progress .hero-step { font-size: 1.15rem; } .funnel-progress .est-tagline { font-size: 0.9rem; } }
+.progress-title { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.progress-fill { transition: width 500ms ease; }
+.estimator > .step2-head { margin: 0 0 0.85rem; padding: 0.2rem 0.2rem 0; }
+@media (max-width: 760px) { .funnel-progress { padding: 0.45rem 0.85rem 0.55rem; } .funnel-progress .progress-head { margin-bottom: 0.4rem; } }
 .progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
 .progress-head { align-items: center; }
 .progress-head h2 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
@@ -753,3 +756,27 @@ section[tabindex="-1"]:focus { outline: none; }
 .estimator .hero-qualify { max-width: none; margin: 0 0 1.6rem; border: 1px solid var(--line); border-top: 5px solid var(--amber); box-shadow: 0 8px 24px rgb(20 35 42 / 12%); }
 .hero-start { color: inherit; text-decoration: none; border-bottom: 2px solid var(--amber); }
 .hero-start:hover { color: var(--amber); }
+
+/* Phones: "Made in South Africa" text sits beside the Proudly South African logo */
+@media (max-width: 760px) {
+  .hero-eyebrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem 0.8rem; width: auto; }
+  .hero .hero-eyebrow-text { font-size: 1rem; line-height: 1.35; }
+  .hero-psa { height: 56px; }
+  .hero-eyebrow .hero-badges { grid-column: 1 / -1; }
+}
+
+/* "Inside a pad" tiles under the hero text: still, enlarge on hover or focus */
+.pad-gallery { position: relative; margin-top: 1.6rem; }
+.pad-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.pad-tiles li { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 0.6rem; background: #eef3f1; border: 2px solid rgb(255 255 255 / 85%); box-shadow: 0 4px 14px rgb(0 0 0 / 30%); transition: transform 250ms ease, box-shadow 250ms ease; cursor: default; }
+.pad-tiles img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pad-cap { position: absolute; inset: auto 0 0 0; display: grid; gap: 0.15rem; padding: 0.5rem 0.6rem; background: linear-gradient(0deg, rgb(10 20 25 / 92%), rgb(10 20 25 / 70%)); color: #fff; font-size: 0.72rem; line-height: 1.3; }
+.pad-cap strong { font-size: 0.82rem; }
+.pad-cap span { display: none; }
+.pad-tiles li:hover, .pad-tiles li:focus { z-index: 5; transform: scale(1.3); box-shadow: 0 14px 34px rgb(0 0 0 / 55%); }
+.pad-tiles li:hover .pad-cap span, .pad-tiles li:focus .pad-cap span { display: block; }
+.pad-tiles li:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.pad-note { margin: 0.7rem 0 0; font-size: 0.72rem; color: rgb(255 255 255 / 80%); }
+@media (max-width: 900px) { .pad-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; } }
+@media (max-width: 520px) { .pad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pad-tiles li:hover, .pad-tiles li:focus { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .pad-tiles li { transition: none; } .pad-tiles li:hover, .pad-tiles li:focus { transform: none; } }

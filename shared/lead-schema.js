@@ -83,7 +83,7 @@
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
       errors.quantity = 'Choose a quantity between 1 and 1,000,000 pads.';
     }
-    if (!Pricing.isValidTargetPrice(source.targetUnitPriceCents) || source.targetUnitPriceCents < 1) {
+    if (!Pricing.isValidTargetPrice(source.targetUnitPriceCents) || source.targetUnitPriceCents <= 0) {
       errors.targetUnitPriceCents = `Choose the price you would like to pay: above R0.00 and up to ${Pricing.formatRand(Pricing.TARGET_PRICE.maxCents * Pricing.PACK_SIZE)} per pack.`;
     }
     if (typeof source.packaging !== 'boolean') errors.packaging = 'Packaging selection is missing.';

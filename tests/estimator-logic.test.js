@@ -121,3 +121,17 @@ test('only pallet and large-scale supply have a picture', () => {
   assert.equal(V.tierProgress(1000000), 1);
   assert.equal(V.VISUAL_TIERS[0].range, '20,000 – 49,999', 'ranges are shown in packs');
 });
+
+test('price slider runs R0 to R15.00 per pack in 5c steps, so R3.75, R7.50 and R11.25 are exact', () => {
+  assert.equal(P.TARGET_PRICE.maxCents * P.PACK_SIZE, 1500);
+  for (const [padCents, text] of [[37.5, 'R3.75'], [75, 'R7.50'], [112.5, 'R11.25'], [150, 'R15.00']]) {
+    assert.equal(P.isValidTargetPrice(padCents), true, text);
+    assert.equal(P.formatRand(padCents * P.PACK_SIZE), text);
+  }
+  assert.equal(P.isValidTargetPrice(150.5), false, 'above R15.00');
+  assert.equal(P.isValidTargetPrice(37.25), false, 'not a 5c step');
+  assert.equal(P.formatRand(37.5), 'R0.375', 'half a cent per pad is shown, not rounded away');
+  const est = P.estimateTargetPrice(1001, 37.5);
+  assert.equal(est.packPriceCents, 375);
+  assert.equal(est.totalCents, 37538, 'total is rounded to a whole cent');
+});
