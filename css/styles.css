@@ -795,3 +795,7 @@ section[tabindex="-1"]:focus { outline: none; }
 /* Phone menu spells out FAQs */
 .nav-full { display: none; }
 @media (max-width: 760px) { .nav-full { display: inline; } }
+
+/* Photos fill their tile; drawn illustrations keep their whole frame */
+.pad-thumb img.pad-photo { object-fit: cover; }
+@media (max-width: 999px) { .pad-tiles { flex-wrap: wrap; } }
