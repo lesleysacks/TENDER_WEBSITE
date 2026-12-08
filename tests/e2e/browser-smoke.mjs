@@ -192,6 +192,14 @@ try {
   check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
   check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
   check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  for (const [label, w, h] of [['desktop', 1366, 768], ['phone', 390, 844]]) {
+    await viewport(w, h);
+    await evaluate('document.getElementById("cost-title").scrollIntoView({ behavior: "instant" }); window.scrollBy({ top: 300, behavior: "instant" })');
+    await new Promise((r) => setTimeout(r, 400));
+    check(`Step 2 progress bar follows the visitor down (${label}) and sits under the nav bar`, await evaluate('(() => { const p = document.querySelector(".funnel-progress"); const r = p.getBoundingClientRect(); const hb = document.querySelector(".site-header").getBoundingClientRect().bottom; return getComputedStyle(p).position === "sticky" && Math.abs(r.top - hb) < 3 && r.bottom < innerHeight / 3 && document.documentElement.scrollWidth <= innerWidth; })()'));
+  }
+  await viewport(1366, 768);
+  check('sub-steps are numbered 2.1 packs, 2.2 price', (await evaluate('[...document.querySelectorAll(".est-step .step-index")].slice(0, 2).map(e => e.textContent).join("|")')) === '2.1|2.2');
   check('packs box comes first, before single pads', await evaluate('(() => { const boxes = [...document.querySelectorAll(".qty-equation .qty-box")]; return !!boxes[0].querySelector("[data-pack-input]") && !!boxes[1].querySelector("[data-qty-input]"); })()'));
   check('price per pack comes first, before price per pad', await evaluate('(() => { const c = [...document.querySelectorAll(".price-pair .price-control")]; return !!c[0].querySelector("[data-pack-price-input]") && !!c[1].querySelector("[data-price-input]"); })()'));
   check('our starting-price hint and tier note are gone', !(await evaluate('!!document.querySelector("#price-hint, [data-cost-tier-note], [data-cost-unit]")')));

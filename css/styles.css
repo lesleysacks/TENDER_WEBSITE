@@ -19,13 +19,14 @@
   --focus: #1b5f58;
   --container: 1200px;
   --header-h: 72px;
+  --progress-h: 5rem;
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
 }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + var(--progress-h) + 16px); }
 body {
   margin: 0;
   background: var(--paper);
@@ -234,7 +235,14 @@ section[tabindex="-1"]:focus { outline: none; }
 .est-row:nth-child(3) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 /* Progress */
-.funnel-progress { --progress: 0%; padding: 1rem 1.25rem 0.9rem; background: var(--white); border: 1px solid var(--line); }
+.funnel-progress {
+  --progress: 0%; position: sticky; top: var(--header-h); z-index: 30; margin-bottom: 0.85rem; padding: 0.7rem 1.25rem 0.8rem;
+  background: rgb(255 255 255 / 94%); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(20 35 42 / 14%);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.funnel-progress .progress-head { margin-bottom: 0.55rem; }
+.funnel-progress .progress-steps { display: none; }
+@media (max-width: 760px) { .funnel-progress { padding: 0.5rem 0.85rem 0.6rem; } .funnel-progress .hero-step { font-size: 1.15rem; } .funnel-progress .est-tagline { font-size: 0.9rem; } }
 .progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
 .progress-head { align-items: center; }
 .progress-head h2 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
@@ -637,7 +645,7 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (max-width: 760px) {
-  :root { --header-h: 64px; }
+  :root { --header-h: 64px; --progress-h: 4.2rem; }
   .container { width: min(var(--container), calc(100% - 2rem)); }
   .menu-toggle {
     display: grid; place-content: center; gap: 6px; width: 46px; height: 44px;
