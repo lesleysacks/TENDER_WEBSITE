@@ -170,18 +170,20 @@ try {
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
   check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
-    && (await text('.hero-text')) === "Let's get you started."
+    && (await text('.hero-text')) === "Let's get you started ↓"
     && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
     && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
     && (await text('#lead-type .hero-question')) === 'Tick the box that best describes you.' && (await text('#lead-type .hero-choose')) === 'Choose one');
   check('booking disclaimer removed from the hero', !(await evaluate('!!document.querySelector(".hero-note")')));
-  check('six Step 1 options in the hero, each with its own value', (await evaluate('document.querySelectorAll(".hero input[name=leadType]").length')) === 6
+  check('six Step 1 options under the landing page, each with its own value', (await evaluate('document.querySelectorAll("#calculator input[name=leadType]").length')) === 6
     && (await evaluate('[...document.querySelectorAll("input[name=leadType]")].map(i => i.value).join("|")')) === 'tender-secured|tender-preparing|organisation|own-brand|procurement|other');
   const step1Fits = () => evaluate('(() => { const card = document.getElementById("lead-type").getBoundingClientRect(); const tiles = [...document.querySelectorAll(".hero-option")]; const rows = new Set(tiles.map(e => Math.round(e.getBoundingClientRect().top))); const labels = [...document.querySelectorAll(".hero-option > span, .hero-other-choice > span")]; const oneLine = labels.every(l => l.scrollWidth <= l.clientWidth + 1 && l.getBoundingClientRect().height < 30); const inside = tiles.every(t => { const r = t.getBoundingClientRect(); return r.left >= card.left && r.right <= card.right + 0.5; }); return { rows: rows.size, oneLine, inside, bottom: Math.round(card.bottom) }; })()');
   await viewport(1366, 768);
-  await evaluate('scrollTo(0, 0)');
+  await evaluate('document.getElementById("lead-type").scrollIntoView({ behavior: "instant" })');
+  await new Promise((r) => setTimeout(r, 400));
   const fit = await step1Fits();
+  check('Step 1 sits below the landing page, not inside the hero', await evaluate('!document.querySelector(".hero #lead-type") && document.getElementById("lead-type").getBoundingClientRect().top > 0 && !!document.querySelector("#calculator #lead-type")'));
   check('Step 1 at 1366×768: 2 columns × 3 rows, every label on one line inside the box, whole box in view', fit.rows === 3 && fit.oneLine && fit.inside && fit.bottom <= 768);
   check('"Other" has a text box next to it', await evaluate('(() => { const o = document.querySelector(".hero-option-other"); const i = o && o.querySelector("[data-lead-type-other]"); const r = o.querySelector("input[type=radio]"); return !!i && r.value === "other" && Math.abs(i.getBoundingClientRect().top - r.getBoundingClientRect().top) < 20 && i.getBoundingClientRect().left > r.getBoundingClientRect().right; })()'));
   await viewport(1366, 900);

@@ -743,3 +743,8 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 @keyframes logo-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .logo-run { animation: none; } }
+
+/* Step 1 now opens the enquiry, directly under the information-only landing page */
+.estimator .hero-qualify { max-width: none; margin: 0 0 1.6rem; border: 1px solid var(--line); border-top: 5px solid var(--amber); box-shadow: 0 8px 24px rgb(20 35 42 / 12%); }
+.hero-start { color: inherit; text-decoration: none; border-bottom: 2px solid var(--amber); }
+.hero-start:hover { color: var(--amber); }
