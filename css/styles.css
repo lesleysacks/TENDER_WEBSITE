@@ -770,7 +770,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .pad-tiles { display: flex; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
 .pad-tiles li { position: relative; flex: none; width: 3.5rem; height: 3.5rem; }
 .pad-tile { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.pad-thumb { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 0.35rem; background: #eef3f1; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); transform-origin: left top; transition: transform 220ms ease, box-shadow 220ms ease; }
+.pad-thumb { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 0.35rem; background: #eef3f1; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); transform-origin: left bottom; transition: transform 220ms ease, box-shadow 220ms ease; }
 .pad-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pad-tile:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 0.35rem; }
 .pad-cap { display: none; }
@@ -779,7 +779,7 @@ section[tabindex="-1"]:focus { outline: none; }
   .pad-tiles li { width: 3.15rem; height: 3.15rem; }
   .pad-tiles li:hover { z-index: 6; }
   .pad-tiles li:hover .pad-thumb, .pad-tiles li:focus-within .pad-thumb { transform: scale(2.5); box-shadow: 0 12px 30px rgb(0 0 0 / 55%); }
-  .pad-tiles li:hover .pad-cap, .pad-tiles li:focus-within .pad-cap { display: grid; position: absolute; z-index: 7; top: 0; left: 8.4rem; width: 14rem; gap: 0.15rem; padding: 0.55rem 0.7rem; border-radius: 0.4rem; background: rgb(10 20 25 / 94%); color: #fff; font-size: 0.78rem; line-height: 1.35; }
+  .pad-tiles li:hover .pad-cap, .pad-tiles li:focus-within .pad-cap { display: grid; position: absolute; z-index: 7; bottom: 0; left: 8.4rem; width: 14rem; gap: 0.15rem; padding: 0.55rem 0.7rem; border-radius: 0.4rem; background: rgb(10 20 25 / 94%); color: #fff; font-size: 0.78rem; line-height: 1.35; }
   .pad-cap strong { font-size: 0.86rem; }
 }
 @media (prefers-reduced-motion: reduce) { .pad-thumb { transition: none; } }
@@ -799,3 +799,37 @@ section[tabindex="-1"]:focus { outline: none; }
 /* Photos fill their tile; drawn illustrations keep their whole frame */
 .pad-thumb img.pad-photo { object-fit: cover; }
 @media (max-width: 999px) { .pad-tiles { flex-wrap: wrap; } }
+
+/* ---------- Start button, tiles beside it, and the "you are here" glow ---------- */
+.hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.hero-actions .hero-text { max-width: none; margin: 0; }
+.hero-start {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.7rem; border: 2px solid #f6c35b; border-radius: 999px;
+  background: #c77a00; color: #fff; font-size: clamp(1.15rem, 1.9vw, 1.4rem); font-weight: 800; letter-spacing: -0.01em; text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 35%); animation: btn-glow 1.8s ease-in-out infinite;
+}
+.hero-start:hover { background: #d98600; color: #fff; }
+.hero-start:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes btn-glow {
+  0%, 100% { box-shadow: 0 0 10px 0 rgb(246 195 91 / 40%), 0 0 0 0 rgb(246 195 91 / 0%); }
+  50% { box-shadow: 0 0 26px 4px rgb(246 195 91 / 85%), 0 0 0 10px rgb(246 195 91 / 22%); }
+}
+body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 4px 12px rgb(0 0 0 / 30%); }
+@media (min-width: 1000px) {
+  .hero-actions { flex-direction: row; align-items: center; gap: 2.5rem; }
+  .hero-actions .pad-tiles { flex: 1; justify-content: space-between; gap: 0; }
+  .pad-tiles li:nth-child(n+6) .pad-thumb { transform-origin: right bottom; }
+  .pad-tiles li:nth-child(n+6):hover .pad-cap, .pad-tiles li:nth-child(n+6):focus-within .pad-cap { left: auto; right: 8.4rem; }
+}
+/* The step being worked on glows, like Step 1 does while it is unanswered */
+.est-step.is-current { border-color: var(--amber); animation: card-glow 1.8s ease-in-out infinite; }
+.hero-qualify.is-current::after { animation: attention 1.8s ease-in-out infinite; }
+@keyframes card-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(217 164 65 / 0%); }
+  50% { box-shadow: 0 0 0 5px rgb(217 164 65 / 55%), 0 0 22px 4px rgb(217 164 65 / 35%); }
+}
+.save-bar.is-ready [data-save-draft] { animation: btn-glow 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-start, .est-step.is-current, .save-bar.is-ready [data-save-draft] { animation: none; }
+  .est-step.is-current { box-shadow: 0 0 0 4px rgb(217 164 65 / 60%); }
+}

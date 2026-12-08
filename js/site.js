@@ -117,4 +117,19 @@
     // Clicking the dark area outside the picture closes it too.
     padDialog.addEventListener('click', (event) => { if (event.target === padDialog) closeDialog(); });
   }
+
+  // ---------- "You are here": the step being worked on glows ----------
+
+  const stepCards = $$('#lead-type, .est-step');
+  if (stepCards.length) {
+    const inStep = (node) => (node && node.closest ? node.closest('#lead-type, .est-step') : null);
+    const setActive = (card) => stepCards.forEach((c) => c.classList.toggle('is-current', c === card));
+    stepCards.forEach((card) => {
+      card.addEventListener('focusin', () => setActive(card));
+      card.addEventListener('pointerdown', () => setActive(card));
+    });
+    // Clicking or tabbing away from every step stops the glow.
+    document.addEventListener('pointerdown', (event) => { if (!inStep(event.target)) setActive(null); });
+    document.addEventListener('focusin', (event) => { if (!inStep(event.target)) setActive(null); });
+  }
 })();

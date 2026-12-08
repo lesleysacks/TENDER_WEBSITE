@@ -311,6 +311,8 @@
     const req = currentRequirements();
     const done = [Boolean(req.leadType), Number(req.quantity) > 0, Number(req.targetUnitPriceCents) > 0].filter(Boolean).length;
     setProgress(done * 25);
+    // All three answered: Save and continue is the next move, so it glows.
+    if (els.stage1) els.stage1.classList.toggle('is-ready', done === 3);
   }
 
   function setProgress(percent) {
