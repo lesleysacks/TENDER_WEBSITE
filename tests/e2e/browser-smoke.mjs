@@ -162,7 +162,6 @@ try {
   await sleep(800); // let web fonts settle for the screenshots
   await shotElement('section-hero', '.hero');
   await shotElement('section-estimator', '#calculator');
-  await shotElement('section-credentials', '.credentials');
 
   // ---- Hero ----
   check('hero heading', (await text('h1')) === 'World-Class Sanitary Pad Manufacturing right on Your doorstep');
@@ -186,8 +185,8 @@ try {
   check('Step 1 at 1366×768: 2 columns × 3 rows, every label on one line inside the box, whole box in view', fit.rows === 3 && fit.oneLine && fit.inside && fit.bottom <= 768);
   check('"Other" has a text box next to it', await evaluate('(() => { const o = document.querySelector(".hero-option-other"); const i = o && o.querySelector("[data-lead-type-other]"); const r = o.querySelector("input[type=radio]"); return !!i && r.value === "other" && Math.abs(i.getBoundingClientRect().top - r.getBoundingClientRect().top) < 20 && i.getBoundingClientRect().left > r.getBoundingClientRect().right; })()'));
   await viewport(1366, 900);
-  check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
-  check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
+  check('hero shows "Made in South Africa" with the Proudly South African mark beside it', await evaluate('(() => { const e = document.querySelector(".hero .hero-eyebrow"); const i = e && e.querySelector("img.hero-psa"); return !!i && /Sanitary pad manufacturer · Made in South Africa/.test(e.textContent) && i.complete && i.naturalWidth > 0 && /proudly-south-african/.test(i.src) && Math.abs(i.getBoundingClientRect().top - e.getBoundingClientRect().top) < 40; })()'));
+  check('B-BBEE and SANS badges are inside the hero (not in a separate row under it), SANS wording intact', await evaluate('(() => { const b = document.querySelector(".hero .hero-badges"); const im = b && b.querySelector("img"); return !!b && !document.querySelector(".credentials") && b.querySelectorAll("li").length === 2 && /B-BBEE.*Certified Level 2 · 100% Women Owned/.test(b.children[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(b.children[1].textContent) && im.complete && im.naturalWidth > 0 && /b-bbee-level-2/.test(im.src) && !/SABS logo/i.test(b.innerHTML); })()'));
   check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
   check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
   check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
@@ -433,13 +432,12 @@ try {
   await goto(`${BASE}/`);
   check('no horizontal scrolling on mobile', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
     String(await evaluate('document.documentElement.scrollWidth')));
-  check('We Specialise In sits between the hero and the estimator on mobile', await evaluate('!!document.querySelector(".hero + .credentials") && document.querySelector(".credentials").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top'));
+  check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
   await click('.menu-toggle');
   check('mobile menu opens', await evaluate('getComputedStyle(document.querySelector(".main-nav")).display !== "none"'));
   await click('.menu-toggle');
   await screenshot('mobile-home');
   await shotElement('mobile-hero', '.hero');
-  await shotElement('mobile-credentials', '.credentials');
   await shotElement('mobile-estimator', '#calculator');
   await goto(`${BASE}/faq.html`);
   check('no horizontal scrolling on the mobile FAQ page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
