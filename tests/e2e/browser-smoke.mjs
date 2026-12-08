@@ -451,10 +451,22 @@ try {
   check('FAQ privacy answer gives the contact email', await evaluate('!!document.querySelector("#privacy a[href=\\"mailto:Nextgeneration.ai7.0@gmail.com\\"]")'));
   check('the Google map sits inside the "Does customising my packs or delivery change the estimate?" answer', await evaluate('(() => { const d = [...document.querySelectorAll(".faq-category details")].find((x) => /Does customising my packs or delivery/.test(x.querySelector("summary").textContent)); const f = d && d.querySelector("iframe.faq-map"); return !!f && /^https:\\/\\/www\\.google\\.com\\/maps\\/embed\\?/.test(f.src) && /Spilo/.test(f.title) && !f.hasAttribute("style") && f.getBoundingClientRect().width > 250; })()'));
   check('the security policy lets the map frame load, and nothing wider', (() => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')); const csp = JSON.stringify(v); const m = csp.match(/frame-src ([^;]*);/); return !!m && /https:\/\/www\.google\.com\/maps\/embed/.test(m[1]) && !/\*/.test(m[1]); })());
+  check('FAQ navbar has a Home button first, linking back to the landing page', await evaluate('(() => { const a = document.querySelector(".main-nav a"); return !!a && /Home/.test(a.textContent) && a.getAttribute("href") === "./" && document.querySelectorAll(".main-nav a").length === 3; })()'));
+  check('pages cross-fade smoothly (view transitions) and respect reduced motion', (() => { const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8'); return /@view-transition\s*\{\s*navigation:\s*auto/.test(css) && /::view-transition-new\(root\)/.test(css) && /prefers-reduced-motion[^}]*\{[^}]*view-transition/s.test(css); })());
   check('FAQ page links back to the landing page', await evaluate('!!document.querySelector(".back-link a[href=\\"./\\"]")'));
   await click('#about details summary');
   check('FAQ accordion opens', await evaluate('document.querySelector("#about details").open'));
   await screenshot('desktop-faq');
+  // Real navigation: FAQ -> Home through the navbar button should run a cross-page view transition (where the browser supports it).
+  if (await evaluate('"PageRevealEvent" in window')) {
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('pagereveal', (e) => { try { sessionStorage.setItem('vtfired', e.viewTransition ? '1' : '0'); } catch (_) {} });" });
+    await evaluate('sessionStorage.removeItem("vtfired")');
+    await click('.main-nav .nav-home');
+    await waitFor('location.pathname.indexOf("faq") === -1 && document.readyState === "complete"', 10000);
+    check('FAQ -> Home button navigates with a cross-page view transition', (await evaluate('sessionStorage.getItem("vtfired")')) === '1');
+  } else {
+    console.log('  (skipped view-transition navigation check: this browser has no cross-page view transitions)');
+  }
 
   // ---- Mobile ----
   // ---- Procurement page (not in the navigation bar) ----

@@ -860,3 +860,23 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
   .pad-tiles li { width: 3rem; height: 3rem; }
   .pad-note { margin-top: 0.4rem; }
 }
+
+/* ---------- Smooth page-to-page transitions ---------- */
+/* Browsers that support cross-page view transitions cross-fade the pages and keep the header steady. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation-duration: 0s; }
+::view-transition-old(root) { animation: 240ms ease both vt-out; }
+::view-transition-new(root) { animation: 320ms ease both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+/* Other browsers: the page content eases in instead of snapping. */
+@supports not (view-transition-name: none) {
+  main { animation: page-in 320ms ease both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms; }
+  main { animation: none; }
+}
+.main-nav .nav-home { font-weight: 700; }
