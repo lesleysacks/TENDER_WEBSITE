@@ -51,7 +51,8 @@
     } else {
       const large = (config.photography && config.photography.heroLarge) || {};
       // Slides sit on top of each other and fade. Only the first loads straight away.
-      scene.innerHTML = photos
+      // A single photo is already in the page HTML (so the browser fetches it at once); only a carousel is built here.
+      if (!(photos.length === 1 && scene.querySelector('.hero-slide'))) scene.innerHTML = photos
         .map((src, i) => `<img class="hero-slide${i === 0 ? ' is-active' : ''}" src="${src}"${large[src] ? ` srcset="${src} 2000w, ${large[src]} 3840w" sizes="100vw"` : ''} alt="${i === 0 ? 'Sanitary pad production line in a modern factory' : ''}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" aria-hidden="true"'} decoding="async" />`)
         .join('');
       const slides = $$('.hero-slide', scene);
