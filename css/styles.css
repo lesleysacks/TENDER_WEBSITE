@@ -19,13 +19,14 @@
   --focus: #1b5f58;
   --container: 1200px;
   --header-h: 72px;
+  --progress-h: 5rem;
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
 }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + var(--progress-h) + 16px); }
 body {
   margin: 0;
   background: var(--paper);
@@ -123,10 +124,10 @@ section[tabindex="-1"]:focus { outline: none; }
   color: #fff;
 }
 .hero > .container { position: relative; }
-.hero-scene { position: absolute; inset: 0; z-index: -2; }
+.hero-scene { position: absolute; inset: 0; z-index: -2; background: #14232a center / cover no-repeat url("data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAADQBQCdASowAA8APs1QoUynpKMiNUgA8BmJQBOg9QRIIxgyxuY497KDBWW+Fd3Bd7sfuHzFt3+AAP77jOl6dxMnrqGSJC/Ybaz6qivmf4Y8EYLJlqDZk10zMI+3Q5FItuVEuzOy7UqE536Xa77/wkLDTc8RwgquypbPUZJrsNm4j69uqxOgwoX9c1uxkWqqdVMDTFKV5KQunQBANoIbx8Pml27crjXxKyb/iua9yJ5+m+vVYrCfJNLENCYmwD6Po5FkHIlTTIdxLcClWibg0RxCuz8oLUZEzPimB0jk/K0+Q+ljnhMcw79nnsaRSMPKxSqw0g2+T14XP6SVXfmpgQGISXOTzlX1WdswPn6yQJ8KkqI85XKEoAUYhGIuAA=="); }
 .hero-scene svg, .hero-scene img { width: 100%; height: 100%; object-fit: cover; }
 /* Keep the busy machinery on the right, away from the text */
-.hero-scene img { object-position: right center; }
+.hero-scene img { object-position: 68% center; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease; }
 .hero-slide.is-active { opacity: 1; }
 .hero-dots { position: absolute; right: 1rem; bottom: 0.9rem; z-index: 1; display: flex; gap: 0.25rem; }
@@ -146,6 +147,16 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-sub { margin-top: 0.7rem; color: var(--aqua); font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 800; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
 .hero-text { max-width: 34rem; margin-top: 0.5rem; color: #fff; font-size: clamp(1.2rem, 1.9vw, 1.35rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+/* Landing-area details: Made in South Africa mark and certification badges */
+.hero-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 0.9rem; width: min(72rem, calc(100vw - 2rem)); margin-bottom: 0.9rem; }
+.hero .hero-eyebrow-text { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 800; letter-spacing: 0; }
+.hero-psa { width: auto; height: 46px; border-radius: 50%; background: #fff; padding: 2px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.hero-badges li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.7rem 0.25rem 0.35rem; background: rgb(255 255 255 / 94%); border-radius: 3px; color: var(--ink); }
+.hero-badges img { width: 36px; height: 36px; flex: none; border-radius: 50%; }
+.hero-badges svg { flex: none; width: 30px; height: 30px; color: var(--teal); }
+.hero-badges strong { display: block; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+.hero-badges small { display: block; color: var(--muted); font-size: 0.68rem; line-height: 1.3; }
 .hero-note { max-width: 34rem; margin-top: 0.8rem; color: #9fb1ad; font-size: 0.82rem; }
 
 /* Qualifying question in the hero ("Which describes you?") */
@@ -214,26 +225,8 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-qualify.needs-answer .hero-choose { color: var(--error); }
 @keyframes nudge { 0%, 100% { translate: 0 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 
-/* "We Specialise In" — one row directly under the hero */
-.credentials { background: var(--white); border-bottom: 1px solid var(--line); }
-.credentials-inner { padding-block: 1.1rem; }
-/* Three equal columns across the full width, separated by teal dividers. */
-.credentials-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.credentials-list li {
-  display: flex; align-items: center; justify-content: center; gap: 0.65rem;
-  padding: 0.35rem clamp(0.5rem, 1.5vw, 1.25rem);
-}
-.credentials-list li + li { border-left: 2px solid var(--teal); }
-.credentials-list .icon { flex: none; }
-/* Official marks: shown at a fixed height, width follows each logo's shape. */
-.cred-logo { flex: none; width: auto; height: 34px; }
-.cred-tick { flex: none; width: 34px; height: 34px; color: var(--teal); }
-.cred-logo-round { height: 52px; }
-/* The B-BBEE badge has a white margin round it, so it needs a little more height to match the Proudly SA mark */
-.cred-logo-bbee { height: 64px; }
-.credentials-list strong { display: block; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
-.credentials-list small { display: block; color: var(--muted); font-size: 0.76rem; line-height: 1.35; }
 .icon { width: 22px; height: 22px; fill: none; stroke: var(--teal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
 
 /* ---------- Estimator section ---------- */
 .estimator-section { padding: clamp(1.75rem, 3.5vw, 2.75rem) 0; background: var(--paper-2); }
@@ -242,7 +235,17 @@ section[tabindex="-1"]:focus { outline: none; }
 .est-row:nth-child(3) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 /* Progress */
-.funnel-progress { --progress: 0%; padding: 1rem 1.25rem 0.9rem; background: var(--white); border: 1px solid var(--line); }
+.funnel-progress {
+  --progress: 0%; position: sticky; top: var(--header-h); z-index: 30; margin-bottom: 0.85rem; padding: 0.7rem 1.25rem 0.8rem;
+  background: rgb(255 255 255 / 94%); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(20 35 42 / 14%);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.funnel-progress .progress-head { margin-bottom: 0.55rem; }
+.funnel-progress .progress-steps { display: none; }
+.progress-title { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.progress-fill { transition: width 500ms ease; }
+.estimator > .step2-head { margin: 0 0 0.85rem; padding: 0.2rem 0.2rem 0; }
+@media (max-width: 760px) { .funnel-progress { padding: 0.45rem 0.85rem 0.55rem; } .funnel-progress .progress-head { margin-bottom: 0.4rem; } }
 .progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
 .progress-head { align-items: center; }
 .progress-head h2 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
@@ -575,6 +578,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .faq-list summary::before { content: "+"; flex: none; width: 1rem; color: var(--teal); font-family: var(--mono); font-size: 1.2rem; }
 .faq-list details[open] summary::before { content: "−"; }
 .faq-list details p { max-width: 46rem; margin: 0 0 1.25rem 1.9rem; color: var(--muted); }
+.faq-map { display: block; max-width: 46rem; height: 300px; margin: 0 0 1.25rem 1.9rem; width: calc(100% - 1.9rem); border: 0; border-radius: 6px; background: var(--white); box-shadow: 0 6px 18px rgb(20 35 42 / 8%); }
 
 /* Footer */
 .site-footer { padding: 1.75rem 0; background: var(--ink); color: #c5d2ce; font-size: 0.8rem; }
@@ -647,7 +651,7 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (max-width: 760px) {
-  :root { --header-h: 64px; }
+  :root { --header-h: 64px; --progress-h: 4.2rem; }
   .container { width: min(var(--container), calc(100% - 2rem)); }
   .menu-toggle {
     display: grid; place-content: center; gap: 6px; width: 46px; height: 44px;
@@ -729,3 +733,157 @@ section[tabindex="-1"]:focus { outline: none; }
 .option-notes { display: none; margin-top: 0.45rem; color: var(--ink-2); font-size: 0.86rem; }
 .custom-option:has(input:checked) .option-notes { display: block; }
 .panel-disclaimer { margin: 1rem 0 0; padding-left: 0.75rem; border-left: 3px solid var(--amber); font-size: 0.86rem; color: var(--ink-2); }
+
+/* ---------- Moving logo strip (all screen sizes) ---------- */
+.logo-strip { position: absolute; top: 0; left: 0; right: 0; z-index: 1; background: rgb(10 20 25 / 65%); border-bottom: 1px solid rgb(255 255 255 / 15%); }
+.logo-run { display: flex; width: max-content; height: 4.5rem; align-items: center; animation: logo-run 60s linear infinite; animation-delay: var(--strip-delay, 0s); }
+/* The strip never pauses: not on hover, not on touch, not on reload (see js/strip-sync.js for the start offset). */
+.logo-strip { overflow: hidden; }
+.logo-track { display: flex; flex: none; align-items: center; gap: 0.55rem; margin: 0; padding: 0 0.275rem; list-style: none; }
+.logo-track li { flex: none; display: grid; place-items: center; height: 3.5rem; padding: 0.3rem 0.65rem; background: #fff; border-radius: 0.35rem; }
+.logo-track img { height: 2.9rem; width: auto; max-width: 6.9rem; object-fit: contain; }
+.logo-note { margin: 0; padding: 0.15rem 0.6rem 0.2rem; font-size: 0.62rem; line-height: 1.2; color: rgb(255 255 255 / 85%); text-align: center; }
+.hero { padding-top: calc(4.5rem + 1.3rem + 1.4rem); }
+@media (min-width: 1000px) {
+  .logo-run { height: 3.9rem; }
+  .logo-track { gap: 1rem; padding: 0 0.5rem; }
+  .logo-track li { height: 3.15rem; padding: 0.2rem 0.75rem; }
+  .logo-track img { height: 2.7rem; max-width: 7.5rem; }
+  .logo-note { position: absolute; right: 0.6rem; bottom: 0.12rem; padding: 0 0.4rem; font-size: 0.62rem; color: #fff; background: rgb(10 20 25 / 85%); border-radius: 0.2rem; }
+  .hero { padding-top: calc(3.9rem + 1.8rem); }
+}
+@keyframes logo-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .logo-run { animation: none; } }
+
+/* Step 1 now opens the enquiry, directly under the information-only landing page */
+.estimator .hero-qualify { max-width: none; margin: 0 0 1.6rem; border: 1px solid var(--line); border-top: 5px solid var(--amber); box-shadow: 0 8px 24px rgb(20 35 42 / 12%); }
+.hero-start { color: inherit; text-decoration: none; border-bottom: 2px solid var(--amber); }
+.hero-start:hover { color: var(--amber); }
+
+/* Phones: "Made in South Africa" text sits beside the Proudly South African logo */
+@media (max-width: 760px) {
+  .hero-eyebrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem 0.8rem; width: auto; }
+  .hero .hero-eyebrow-text { font-size: 1rem; line-height: 1.35; }
+  .hero-psa { height: 56px; }
+  .hero-eyebrow .hero-badges { grid-column: 1 / -1; }
+}
+
+/* "Inside a pad" tiles: small, lined up under the hero text, bigger on hover, biggest on click */
+.pad-gallery { position: relative; margin-top: 1.1rem; }
+.pad-tiles { display: flex; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.pad-tiles li { position: relative; flex: none; width: 3.5rem; height: 3.5rem; }
+.pad-tile { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.pad-thumb { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 0.35rem; background: #eef3f1; border: 2px solid #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); transform-origin: left bottom; transition: transform 220ms ease, box-shadow 220ms ease; }
+.pad-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pad-tile:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 0.35rem; }
+.pad-cap { display: none; }
+.pad-note { margin: 0.55rem 0 0; font-size: 0.72rem; color: rgb(255 255 255 / 80%); }
+@media (min-width: 1000px) {
+  .pad-tiles li { width: 3.15rem; height: 3.15rem; }
+  .pad-tiles li:hover { z-index: 6; }
+  .pad-tiles li:hover .pad-thumb, .pad-tiles li:has(.pad-tile:focus-visible) .pad-thumb { transform: scale(2.5); box-shadow: 0 12px 30px rgb(0 0 0 / 55%); }
+  .pad-tiles li:hover .pad-cap, .pad-tiles li:has(.pad-tile:focus-visible) .pad-cap { display: grid; position: absolute; z-index: 7; bottom: 0; left: 8.4rem; width: 14rem; gap: 0.15rem; padding: 0.55rem 0.7rem; border-radius: 0.4rem; background: rgb(10 20 25 / 94%); color: #fff; font-size: 0.78rem; line-height: 1.35; }
+  .pad-cap strong { font-size: 0.86rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pad-thumb { transition: none; } }
+/* Click: larger view */
+.pad-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1.2rem; border: 0; border-radius: 0.7rem; background: #fff; color: var(--ink); box-shadow: 0 24px 70px rgb(0 0 0 / 60%); }
+.pad-dialog::backdrop { background: rgb(10 20 25 / 72%); }
+.pad-dialog img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 0.5rem; background: #eef3f1; }
+.pad-dialog h3 { margin: 0.8rem 0 0.2rem; font-size: 1.25rem; }
+.pad-dialog p { margin: 0; color: var(--ink-2); }
+.pad-dialog .pad-dialog-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.78rem; }
+.pad-close { position: absolute; top: 0.5rem; right: 0.6rem; z-index: 2; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / 92%); color: var(--ink); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
+
+/* Phone menu spells out FAQs */
+.nav-full { display: none; }
+@media (max-width: 760px) { .nav-full { display: inline; } }
+
+/* Photos fill their tile; drawn illustrations keep their whole frame */
+.pad-thumb img.pad-photo { object-fit: cover; }
+@media (max-width: 999px) { .pad-tiles { flex-wrap: wrap; } }
+
+/* ---------- Start button, tiles beside it, and the "you are here" glow ---------- */
+.hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.hero-actions .hero-text { max-width: none; margin: 0; }
+.hero-start {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.7rem; border: 2px solid #f6c35b; border-radius: 999px;
+  background: #c77a00; color: #fff; font-size: clamp(1.15rem, 1.9vw, 1.4rem); font-weight: 800; letter-spacing: -0.01em; text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 35%); animation: btn-glow 1.8s ease-in-out infinite;
+}
+.hero-start:hover { background: #d98600; color: #fff; }
+.hero-start:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes btn-glow {
+  0%, 100% { box-shadow: 0 0 10px 0 rgb(246 195 91 / 40%), 0 0 0 0 rgb(246 195 91 / 0%); }
+  50% { box-shadow: 0 0 26px 4px rgb(246 195 91 / 85%), 0 0 0 10px rgb(246 195 91 / 22%); }
+}
+body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 4px 12px rgb(0 0 0 / 30%); }
+@media (min-width: 1000px) {
+  .hero-actions { flex-direction: row; align-items: center; gap: 2.5rem; }
+  .hero-actions .pad-tiles { flex: 1; justify-content: space-between; gap: 0; }
+  .pad-tiles li:nth-child(n+6) .pad-thumb { transform-origin: right bottom; }
+  .pad-tiles li:nth-child(n+6):hover .pad-cap, .pad-tiles li:nth-child(n+6):has(.pad-tile:focus-visible) .pad-cap { left: auto; right: 8.4rem; }
+}
+/* The step being worked on glows, like Step 1 does while it is unanswered */
+.est-step.is-current { border-color: var(--amber); animation: card-glow 1.8s ease-in-out infinite; }
+.hero-qualify.is-current::after { animation: attention 1.8s ease-in-out infinite; }
+@keyframes card-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(217 164 65 / 0%); }
+  50% { box-shadow: 0 0 0 5px rgb(217 164 65 / 55%), 0 0 22px 4px rgb(217 164 65 / 35%); }
+}
+.save-bar.is-ready [data-save-draft] { animation: btn-glow 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-start, .est-step.is-current, .save-bar.is-ready [data-save-draft] { animation: none; }
+  .est-step.is-current { box-shadow: 0 0 0 4px rgb(217 164 65 / 60%); }
+}
+
+/* ---------- Phones: the whole landing section, nav to pad photos, fits the first screen ---------- */
+@media (max-width: 760px) {
+  .logo-run { height: 3.3rem; }
+  .logo-track li { height: 2.6rem; padding: 0.2rem 0.5rem; }
+  .logo-track img { height: 2.1rem; max-width: 5.6rem; }
+  .logo-note { padding: 0.1rem 0.5rem 0.15rem; font-size: 0.58rem; }
+  .hero { padding-top: calc(3.3rem + 1.05rem + 0.7rem); padding-bottom: 1.1rem; }
+  .hero-eyebrow { gap: 0.4rem 0.7rem; margin-bottom: 0.5rem; }
+  .hero .hero-eyebrow-text { font-size: 0.84rem; line-height: 1.3; }
+  .hero-psa { height: 44px; }
+  .hero-eyebrow .hero-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .hero-badges li { gap: 0.35rem; padding: 0.2rem 0.4rem 0.2rem 0.25rem; }
+  .hero-badges img { width: 28px; height: 28px; }
+  .hero-badges svg { width: 24px; height: 24px; }
+  .hero-badges strong { font-size: 0.72rem; }
+  .hero-badges small { font-size: 0.6rem; line-height: 1.2; }
+  .hero h1 { max-width: none; font-size: clamp(1.7rem, 7.2vw, 1.95rem); line-height: 1.08; }
+  .hero-actions { gap: 0.7rem; }
+  .hero-actions .hero-text { font-size: 0.98rem; line-height: 1.32; }
+  .hero-start { padding: 0.6rem 1.4rem; font-size: 1.1rem; }
+  .pad-gallery { margin-top: 0.7rem; }
+  .pad-tiles { gap: 0.4rem; }
+  .pad-tiles li { width: 3rem; height: 3rem; }
+  .pad-note { margin-top: 0.4rem; }
+}
+
+/* ---------- Smooth page-to-page transitions ---------- */
+/* Browsers that support cross-page view transitions cross-fade the pages and keep the header steady. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation-duration: 0s; }
+::view-transition-old(root) { animation: 240ms ease both vt-out; }
+::view-transition-new(root) { animation: 320ms ease both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+/* Other browsers: the page content eases in instead of snapping. */
+@supports not (view-transition-name: none) {
+  main { animation: page-in 320ms ease both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms; }
+  main { animation: none; }
+}
+.main-nav .nav-home { font-weight: 700; }
+
+/* The hero photo eases in over its blurred placeholder instead of popping in late. */
+.hero-scene img.hero-slide.is-active { animation: hero-in 450ms ease both; }
+@keyframes hero-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-scene img.hero-slide.is-active { animation: none; } }

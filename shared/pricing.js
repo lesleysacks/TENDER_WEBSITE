@@ -30,9 +30,9 @@
   // Pads are counted loose and shown as packs of 10.
   const PACK_SIZE = 10;
 
-  // The "price you want" slider (in cents per pad). It starts at R0: customers choose their own price.
+  // The "price you want" slider (in cents per pad, in half-cent steps = 5c per pack, up to R15.00 per pack). It starts at R0: customers choose their own price.
   // Our base cost is R4.00 per pack; a lower price is allowed but flagged for the team to review.
-  const TARGET_PRICE = Object.freeze({ minCents: 0, maxCents: 300, stepCents: 1, defaultCents: 0 });
+  const TARGET_PRICE = Object.freeze({ minCents: 0, maxCents: 150, stepCents: 0.5, defaultCents: 0 });
 
   /** 25 pads -> { packs: 2, loose: 5 } */
   function packsOf(quantity) {
@@ -41,12 +41,12 @@
   }
 
   function isValidTargetPrice(cents) {
-    return Number.isInteger(cents) && cents >= TARGET_PRICE.minCents && cents <= TARGET_PRICE.maxCents;
+    return Number.isInteger(cents * 2) && cents >= TARGET_PRICE.minCents && cents <= TARGET_PRICE.maxCents;
   }
 
   /** True when the customer's price is above R0 but below our base cost of R4.00 per pack. */
   function isBelowBaseCost(cents) {
-    return Number.isInteger(cents) && cents > 0 && cents < STARTING_UNIT_PRICE_CENTS;
+    return isValidTargetPrice(cents) && cents > 0 && cents < STARTING_UNIT_PRICE_CENTS;
   }
 
   /**
@@ -63,7 +63,7 @@
       hasEstimate: inRange && q > 0 && cents > 0,
       unitPriceCents: isValidTargetPrice(cents) ? cents : null,
       packPriceCents,
-      totalCents: inRange ? q * cents : null,
+      totalCents: inRange ? Math.round(q * cents) : null,
     };
   }
 
@@ -99,9 +99,15 @@
     };
   }
 
-  /** 3000000 cents -> "R30,000.00"; 40 -> "R0.40" */
+  /** 3000000 cents -> "R30,000.00"; 40 -> "R0.40"; 37.5 -> "R0.375" */
   function formatRand(cents) {
-    const value = Math.round(Number(cents) || 0);
+    const raw = Number(cents) || 0;
+    if (!Number.isInteger(raw) && Number.isInteger(raw * 2)) {
+      // Half a cent (R0.375 per pad): show the third decimal rather than rounding it away.
+      const mills = Math.round(Math.abs(raw) * 10);
+      return `${raw < 0 ? '-' : ''}R${Math.floor(mills / 1000)}.${String(mills % 1000).padStart(3, '0')}`;
+    }
+    const value = Math.round(raw);
     const sign = value < 0 ? '-' : '';
     const abs = Math.abs(value);
     const rands = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

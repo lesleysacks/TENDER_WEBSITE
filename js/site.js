@@ -49,9 +49,11 @@
     if (!photos.length) {
       scene.innerHTML = window.PureLineIllustrations.logisticsScene();
     } else {
+      const large = (config.photography && config.photography.heroLarge) || {};
       // Slides sit on top of each other and fade. Only the first loads straight away.
-      scene.innerHTML = photos
-        .map((src, i) => `<img class="hero-slide${i === 0 ? ' is-active' : ''}" src="${src}" alt="${i === 0 ? 'Sanitary pad production line in a modern factory' : ''}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" aria-hidden="true"'} decoding="async" />`)
+      // A single photo is already in the page HTML (so the browser fetches it at once); only a carousel is built here.
+      if (!(photos.length === 1 && scene.querySelector('.hero-slide'))) scene.innerHTML = photos
+        .map((src, i) => `<img class="hero-slide${i === 0 ? ' is-active' : ''}" src="${src}"${large[src] ? ` srcset="${src} 2000w, ${large[src]} 3840w" sizes="100vw"` : ''} alt="${i === 0 ? 'Sanitary pad production line in a modern factory' : ''}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" aria-hidden="true"'} decoding="async" />`)
         .join('');
       const slides = $$('.hero-slide', scene);
       const hero = scene.closest('.hero');
@@ -95,5 +97,50 @@
         start();
       }
     }
+  }
+
+  // ---------- "Inside a pad" pictures: click for a larger view ----------
+
+  const padDialog = $('[data-pad-dialog]');
+  let opener = null;
+  let openedByKeyboard = false;
+  if (padDialog && typeof padDialog.showModal === 'function') {
+    $$('[data-pad-open]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        const item = button.closest('li');
+        const img = $('img', item);
+        $('[data-pad-dialog-img]', padDialog).src = img.currentSrc || img.src;
+        $('[data-pad-dialog-img]', padDialog).alt = img.alt;
+        $('[data-pad-dialog-title]', padDialog).textContent = $('.pad-cap strong', item).textContent;
+        $('[data-pad-dialog-text]', padDialog).textContent = $('.pad-cap > span', item).textContent;
+        padDialog.showModal();
+        opener = button;
+        openedByKeyboard = event.detail === 0;
+      });
+    });
+    padDialog.addEventListener('close', () => {
+      // Mouse and touch: let go of the tile so it shrinks back. Keyboard: keep focus where it was.
+      if (opener && !openedByKeyboard) opener.blur();
+      opener = null;
+    });
+    const closeDialog = () => padDialog.close();
+    $('[data-pad-close]', padDialog).addEventListener('click', closeDialog);
+    // Clicking the dark area outside the picture closes it too.
+    padDialog.addEventListener('click', (event) => { if (event.target === padDialog) closeDialog(); });
+  }
+
+  // ---------- "You are here": the step being worked on glows ----------
+
+  const stepCards = $$('#lead-type, .est-step');
+  if (stepCards.length) {
+    const inStep = (node) => (node && node.closest ? node.closest('#lead-type, .est-step') : null);
+    const setActive = (card) => stepCards.forEach((c) => c.classList.toggle('is-current', c === card));
+    stepCards.forEach((card) => {
+      card.addEventListener('focusin', () => setActive(card));
+      card.addEventListener('pointerdown', () => setActive(card));
+    });
+    // Clicking or tabbing away from every step stops the glow.
+    document.addEventListener('pointerdown', (event) => { if (!inStep(event.target)) setActive(null); });
+    document.addEventListener('focusin', (event) => { if (!inStep(event.target)) setActive(null); });
   }
 })();

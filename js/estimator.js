@@ -57,7 +57,7 @@
   // delivery: true unless the customer ticks "I will arrange collection".
   const state = { quantity: 0, targetCents: PRICE.defaultCents, packaging: false, packagingOption: '', packagingNotes: '', delivery: true, deliveryPoint: '', deliveryType: '', deliveryProximity: '' };
 
-  const centsText = (cents) => (cents / 100).toFixed(2); // 30 -> "0.30" (input shows the R prefix)
+  const centsText = (cents) => (cents / 100).toFixed(Number.isInteger(cents) ? 2 : 3); // 30 -> "0.30", 37.5 -> "0.375" (input shows the R prefix)
   const packsText = (quantity) => {
     const { packs, loose } = P.packsOf(quantity);
     return { packs: Q.formatQuantity(packs), loose };
@@ -138,7 +138,7 @@
   }
 
   function setTargetPrice(cents, source) {
-    const next = Math.min(PRICE.maxCents, Math.max(PRICE.minCents, Math.round(Number(cents) || PRICE.defaultCents)));
+    const next = Math.min(PRICE.maxCents, Math.max(PRICE.minCents, Math.round((Number(cents) || PRICE.defaultCents) * 2) / 2));
     const changed = next !== state.targetCents;
     state.targetCents = next;
     renderPriceControls(source);
@@ -221,8 +221,8 @@
       setTargetPrice(state.targetCents + (event.key === 'ArrowUp' ? PRICE.stepCents : -PRICE.stepCents));
     }
   });
-  // Price per pack of 10: R3.50 per pack -> R0.35 per pad (rounded to the nearest cent per pad).
-  const packCentsToPad = (cents) => Math.round(cents / P.PACK_SIZE);
+  // Price per pack of 10: R3.50 per pack -> R0.35 per pad (rounded to the nearest half cent per pad).
+  const packCentsToPad = (cents) => Math.round(cents / (P.PACK_SIZE / 2)) / 2; // nearest 5c per pack
   els.packPriceInput.addEventListener('input', () => {
     const cents = P.parseRandInput(els.packPriceInput.value);
     if (cents !== null && P.isValidTargetPrice(packCentsToPad(cents))) setTargetPrice(packCentsToPad(cents), 'pack');

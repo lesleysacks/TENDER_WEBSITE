@@ -29,13 +29,14 @@ const MIME_TYPES = {
 };
 
 // Cloudflare Turnstile needs its script and iframe allowed, but only when it is switched on.
+// The FAQ page embeds one Google map, so that single embed address is always allowed to frame.
 function buildSecurityHeaders({ turnstile = false, hsts = false } = {}) {
   const cf = turnstile ? ' https://challenges.cloudflare.com' : '';
   return {
     'Content-Security-Policy': [
       "default-src 'self'",
       `script-src 'self'${cf}`,
-      `frame-src${cf || " 'none'"}`,
+      `frame-src https://www.google.com/maps/embed${cf}`,
       "style-src 'self' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",

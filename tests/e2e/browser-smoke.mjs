@@ -96,7 +96,8 @@ ws.addEventListener('message', (event) => {
     if (msg.error) reject(new Error(msg.error.message));
     else resolve(msg.result);
   }
-  if (msg.method === 'Runtime.exceptionThrown') pageErrors.push(msg.params.exceptionDetails.exception?.description || 'exception');
+  // A page transition the browser decides to skip (it races with a very fast first paint) is not an error: the page just loads normally.
+  if (msg.method === 'Runtime.exceptionThrown') { const d = msg.params.exceptionDetails.exception?.description || 'exception'; if (!/Transition was aborted|ViewTransition/.test(d)) pageErrors.push(d); }
   if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error' && !/fonts\.(googleapis|gstatic)/.test(msg.params.entry.url || '')) {
     pageErrors.push(`${msg.params.entry.text} ${msg.params.entry.url || ''}`);
   }
@@ -162,35 +163,61 @@ try {
   await sleep(800); // let web fonts settle for the screenshots
   await shotElement('section-hero', '.hero');
   await shotElement('section-estimator', '#calculator');
-  await shotElement('section-credentials', '.credentials');
 
   // ---- Hero ----
   check('hero heading', (await text('h1')) === 'World-Class Sanitary Pad Manufacturing right on Your doorstep');
   check('nav has Calculator and FAQs only',
-    (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.textContent.trim()).join("|")')) === 'Calculator|FAQs');
+    (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.firstChild.textContent.trim()).join("|")')) === 'Calculator|FAQs');
+  await viewport(390, 844);
+  await click('.menu-toggle');
+  check('phone menu spells out FAQs in brackets, desktop menu does not', (await text('.main-nav a:last-child')) === 'FAQs (Frequently Asked Questions)');
+  await click('.menu-toggle');
+  await viewport(1366, 768);
+  check('desktop menu shows just FAQs', (await evaluate('getComputedStyle(document.querySelector(".nav-full")).display')) === 'none');
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
   check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
-    && (await text('.hero-text')) === "Let's get you started."
+    && (await text('.hero-text')) === "Let's get you started ↓"
     && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
     && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
     && (await text('#lead-type .hero-question')) === 'Tick the box that best describes you.' && (await text('#lead-type .hero-choose')) === 'Choose one');
   check('booking disclaimer removed from the hero', !(await evaluate('!!document.querySelector(".hero-note")')));
-  check('six Step 1 options in the hero, each with its own value', (await evaluate('document.querySelectorAll(".hero input[name=leadType]").length')) === 6
+  check('six Step 1 options under the landing page, each with its own value', (await evaluate('document.querySelectorAll("#calculator input[name=leadType]").length')) === 6
     && (await evaluate('[...document.querySelectorAll("input[name=leadType]")].map(i => i.value).join("|")')) === 'tender-secured|tender-preparing|organisation|own-brand|procurement|other');
   const step1Fits = () => evaluate('(() => { const card = document.getElementById("lead-type").getBoundingClientRect(); const tiles = [...document.querySelectorAll(".hero-option")]; const rows = new Set(tiles.map(e => Math.round(e.getBoundingClientRect().top))); const labels = [...document.querySelectorAll(".hero-option > span, .hero-other-choice > span")]; const oneLine = labels.every(l => l.scrollWidth <= l.clientWidth + 1 && l.getBoundingClientRect().height < 30); const inside = tiles.every(t => { const r = t.getBoundingClientRect(); return r.left >= card.left && r.right <= card.right + 0.5; }); return { rows: rows.size, oneLine, inside, bottom: Math.round(card.bottom) }; })()');
   await viewport(1366, 768);
-  await evaluate('scrollTo(0, 0)');
+  await evaluate('document.getElementById("lead-type").scrollIntoView({ behavior: "instant" })');
+  await new Promise((r) => setTimeout(r, 400));
   const fit = await step1Fits();
+  check('Step 1 sits below the landing page, not inside the hero', await evaluate('!document.querySelector(".hero #lead-type") && document.getElementById("lead-type").getBoundingClientRect().top > 0 && !!document.querySelector("#calculator #lead-type")'));
   check('Step 1 at 1366×768: 2 columns × 3 rows, every label on one line inside the box, whole box in view', fit.rows === 3 && fit.oneLine && fit.inside && fit.bottom <= 768);
   check('"Other" has a text box next to it', await evaluate('(() => { const o = document.querySelector(".hero-option-other"); const i = o && o.querySelector("[data-lead-type-other]"); const r = o.querySelector("input[type=radio]"); return !!i && r.value === "other" && Math.abs(i.getBoundingClientRect().top - r.getBoundingClientRect().top) < 20 && i.getBoundingClientRect().left > r.getBoundingClientRect().right; })()'));
   await viewport(1366, 900);
-  check('credentials strip: B-BBEE, SABS/SANS and Proudly South African on one line', await evaluate('(() => { const s = document.querySelector(".hero + .credentials"); if (!s) return false; const items = [...s.querySelectorAll(".credentials-list li")]; const tops = items.map(li => Math.round(li.getBoundingClientRect().top)); return items.length === 3 && new Set(tops).size === 1 && /B-BBEE/.test(items[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(items[1].textContent) && /Proudly South African/.test(items[2].textContent) && !/Local pad manufacturing/.test(s.textContent) && /Certified Level 2 · 100% Women Owned/.test(items[0].textContent); })()'));
-  check('credentials show the round B-BBEE Level 2 and Proudly South African logos, no SABS logo', await evaluate('(() => { const imgs = [...document.querySelectorAll(".credentials-list img.cred-logo")]; const b = imgs[0] && imgs[0].getBoundingClientRect(); return imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0) && /b-bbee-level-2/.test(imgs[0].src) && /proudly-south-african/.test(imgs[1].src) && Math.abs(b.width - b.height) < 2 && b.height >= 50; })()'));
+  check('hero shows "Made in South Africa" with the Proudly South African mark beside it', await evaluate('(() => { const e = document.querySelector(".hero .hero-eyebrow"); const i = e && e.querySelector("img.hero-psa"); return !!i && /Sanitary pad manufacturer · Made in South Africa/.test(e.textContent) && i.complete && i.naturalWidth > 0 && /proudly-south-african/.test(i.src) && i.getBoundingClientRect().bottom <= document.querySelector(".hero h1").getBoundingClientRect().top; })()'));
+  check('B-BBEE and SANS badges are inside the hero (not in a separate row under it), SANS wording intact', await evaluate('(() => { const b = document.querySelector(".hero .hero-badges"); const im = b && b.querySelector("img"); return !!b && !document.querySelector(".credentials") && b.querySelectorAll("li").length === 2 && /B-BBEE.*Certified Level 2 · 100% Women Owned/.test(b.children[0].textContent) && /SANS 1043 2026 compliant.*Tested by SABS laboratory/.test(b.children[1].textContent) && im.complete && im.naturalWidth > 0 && /b-bbee-level-2/.test(im.src) && !/SABS logo/i.test(b.innerHTML); })()'));
   check('Pads/Packs count removed from the progress header', !(await evaluate('!!document.querySelector(".est-tally, [data-tally-pads], [data-tally-packs]")')));
   check('Step 2 heading has a Required badge in the same size and colour as Step 1', await evaluate('(() => { const a = getComputedStyle(document.querySelector("#lead-type .hero-step")), b = getComputedStyle(document.querySelector("#estimator-title .hero-step")); const ra = getComputedStyle(document.querySelector("#lead-type .hero-required")), rb = getComputedStyle(document.querySelector("[data-step2-badge]")); return a.fontSize === b.fontSize && a.color === b.color && a.fontWeight === b.fontWeight && ra.fontSize === rb.fontSize && /Required/i.test(document.querySelector("[data-step2-badge]").textContent); })()'));
   check('estimator header is Step 2 and Step 01 asks for packs of ten', (await text('#estimator-title .hero-step')) === 'Step 2' && (await text('.est-tagline')) === 'Tell us what you need:' && (await text('#qty-title')) === 'How many packs of ten do you need?');
+  check('progress bar starts at 0% and sits above Step 1', /^0%/.test(await text('[data-progress-text]')) && await evaluate('document.querySelector(".funnel-progress").getBoundingClientRect().top < document.getElementById("lead-type").getBoundingClientRect().top'));
+  await click('input[name="leadType"][value="organisation"]');
+  check('ticking Step 1 sets the bar to 25%', /^25%/.test(await text('[data-progress-text]')));
+  await evaluate('document.querySelector("input[name=leadType][value=organisation]").checked = false; document.querySelector("input[name=leadType][value=organisation]").dispatchEvent(new Event("change", { bubbles: true }))');
+  check('start button is a yellow button with white text that glows until Step 1 is ticked', await evaluate('(() => { const s = getComputedStyle(document.querySelector(".hero-start")); return s.color === "rgb(255, 255, 255)" && s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.animationName === "btn-glow"; })()'));
+  await evaluate('document.querySelector("[data-pack-input]").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))');
+  check('the step being worked on glows (packs card) and only that one', await evaluate('(() => { const a = [...document.querySelectorAll(".is-current")]; return a.length === 1 && a[0].id === "quantity-step" && getComputedStyle(a[0]).animationName === "card-glow"; })()'));
+  await evaluate('document.querySelector("[data-pack-price-input]").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))');
+  check('the glow moves to the price card when the customer goes there', await evaluate('(() => { const a = [...document.querySelectorAll(".is-current")]; return a.length === 1 && a[0].contains(document.querySelector("[data-pack-price-input]")); })()'));
+  await evaluate('document.querySelector(".site-header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))');
+  check('nothing glows when the customer is not busy with a step', await evaluate('document.querySelectorAll(".est-step.is-current, .hero-qualify.is-current").length === 0'));
+  for (const [label, w, h] of [['desktop', 1366, 768], ['phone', 390, 844]]) {
+    await viewport(w, h);
+    await evaluate('document.getElementById("cost-title").scrollIntoView({ behavior: "instant" }); window.scrollBy({ top: 300, behavior: "instant" })');
+    await new Promise((r) => setTimeout(r, 400));
+    check(`Step 2 progress bar follows the visitor down (${label}) and sits under the nav bar`, await evaluate('(() => { const p = document.querySelector(".funnel-progress"); const r = p.getBoundingClientRect(); const hb = document.querySelector(".site-header").getBoundingClientRect().bottom; return getComputedStyle(p).position === "sticky" && Math.abs(r.top - hb) < 3 && r.bottom < innerHeight / 3 && document.documentElement.scrollWidth <= innerWidth; })()'));
+  }
+  await viewport(1366, 768);
+  check('sub-steps are numbered 2.1 packs, 2.2 price', (await evaluate('[...document.querySelectorAll(".est-step .step-index")].slice(0, 2).map(e => e.textContent).join("|")')) === '2.1|2.2');
   check('packs box comes first, before single pads', await evaluate('(() => { const boxes = [...document.querySelectorAll(".qty-equation .qty-box")]; return !!boxes[0].querySelector("[data-pack-input]") && !!boxes[1].querySelector("[data-qty-input]"); })()'));
   check('price per pack comes first, before price per pad', await evaluate('(() => { const c = [...document.querySelectorAll(".price-pair .price-control")]; return !!c[0].querySelector("[data-pack-price-input]") && !!c[1].querySelector("[data-price-input]"); })()'));
   check('our starting-price hint and tier note are gone', !(await evaluate('!!document.querySelector("#price-hint, [data-cost-tier-note], [data-cost-unit]")')));
@@ -209,6 +236,8 @@ try {
     check('clicking the ' + packs + ' mark sets ' + packs + ' packs (' + pads + ' pads)', (await evaluate('document.querySelector("[data-pack-input]").value')) === packs && (await evaluate('document.querySelector("[data-qty-input]").value')) === pads && await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").classList.contains("is-active")'));
   }
   check('price slider has the same 5 tick marks, numbers below, ticks on the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-price-range]"); const marks = [...document.querySelectorAll("[data-price-mark]")]; const rb = r.getBoundingClientRect(); const want = [0, 0.25, 0.5, 0.75, 1].map(p => rb.left + 11 + (rb.width - 22) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return marks.length === 5 && marks.every(m => m.getBoundingClientRect().top >= rb.bottom - 4) && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
+  await evaluate('document.querySelector("[data-price-mark=\\"37.5\\"]").click()');
+  check('clicking the R3.75 mark gives exactly R3.75 per pack (half of R7.50)', (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '3.75' && (await evaluate('document.querySelector("[data-price-range]").max')) === '150');
   await evaluate('document.querySelector("[data-price-mark=\\"150\\"]").click()');
   check('clicking the R15.00 mark sets R15.00 per pack', (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15.00' || (await evaluate('document.querySelector("[data-pack-price-input]").value')).replace(/[^0-9.]/g, '') === '15');
   await evaluate('document.querySelector("[data-price-mark=\\"0\\"]").click()');
@@ -314,10 +343,11 @@ try {
     && /Step 1 is not answered yet/.test(await text('[data-step1-status]'))
     && await evaluate('document.getElementById("lead-type").classList.contains("needs-answer")'));
   check('missing Step 1: the page takes the customer to the question', await waitFor('(() => { const r = document.getElementById("lead-type").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && document.activeElement.name === "leadType"; })()', 3000));
-  check('progress starts at 0%', /^0%/.test(await text('[data-progress-text]')));
+  check('progress bar already counts the packs and price chosen: 50% before Step 1 is ticked', /^50%/.test(await text('[data-progress-text]')));
 
   // ---- "Other" needs a description ----
   await click('input[name="leadType"][value="other"]');
+  check('ticking Step 1 as well moves the progress bar to 75%', /^75%/.test(await text('[data-progress-text]')) && (await evaluate('document.querySelector("[data-progress-bar]").getAttribute("aria-valuenow")')) === '75');
   check('choosing Other puts the cursor in its text box', await evaluate('document.activeElement === document.querySelector("[data-lead-type-other]")'));
   await click('[data-save-draft]');
   check('Other without a description is not saved', await waitFor('/describes you under "Other"/.test(document.querySelector("[data-stage1-error]").textContent)', 3000) && store.list().length === 0);
@@ -339,9 +369,9 @@ try {
     && (await text('[data-step1-answer]')) === 'Secured a tender');
   await click('[data-save-draft]');
   check('stage 1 saves a draft and shows stage 2', await waitFor('!document.querySelector("[data-stage2]").hidden'));
-  check('green "Requirements saved — 50% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 50% complete/.test(await text('[data-stage1-success]')));
+  check('green "Requirements saved — 75% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 75% complete/.test(await text('[data-stage1-success]')));
   check('no bot check shown when Turnstile is off', await evaluate('document.querySelector("[data-turnstile]").hidden'));
-  check('progress shows 50%', /^50%/.test(await text('[data-progress-text]')));
+  check('progress shows 75% (Step 1, packs and price all chosen)', /^75%/.test(await text('[data-progress-text]')));
   const draft = store.list()[0];
   check('draft stored server-side with a PLH reference', draft && draft.status === 'DRAFT' && /^PLH-[0-9A-F]{8}$/.test(draft.id));
   check('draft saved the customisation and delivery answers', draft?.requirements.packagingOption === 'stickers' && draft?.requirements.packagingNotes === 'Our logo in teal on the front'
@@ -368,7 +398,7 @@ try {
   await click('[name="privacyConsent"]');
   await click('[data-submit-enquiry]');
   check('invalid email is flagged and nothing is submitted', !(await evaluate('document.querySelector("[data-error-for=email]").hidden')) && store.get(draft.id).status === 'DRAFT');
-  check('progress stays at 50% until the server accepts', /^50%/.test(await text('[data-progress-text]')));
+  check('progress stays at 75% until the server accepts', /^75%/.test(await text('[data-progress-text]')));
 
   await type('[name="email"]', 'thandi@example.co.za');
   await evaluate('(() => { const b = document.querySelector("[data-submit-enquiry]"); b.click(); b.click(); b.click(); })()');
@@ -386,15 +416,39 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
-  check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
-  check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
-  check('hero is a carousel of 6 photos with one dot each', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 6 && (await evaluate('document.querySelectorAll(".hero-dots button").length')) === 6
-    && (await evaluate('document.querySelectorAll(".hero-slide.is-active").length')) === 1);
-  check('the photos change by themselves every 5 seconds', await waitFor('document.querySelectorAll(".hero-slide")[1].classList.contains("is-active")', 7500)
-    && await evaluate('document.querySelectorAll(".hero-dots button")[1].getAttribute("aria-current") === "true"'));
-  await click('.hero-dots button:nth-child(4)');
-  check('a dot shows its photo', await evaluate('document.querySelectorAll(".hero-slide")[3].classList.contains("is-active")'));
-  check('every hero photo loads', await waitFor('[...document.querySelectorAll(".hero-slide")].every(i => i.complete && i.naturalWidth > 0)', 8000));
+  check('logo strip keeps moving and is never paused by hover or touch (no pause rule), and it carries on across a reload', (() => { const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8'); return !/logo-strip:hover[^{]*\{[^}]*animation-play-state/.test(css) && !/\.logo-run[^{]*\{[^}]*animation-play-state/.test(css) && /animation: logo-run 60s linear infinite; animation-delay: var\(--strip-delay/.test(css) && /LOOP_SECONDS = 60/.test(fs.readFileSync(path.join(ROOT, 'js', 'strip-sync.js'), 'utf8')); })());
+  const stripDelay = await evaluate('getComputedStyle(document.querySelector(".logo-run")).animationDelay');
+  const stripA = await evaluate('getComputedStyle(document.querySelector(".logo-run")).transform');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 200, y: 110 });
+  await sleep(500);
+  const stripB = await evaluate('getComputedStyle(document.querySelector(".logo-run")).transform');
+  check('logo strip is still moving while the pointer is over it', stripA !== stripB && (await evaluate('getComputedStyle(document.querySelector(".logo-run")).animationPlayState')) === 'running');
+  check('logo strip starts part-way through its loop (so a reload does not restart it from the beginning)', /^-\d/.test(stripDelay), stripDelay);
+  check('logo strip shows above the eyebrow, with the no-endorsement note', await evaluate('(() => { const s = document.querySelector(".logo-strip"); const e = document.querySelector(".hero-eyebrow"); if (!s || getComputedStyle(s).display === "none") return false; const a = s.getBoundingClientRect(), b = e.getBoundingClientRect(); return s.querySelectorAll("img").length >= 12 && a.bottom <= b.top && /Not an endorsement/.test(s.textContent) && !document.querySelector(".serve"); })()'));
+  await viewport(1366, 768);
+  check('desktop: start button and the pad tiles share one row, tiles spread to the right', await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); const l = [...document.querySelectorAll(".pad-tiles li")].map(x => x.getBoundingClientRect()); const gaps = l.slice(1).map((r, n) => r.left - l[n].right); return l.every(r => Math.abs((r.top + r.bottom) / 2 - (b.top + b.bottom) / 2) < 20) && l[l.length - 1].right > innerWidth * 0.8 && Math.min(...gaps) > 20; })()'));
+  check('footer keeps only the procurement link', (await evaluate('[...document.querySelectorAll(".footer-links a")].map(a => a.textContent.trim()).join("|")')) === 'For procurement officers');
+  check('hero has nine still pad tiles with images and descriptions', await evaluate('(() => { const l = [...document.querySelectorAll(".pad-tiles li")]; return l.length === 9 && l.every(x => x.querySelector("img").alt && x.querySelector(".pad-cap > span").textContent.length > 20 && x.querySelector("button[data-pad-open]") && getComputedStyle(x).animationName === "none") && /Illustrative/.test(document.querySelector(".pad-note").textContent); })()'));
+  check('pad tiles are small and lined up in one row, like the strip tiles', await evaluate('(() => { const l = [...document.querySelectorAll(".pad-tiles li")].map(x => x.getBoundingClientRect()); const s = document.querySelector(".logo-track li").getBoundingClientRect(); return l.length === 9 && l.slice(0, 4).every(r => Math.abs(r.top - l[0].top) < 2 && r.height <= 64 && Math.abs(r.height - s.height) < 24); })()'));
+  check('hover rules enlarge a tile and show its description', await evaluate('(() => { const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).flatMap(r => r.cssRules ? [...r.cssRules] : [r]).filter(r => r.selectorText); return rules.some(r => /\.pad-tiles li:hover \.pad-thumb/.test(r.selectorText) && /scale/.test(r.style.transform)) && rules.some(r => /\.pad-tiles li:hover \.pad-cap/.test(r.selectorText)); })()'));
+  await evaluate('document.querySelectorAll("[data-pad-open]")[1].click()');
+  check('clicking a pad tile opens a larger view with its title and description', await waitFor('(() => { const d = document.querySelector("[data-pad-dialog]"); const i = d.querySelector("img"); return d.open && i.getBoundingClientRect().width > 200 && d.querySelector("h3").textContent === "Angled view" && d.querySelector("[data-pad-dialog-text]").textContent.length > 20; })()', 3000));
+  await evaluate('document.querySelector("[data-pad-close]").click()');
+  check('the larger view closes', await evaluate('!document.querySelector("[data-pad-dialog]").open'));
+  await click('.pad-tiles li:nth-child(3) button');
+  await waitFor('document.querySelector("[data-pad-dialog]").open', 3000);
+  await click('[data-pad-close]');
+  check('after a mouse click opens and closes the larger view, the tile lets go (not stuck enlarged with its description)', await waitFor('!document.querySelector("[data-pad-dialog]").open && !document.querySelector(".pad-tiles").contains(document.activeElement)', 3000));
+  check('the hero photo offers a 4K (3840 px) copy for big and high-density screens', await evaluate('(() => { const s = document.querySelector(".hero-scene picture source"); return !!s && /warehouse-hero-4k\\.webp/.test(s.getAttribute("srcset") || "") && /min-resolution/.test(s.media) })()'));
+  check('hero photo is written into the page HTML (found by the browser straight away, before any script) and matches the site config', (() => { const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const cfg = fs.readFileSync(path.join(ROOT, 'js', 'site-config.js'), 'utf8'); const img = html.indexOf('class="hero-slide is-active"'); const firstScript = html.search(/<script src="(?!js\/strip-sync)/); const src = (html.match(/class="hero-slide is-active" src="([^"]+)"/) || [])[1]; return img > 0 && img < firstScript && !!src && cfg.includes(`'${src}'`) && /fetchpriority="high"/.test(html.slice(img, img + 600)); })());
+  check('two preload hints, one per image size, use the same media rules as the picture so the preloaded file is the one shown', (() => { const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const l = html.match(/<link rel="preload" as="image"[^>]*>/g) || []; const src = (html.match(/<source media="([^"]+)" srcset="[^"]*warehouse-hero-4k/) || [])[1]; return l.length === 2 && l.some((x) => /warehouse-hero-4k\.webp/.test(x) && x.includes(`media="${src}"`)) && l.some((x) => /warehouse-hero\.webp/.test(x) && /media=/.test(x)); })());
+  check('photos and logos are cached by the browser (long Cache-Control on /assets), not re-checked on every visit', (() => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')); const h = v.headers.find((x) => x.source === '/assets/(.*)'); const c = h && h.headers.find((x) => x.key === 'Cache-Control'); return !!c && /max-age=(\d+)/.test(c.value) && Number(c.value.match(/max-age=(\d+)/)[1]) >= 86400; })());
+  check('hero shows a blurred placeholder while the photo loads', (() => { const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8'); return /\.hero-scene \{[^}]*url\("data:image\/webp;base64,/.test(css); })());
+  check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=warehouse-hero]")'));
+  check('hero shows the first photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /warehouse-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
+  check('hero has one static photo and no carousel dots', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 1
+    && (await evaluate('document.querySelectorAll(".hero-dots").length')) === 0
+    && await waitFor('[...document.querySelectorAll(".hero-slide")].every(i => i.complete && i.naturalWidth > 0)', 5000));
   check('footer: PURELINE HYGIENE on the left, "PureLine Hygiene" email link on the right (address hidden)', await evaluate('(() => { const b = document.querySelector(".footer-brand").getBoundingClientRect(), e = document.querySelector(".footer-email"); const r = e.getBoundingClientRect(); return document.querySelector(".footer-brand").textContent === "PURELINE HYGIENE" && e.getAttribute("href") === "mailto:Nextgeneration.ai7.0@gmail.com" && e.textContent.trim() === "PureLine Hygiene" && !document.body.innerText.includes("Nextgeneration") && r.left > b.right && Math.abs(r.right - document.querySelector(".footer-inner").getBoundingClientRect().right) < 2; })()'));
 
 
@@ -408,10 +462,30 @@ try {
   check('no FAQ question appears twice', await evaluate('(() => { const q = [...document.querySelectorAll(".faq-category summary")].map(s => s.textContent.trim().toLowerCase()); return new Set(q).size === q.length; })()'));
   check('most asked questions cover price, trial orders, Paarl, Lesotho, private label and samples', await evaluate('(() => { const t = document.getElementById("popular").textContent; return /R4\\.00 per pack/.test(t) && /trial order/i.test(t) && /Paarl, Western Cape/.test(t) && /Lesotho/.test(t) && /private label/i.test(t) && /samples/i.test(t); })()'));
   check('FAQ privacy answer gives the contact email', await evaluate('!!document.querySelector("#privacy a[href=\\"mailto:Nextgeneration.ai7.0@gmail.com\\"]")'));
+  check('the Google map sits inside the "Does customising my packs or delivery change the estimate?" answer', await evaluate('(() => { const d = [...document.querySelectorAll(".faq-category details")].find((x) => /Does customising my packs or delivery/.test(x.querySelector("summary").textContent)); const f = d && d.querySelector("iframe.faq-map"); return !!f && /^https:\\/\\/www\\.google\\.com\\/maps\\/embed\\?/.test(f.src) && /Spilo/.test(f.title) && !f.hasAttribute("style") && f.getBoundingClientRect().width > 250; })()'));
+  check('the security policy lets the map frame load, and nothing wider', (() => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')); const csp = JSON.stringify(v); const m = csp.match(/frame-src ([^;]*);/); return !!m && /https:\/\/www\.google\.com\/maps\/embed/.test(m[1]) && !/\*/.test(m[1]); })());
+  check('FAQ navbar has a Home button first, linking back to the landing page', await evaluate('(() => { const a = document.querySelector(".main-nav a"); return !!a && /Home/.test(a.textContent) && a.getAttribute("href") === "./" && document.querySelectorAll(".main-nav a").length === 3; })()'));
+  check('pages cross-fade smoothly (view transitions) and respect reduced motion', (() => { const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8'); return /@view-transition\s*\{\s*navigation:\s*auto/.test(css) && /::view-transition-new\(root\)/.test(css) && /prefers-reduced-motion[^}]*\{[^}]*view-transition/s.test(css); })());
   check('FAQ page links back to the landing page', await evaluate('!!document.querySelector(".back-link a[href=\\"./\\"]")'));
   await click('#about details summary');
   check('FAQ accordion opens', await evaluate('document.querySelector("#about details").open'));
   await screenshot('desktop-faq');
+  // Real navigation: FAQ -> Home through the navbar button should run a cross-page view transition (where the browser supports it).
+  if (await evaluate('"PageRevealEvent" in window')) {
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('pagereveal', (e) => { try { sessionStorage.setItem('vtfired', e.viewTransition ? '1' : '0'); } catch (_) {} });" });
+    let fired = false;
+    for (let attempt = 0; attempt < 4 && !fired; attempt++) {
+      await goto(`${BASE}/faq.html`);
+      await evaluate('sessionStorage.removeItem("vtfired")');
+      await click('.main-nav .nav-home');
+      await waitFor('location.pathname.indexOf("faq") === -1 && document.readyState === "complete"', 10000);
+      fired = (await evaluate('sessionStorage.getItem("vtfired")')) === '1';
+    }
+    // Informational only: Chromium may skip a transition when the new page paints very fast, and the page then simply loads normally.
+    console.log(fired ? '  ✔ FAQ -> Home ran a cross-page view transition' : '  (note: the browser skipped the FAQ -> Home view transition in this run; the page loaded normally)');
+  } else {
+    console.log('  (skipped view-transition navigation check: this browser has no cross-page view transitions)');
+  }
 
   // ---- Mobile ----
   // ---- Procurement page (not in the navigation bar) ----
@@ -432,13 +506,19 @@ try {
   await goto(`${BASE}/`);
   check('no horizontal scrolling on mobile', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
     String(await evaluate('document.documentElement.scrollWidth')));
-  check('We Specialise In sits between the hero and the estimator on mobile', await evaluate('!!document.querySelector(".hero + .credentials") && document.querySelector(".credentials").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top'));
+  for (const [pw, ph] of [[390, 667], [360, 640]]) {
+    await viewport(pw, ph, true);
+    await goto(`${BASE}/`);
+    check(`phone ${pw}x${ph}: nav, strip, headings and every pad photo fit on the first screen`, await evaluate('(() => { const t = [...document.querySelectorAll(".pad-tiles li")]; const last = t[t.length - 1].getBoundingClientRect(); const rows = new Set(t.map((x) => Math.round(x.getBoundingClientRect().top))).size; return t.length === 9 && last.bottom <= innerHeight && rows <= 2 && document.documentElement.scrollWidth <= innerWidth; })()'), String(await evaluate('Math.round([...document.querySelectorAll(".pad-tiles li")].pop().getBoundingClientRect().bottom)')));
+  }
+  await viewport(390, 844, true);
+  await goto(`${BASE}/`);
+  check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
   await click('.menu-toggle');
   check('mobile menu opens', await evaluate('getComputedStyle(document.querySelector(".main-nav")).display !== "none"'));
   await click('.menu-toggle');
   await screenshot('mobile-home');
   await shotElement('mobile-hero', '.hero');
-  await shotElement('mobile-credentials', '.credentials');
   await shotElement('mobile-estimator', '#calculator');
   await goto(`${BASE}/faq.html`);
   check('no horizontal scrolling on the mobile FAQ page', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));
