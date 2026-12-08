@@ -386,6 +386,7 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
+  check('public-sector strip is plain text: no images or emblems, with the no-endorsement note', await evaluate('(() => { const s = document.querySelector(".serve"); return !!s && s.querySelectorAll("li").length === 4 && !s.querySelector("img, svg, picture") && /does not mean any of these bodies has endorsed/.test(s.textContent); })()'));
   check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
   check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
   check('hero is a carousel of 6 photos with one dot each', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 6 && (await evaluate('document.querySelectorAll(".hero-dots button").length')) === 6
