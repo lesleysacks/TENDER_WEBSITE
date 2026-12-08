@@ -834,3 +834,29 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
   .hero-start, .est-step.is-current, .save-bar.is-ready [data-save-draft] { animation: none; }
   .est-step.is-current { box-shadow: 0 0 0 4px rgb(217 164 65 / 60%); }
 }
+
+/* ---------- Phones: the whole landing section, nav to pad photos, fits the first screen ---------- */
+@media (max-width: 760px) {
+  .logo-run { height: 3.3rem; }
+  .logo-track li { height: 2.6rem; padding: 0.2rem 0.5rem; }
+  .logo-track img { height: 2.1rem; max-width: 5.6rem; }
+  .logo-note { padding: 0.1rem 0.5rem 0.15rem; font-size: 0.58rem; }
+  .hero { padding-top: calc(3.3rem + 1.05rem + 0.7rem); padding-bottom: 1.1rem; }
+  .hero-eyebrow { gap: 0.4rem 0.7rem; margin-bottom: 0.5rem; }
+  .hero .hero-eyebrow-text { font-size: 0.84rem; line-height: 1.3; }
+  .hero-psa { height: 44px; }
+  .hero-eyebrow .hero-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .hero-badges li { gap: 0.35rem; padding: 0.2rem 0.4rem 0.2rem 0.25rem; }
+  .hero-badges img { width: 28px; height: 28px; }
+  .hero-badges svg { width: 24px; height: 24px; }
+  .hero-badges strong { font-size: 0.72rem; }
+  .hero-badges small { font-size: 0.6rem; line-height: 1.2; }
+  .hero h1 { max-width: none; font-size: clamp(1.7rem, 7.2vw, 1.95rem); line-height: 1.08; }
+  .hero-actions { gap: 0.7rem; }
+  .hero-actions .hero-text { font-size: 0.98rem; line-height: 1.32; }
+  .hero-start { padding: 0.6rem 1.4rem; font-size: 1.1rem; }
+  .pad-gallery { margin-top: 0.7rem; }
+  .pad-tiles { gap: 0.4rem; }
+  .pad-tiles li { width: 3rem; height: 3rem; }
+  .pad-note { margin-top: 0.4rem; }
+}

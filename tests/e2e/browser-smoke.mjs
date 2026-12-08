@@ -475,6 +475,13 @@ try {
   await goto(`${BASE}/`);
   check('no horizontal scrolling on mobile', await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
     String(await evaluate('document.documentElement.scrollWidth')));
+  for (const [pw, ph] of [[390, 667], [360, 640]]) {
+    await viewport(pw, ph, true);
+    await goto(`${BASE}/`);
+    check(`phone ${pw}x${ph}: nav, strip, headings and every pad photo fit on the first screen`, await evaluate('(() => { const t = [...document.querySelectorAll(".pad-tiles li")]; const last = t[t.length - 1].getBoundingClientRect(); const rows = new Set(t.map((x) => Math.round(x.getBoundingClientRect().top))).size; return t.length === 9 && last.bottom <= innerHeight && rows <= 2 && document.documentElement.scrollWidth <= innerWidth; })()'), String(await evaluate('Math.round([...document.querySelectorAll(".pad-tiles li")].pop().getBoundingClientRect().bottom)')));
+  }
+  await viewport(390, 844, true);
+  await goto(`${BASE}/`);
   check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
   await click('.menu-toggle');
   check('mobile menu opens', await evaluate('getComputedStyle(document.querySelector(".main-nav")).display !== "none"'));
