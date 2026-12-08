@@ -791,3 +791,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .pad-dialog p { margin: 0; color: var(--ink-2); }
 .pad-dialog .pad-dialog-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.78rem; }
 .pad-close { position: absolute; top: 0.5rem; right: 0.6rem; z-index: 2; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / 92%); color: var(--ink); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
+
+/* Phone menu spells out FAQs */
+.nav-full { display: none; }
+@media (max-width: 760px) { .nav-full { display: inline; } }

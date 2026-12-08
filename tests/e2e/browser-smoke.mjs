@@ -166,7 +166,13 @@ try {
   // ---- Hero ----
   check('hero heading', (await text('h1')) === 'World-Class Sanitary Pad Manufacturing right on Your doorstep');
   check('nav has Calculator and FAQs only',
-    (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.textContent.trim()).join("|")')) === 'Calculator|FAQs');
+    (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.firstChild.textContent.trim()).join("|")')) === 'Calculator|FAQs');
+  await viewport(390, 844);
+  await click('.menu-toggle');
+  check('phone menu spells out FAQs in brackets, desktop menu does not', (await text('.main-nav a:last-child')) === 'FAQs (Frequently Asked Questions)');
+  await click('.menu-toggle');
+  await viewport(1366, 768);
+  check('desktop menu shows just FAQs', (await evaluate('getComputedStyle(document.querySelector(".nav-full")).display')) === 'none');
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
   check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
