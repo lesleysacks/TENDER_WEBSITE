@@ -148,7 +148,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-text { max-width: 34rem; margin-top: 0.5rem; color: #fff; font-size: clamp(1.2rem, 1.9vw, 1.35rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
 /* Landing-area details: Made in South Africa mark and certification badges */
 .hero-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
-.hero-psa { width: auto; height: 44px; border-radius: 50%; background: #fff; padding: 2px; }
+.hero-psa { width: auto; height: 38px; margin-block: -10px; border-radius: 50%; background: #fff; padding: 2px; }
 .hero-badges { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .hero-badges li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem 0.4rem 0.5rem; background: rgb(255 255 255 / 94%); border-radius: 3px; color: var(--ink); }
 .hero-badges img { width: 46px; height: 46px; flex: none; border-radius: 50%; }
