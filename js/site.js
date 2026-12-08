@@ -49,9 +49,10 @@
     if (!photos.length) {
       scene.innerHTML = window.PureLineIllustrations.logisticsScene();
     } else {
+      const large = (config.photography && config.photography.heroLarge) || {};
       // Slides sit on top of each other and fade. Only the first loads straight away.
       scene.innerHTML = photos
-        .map((src, i) => `<img class="hero-slide${i === 0 ? ' is-active' : ''}" src="${src}" alt="${i === 0 ? 'Sanitary pad production line in a modern factory' : ''}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" aria-hidden="true"'} decoding="async" />`)
+        .map((src, i) => `<img class="hero-slide${i === 0 ? ' is-active' : ''}" src="${src}"${large[src] ? ` srcset="${src} 2000w, ${large[src]} 3840w" sizes="100vw"` : ''} alt="${i === 0 ? 'Sanitary pad production line in a modern factory' : ''}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" aria-hidden="true"'} decoding="async" />`)
         .join('');
       const slides = $$('.hero-slide', scene);
       const hero = scene.closest('.hero');
@@ -100,9 +101,11 @@
   // ---------- "Inside a pad" pictures: click for a larger view ----------
 
   const padDialog = $('[data-pad-dialog]');
+  let opener = null;
+  let openedByKeyboard = false;
   if (padDialog && typeof padDialog.showModal === 'function') {
     $$('[data-pad-open]').forEach((button) => {
-      button.addEventListener('click', () => {
+      button.addEventListener('click', (event) => {
         const item = button.closest('li');
         const img = $('img', item);
         $('[data-pad-dialog-img]', padDialog).src = img.currentSrc || img.src;
@@ -110,7 +113,14 @@
         $('[data-pad-dialog-title]', padDialog).textContent = $('.pad-cap strong', item).textContent;
         $('[data-pad-dialog-text]', padDialog).textContent = $('.pad-cap > span', item).textContent;
         padDialog.showModal();
+        opener = button;
+        openedByKeyboard = event.detail === 0;
       });
+    });
+    padDialog.addEventListener('close', () => {
+      // Mouse and touch: let go of the tile so it shrinks back. Keyboard: keep focus where it was.
+      if (opener && !openedByKeyboard) opener.blur();
+      opener = null;
     });
     const closeDialog = () => padDialog.close();
     $('[data-pad-close]', padDialog).addEventListener('click', closeDialog);

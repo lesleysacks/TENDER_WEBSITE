@@ -426,6 +426,11 @@ try {
   check('clicking a pad tile opens a larger view with its title and description', await waitFor('(() => { const d = document.querySelector("[data-pad-dialog]"); const i = d.querySelector("img"); return d.open && i.getBoundingClientRect().width > 200 && d.querySelector("h3").textContent === "Angled view" && d.querySelector("[data-pad-dialog-text]").textContent.length > 20; })()', 3000));
   await evaluate('document.querySelector("[data-pad-close]").click()');
   check('the larger view closes', await evaluate('!document.querySelector("[data-pad-dialog]").open'));
+  await click('.pad-tiles li:nth-child(3) button');
+  await waitFor('document.querySelector("[data-pad-dialog]").open', 3000);
+  await click('[data-pad-close]');
+  check('after a mouse click opens and closes the larger view, the tile lets go (not stuck enlarged with its description)', await waitFor('!document.querySelector("[data-pad-dialog]").open && !document.querySelector(".pad-tiles").contains(document.activeElement)', 3000));
+  check('the hero photo offers a 4K (3840 px) copy for big and high-density screens', await evaluate('(() => { const i = document.querySelector(".hero-slide"); return /factory-hero-4k\\.webp 3840w/.test(i.getAttribute("srcset") || ""); })()'));
   check('first hero photo is preloaded in the page head', await evaluate('!!document.querySelector("head link[rel=preload][as=image][href*=factory-hero]")'));
   check('hero shows the first factory photo behind the copy', (await waitFor('(() => { const i = document.querySelector(".hero [data-logistics-scene] img.is-active"); return !!i && /factory-hero\\.webp/.test(i.src) && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= innerWidth - 20; })()', 5000)) && !(await evaluate('!!document.querySelector(".distribution")')));
   check('hero has one static photo and no carousel dots', (await evaluate('document.querySelectorAll(".hero-slide").length')) === 1

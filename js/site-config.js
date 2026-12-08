@@ -23,6 +23,8 @@ window.PURELINE_CONFIG = Object.freeze({
     hero: Object.freeze([
       'assets/photography/factory-hero.webp',
     ]),
+    // Bigger copy of a hero photo for large and high-density screens (4K).
+    heroLarge: Object.freeze({ 'assets/photography/factory-hero.webp': 'assets/photography/factory-hero-4k.webp' }),
     heroSeconds: 3,
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
