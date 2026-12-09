@@ -21,10 +21,10 @@ window.PURELINE_CONFIG = Object.freeze({
   photography: Object.freeze({
     // Hero: one static photo of the production line (add more paths to bring the carousel back).
     hero: Object.freeze([
-      'assets/photography/warehouse-hero.webp',
+      'assets/photography/warehouse-hero-v2.webp',
     ]),
     // Bigger copy of a hero photo for large and high-density screens (4K).
-    heroLarge: Object.freeze({ 'assets/photography/warehouse-hero.webp': 'assets/photography/warehouse-hero-4k.webp' }),
+    heroLarge: Object.freeze({ 'assets/photography/warehouse-hero-v2.webp': 'assets/photography/warehouse-hero-4k-v2.webp' }),
     heroSeconds: 3,
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
