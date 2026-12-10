@@ -92,8 +92,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=73" />
-    <script src="js/strip-sync.js?v=73"></script>
+    <link rel="stylesheet" href="css/styles.css?v=74" />
+    <script src="js/strip-sync.js?v=74"></script>
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -139,14 +139,35 @@
               </li>
             </ul>
             </div>
-            <h1 id="hero-title">World-Class Sanitary Pad Manufacturing right on Your doorstep</h1>
-            <p class="hero-sub">We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.</p>
+            <h1 id="hero-title">Tender-ready sanitary pads, made in Paarl.</h1>
+            <p class="hero-sub">High-absorbency bulk pads from our local facility to your destination. Two quick questions and you see your estimate.</p>
 
           </div>
         </div>
         <div class="container pad-gallery">
+          <div class="hero-quick" data-hero-quick role="group" aria-label="Two quick questions to start your estimate">
+            <div class="quick-row">
+              <p class="quick-q"><span class="quick-num" aria-hidden="true">1</span>Which describes you?</p>
+              <div class="quick-chips" data-quick-who>
+                <button type="button" class="quick-chip" data-who="tender-secured" aria-pressed="false">Secured a tender</button>
+                <button type="button" class="quick-chip" data-who="tender-preparing" aria-pressed="false">Preparing a tender</button>
+                <button type="button" class="quick-chip" data-who="organisation" aria-pressed="false">NGO or charity</button>
+                <button type="button" class="quick-chip" data-who="own-brand" aria-pressed="false">Own brand</button>
+                <button type="button" class="quick-chip" data-who="procurement" aria-pressed="false">Procurement officer</button>
+              </div>
+            </div>
+            <div class="quick-row">
+              <p class="quick-q"><span class="quick-num" aria-hidden="true">2</span>Roughly how many packs of 10?</p>
+              <div class="quick-chips" data-quick-qty>
+                <button type="button" class="quick-chip" data-packs="1000" aria-pressed="false">1,000</button>
+                <button type="button" class="quick-chip" data-packs="10000" aria-pressed="false">10,000</button>
+                <button type="button" class="quick-chip" data-packs="50000" aria-pressed="false">50,000</button>
+                <button type="button" class="quick-chip" data-packs="unsure" aria-pressed="false">Not sure yet</button>
+              </div>
+            </div>
+          </div>
           <div class="hero-actions">
-            <p class="hero-text"><a class="hero-start" href="#lead-type">Let's get you started <span aria-hidden="true">↓</span></a></p>
+            <p class="hero-text"><a class="hero-start" href="#lead-type">Get my estimate <span aria-hidden="true">↓</span></a></p>
           <ul class="pad-tiles" aria-label="What is inside a sanitary pad, from different angles">
             <li><button type="button" class="pad-tile" data-pad-open aria-label="Enlarge: Top view"><span class="pad-thumb"><img class="pad-photo" src="assets/pad/photo-top-view.webp" width="112" height="112" alt="Sanitary pad with wings open, seen from above" loading="lazy" decoding="async" /></span></button><span class="pad-cap"><strong>Top view</strong><span>Wings open: a soft, quilted surface with a shaped centre.</span></span></li>
             <li><button type="button" class="pad-tile" data-pad-open aria-label="Enlarge: Angled view"><span class="pad-thumb"><img class="pad-photo" src="assets/pad/photo-angled.webp" width="112" height="112" alt="Sanitary pad with wings, seen at an angle" loading="lazy" decoding="async" /></span></button><span class="pad-cap"><strong>Angled view</strong><span>A flexible, shaped pad with wings and channels along the centre.</span></span></li>
@@ -512,7 +533,7 @@
                 </div>
 
                 <div class="turnstile" data-turnstile hidden></div>
-                <p class="notice">This is a quote request for review — not a confirmed order.</p>
+                <p class="notice"><strong>No commitment required.</strong> This is a quote request for review — not a confirmed order.</p>
                 <button class="btn btn-primary" type="submit" data-submit-enquiry><span data-label>Submit My Enquiry</span></button>
                 <p class="form-status" data-form-status role="status"></p>
               </form>
@@ -561,14 +582,15 @@
       <p data-pad-dialog-text></p>
       <p class="pad-dialog-note">Illustrative image, not a technical specification.</p>
     </dialog>
-    <script src="shared/quantity.js?v=73"></script>
-    <script src="shared/pricing.js?v=73"></script>
-    <script src="shared/lead-schema.js?v=73"></script>
-    <script src="js/site-config.js?v=73"></script>
-    <script src="js/visual-tiers.js?v=73"></script>
-    <script src="js/illustrations.js?v=73"></script>
-    <script src="js/site.js?v=73"></script>
-    <script src="js/estimator.js?v=73"></script>
-    <script src="js/lead-funnel.js?v=73"></script>
+    <script src="shared/quantity.js?v=74"></script>
+    <script src="shared/pricing.js?v=74"></script>
+    <script src="shared/lead-schema.js?v=74"></script>
+    <script src="js/site-config.js?v=74"></script>
+    <script src="js/visual-tiers.js?v=74"></script>
+    <script src="js/illustrations.js?v=74"></script>
+    <script src="js/site.js?v=74"></script>
+    <script src="js/estimator.js?v=74"></script>
+    <script src="js/lead-funnel.js?v=74"></script>
+    <script src="js/hero-quick.js?v=74"></script>
   </body>
 </html>

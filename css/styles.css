@@ -887,3 +887,26 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 .hero-scene img.hero-slide.is-active { animation: hero-in 450ms ease both; }
 @keyframes hero-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-scene img.hero-slide.is-active { animation: none; } }
+
+/* ---------- Landing quick questions (tap to answer; they drive the real Step 1 and Step 2) ---------- */
+.hero-quick { display: grid; gap: 0.55rem; margin: 0 0 0.9rem; max-width: 56rem; }
+.quick-row { display: grid; gap: 0.4rem; }
+.quick-q { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: #fff; font-size: 1.02rem; font-weight: 800; }
+.quick-num { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--amber); color: #1a1a1a; font-size: 0.8rem; font-weight: 800; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.quick-chip {
+  min-height: 2.4rem; padding: 0.35rem 0.85rem; border: 1.5px solid rgb(255 255 255 / 70%); border-radius: 999px;
+  background: rgb(20 35 42 / 55%); color: #fff; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.quick-chip:hover { background: rgb(255 255 255 / 20%); border-color: #fff; }
+.quick-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.quick-chip[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1a1a; }
+@media (prefers-reduced-motion: reduce) { .quick-chip { transition: none; } }
+@media (max-width: 760px) {
+  /* Phones: keep navbar → every pad photo on the first screen; the two questions sit directly under the photos. */
+  .pad-gallery { display: flex; flex-direction: column; }
+  .pad-gallery .hero-quick { order: 3; margin: 0.6rem 0 0; gap: 0.5rem; }
+  .quick-q { font-size: 0.92rem; }
+  .quick-chip { min-height: 2.75rem; padding: 0.3rem 0.7rem; font-size: 0.86rem; }
+}

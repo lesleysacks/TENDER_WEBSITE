@@ -165,7 +165,7 @@ try {
   await shotElement('section-estimator', '#calculator');
 
   // ---- Hero ----
-  check('hero heading', (await text('h1')) === 'World-Class Sanitary Pad Manufacturing right on Your doorstep');
+  check('hero heading', (await text('h1')) === 'Tender-ready sanitary pads, made in Paarl.');
   check('nav has Calculator and FAQs only',
     (await evaluate('[...document.querySelectorAll(".main-nav a")].map(a => a.firstChild.textContent.trim()).join("|")')) === 'Calculator|FAQs');
   await viewport(390, 844);
@@ -176,8 +176,8 @@ try {
   check('desktop menu shows just FAQs', (await evaluate('getComputedStyle(document.querySelector(".nav-full")).display')) === 'none');
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
-  check('hero sub-heading and line', (await text('.hero-sub')) === 'We are specialist manufacturers delivering high-absorbency, bulk feminine products straight from our local facility to your destination.'
-    && (await text('.hero-text')) === "Let's get you started ↓"
+  check('hero sub-heading and line', (await text('.hero-sub')) === 'High-absorbency bulk pads from our local facility to your destination. Two quick questions and you see your estimate.'
+    && (await text('.hero-text')) === 'Get my estimate ↓'
     && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
     && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
@@ -416,6 +416,13 @@ try {
 
   // ---- Hero image + removed sections ----
   check('removed sections are gone (Solutions, Quality, Process, landing FAQs, Contact)', (await evaluate('!document.querySelector("#solutions, #faqs, #contact, #quality-title, #process-title")')));
+  check('landing offers two tap-to-answer questions (who you are, how many packs) that drive the real Step 1 and packs box', await evaluate('(() => { const q = document.querySelector("[data-hero-quick]"); return !!q && q.querySelectorAll("[data-who]").length === 5 && q.querySelectorAll("[data-packs]").length === 4; })()'));
+  await evaluate('document.querySelector("[data-who=\\"organisation\\"]").click()');
+  check('tapping a "who" chip ticks the real Step 1 box and shows as chosen', await evaluate('document.querySelector("input[name=leadType][value=organisation]").checked && document.querySelector("[data-who=organisation]").getAttribute("aria-pressed") === "true" && document.querySelector("[data-who=\\"own-brand\\"]").getAttribute("aria-pressed") === "false"'));
+  await evaluate('document.querySelector("[data-packs=\\"10000\\"]").click()');
+  check('tapping a quantity chip fills the real packs-of-10 box and the pad count', await waitFor('document.querySelector("[data-pack-input]").value.replace(/\\D/g, "") === "10000" && document.querySelector("[data-qty-input]") && document.querySelector("[data-qty-input]").value.replace(/\\D/g, "") === "100000"', 3000));
+  check('quantity chip shows as chosen and "Not sure yet" does not', await evaluate('document.querySelector("[data-packs=\\"10000\\"]").getAttribute("aria-pressed") === "true" && document.querySelector("[data-packs=unsure]").getAttribute("aria-pressed") === "false"'));
+  check('typing in the real packs box un-highlights the chip', await (async () => { await evaluate('(() => { const i = document.querySelector("[data-pack-input]"); i.value = "2500"; i.dispatchEvent(new Event("input", { bubbles: true })); })()'); return evaluate('document.querySelector("[data-packs=\\"10000\\"]").getAttribute("aria-pressed") === "false"'); })());
   check('logo strip keeps moving and is never paused by hover or touch (no pause rule), and it carries on across a reload', (() => { const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8'); return !/logo-strip:hover[^{]*\{[^}]*animation-play-state/.test(css) && !/\.logo-run[^{]*\{[^}]*animation-play-state/.test(css) && /animation: logo-run 60s linear infinite; animation-delay: var\(--strip-delay/.test(css) && /LOOP_SECONDS = 60/.test(fs.readFileSync(path.join(ROOT, 'js', 'strip-sync.js'), 'utf8')); })());
   const stripDelay = await evaluate('getComputedStyle(document.querySelector(".logo-run")).animationDelay');
   const stripA = await evaluate('getComputedStyle(document.querySelector(".logo-run")).transform');
