@@ -92,7 +92,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=86" />
+    <link rel="stylesheet" href="css/styles.css?v=87" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -449,7 +449,7 @@
             <p class="form-error" data-stage1-error role="alert" hidden></p>
             <p class="success-note" data-stage1-success role="status" hidden>
               <span class="success-icon" aria-hidden="true">✓</span>
-              <span>Requirements saved — 75% complete. Add your contact details below to finish.</span>
+              <span>Requirements saved — 75% complete. Press Continue to add your contact details and finish.</span>
             </p>
           </section>
           </div>
@@ -564,6 +564,16 @@
           </section>
         </div>
       </section>
+      <!-- After saving: a progress bar fixed to the bottom of the screen; its button opens the contact-details form (Step 3). -->
+      <div class="continue-bar" data-continue-bar role="region" aria-label="Continue your enquiry" hidden>
+        <div class="container continue-inner">
+          <div class="continue-progress">
+            <span class="continue-text mono">75% · Requirements saved</span>
+            <span class="continue-track" aria-hidden="true"><span class="continue-fill"></span></span>
+          </div>
+          <button class="btn btn-primary" type="button" data-continue-details>Continue to your details <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
     </main>
 
     <footer class="site-footer">

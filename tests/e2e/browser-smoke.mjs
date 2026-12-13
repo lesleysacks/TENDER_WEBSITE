@@ -386,7 +386,13 @@ try {
   check('answered Step 1 shows next to Save', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'done'
     && (await text('[data-step1-answer]')) === 'Secured a tender');
   await click('[data-save-draft]');
-  check('stage 1 saves a draft and shows stage 2', await waitFor('!document.querySelector("[data-stage2]").hidden'));
+  check('stage 1 saves a draft; the contact form stays closed and a progress bar with a Continue button is fixed to the bottom of the screen', await waitFor('!document.querySelector("[data-continue-bar]").hidden')
+    && await evaluate('document.querySelector("[data-stage2]").hidden')
+    && /^75%/.test(await text('.continue-text')) && /Continue to your details/.test(await text('[data-continue-details]'))
+    && await evaluate('(() => { const r = document.querySelector("[data-continue-bar]").getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 2 && getComputedStyle(document.querySelector("[data-continue-bar]")).position === "fixed"; })()'));
+  await click('[data-continue-details]');
+  check('pressing Continue opens the contact form, hides the bar and focuses the Step 3 heading', await waitFor('!document.querySelector("[data-stage2]").hidden')
+    && await evaluate('document.querySelector("[data-continue-bar]").hidden') && await waitFor('document.activeElement && document.activeElement.id === "stage2-title"'));
   check('green "Requirements saved — 75% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 75% complete/.test(await text('[data-stage1-success]')));
   check('no bot check shown when Turnstile is off', await evaluate('document.querySelector("[data-turnstile]").hidden'));
   check('progress shows 75% (Step 1, packs and price all chosen)', /^75%/.test(await text('[data-progress-text]')));
@@ -406,8 +412,11 @@ try {
   check('edited quantity syncs to the saved draft', await waitFor('document.querySelector("[data-sync-status]").dataset.status === "saved"', 5000)
     && store.get(draft.id).requirements.quantity === 40000);
   await goto(`${BASE}/`);
-  check('draft survives a page refresh', await waitFor('!document.querySelector("[data-stage2]").hidden')
+  check('draft survives a page refresh: the bar is back and the form waits for Continue', await waitFor('!document.querySelector("[data-continue-bar]").hidden')
+    && await evaluate('document.querySelector("[data-stage2]").hidden')
     && (await evaluate('document.querySelector("[data-qty-input]").value')) === '40,000');
+  await click('[data-continue-details]');
+  check('after the refresh, Continue opens the contact form again', await waitFor('!document.querySelector("[data-stage2]").hidden'));
 
   // ---- Stage 2 ----
   await type('[name="fullName"]', 'Thandi Mokoena');

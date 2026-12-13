@@ -49,6 +49,7 @@ check('a wrong type is refused in the browser', /Not a supported type/.test(awai
 await input.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
 check('before saving, the logo waits in the browser', /logo\.png.*sent when you save/.test(await page.locator('.artwork-item.is-queued').innerText()));
 await page.locator('[data-save-draft]').click();
+await page.locator('[data-continue-details]').click();
 await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 15000 });
 await page.locator('.artwork-item.is-saved').waitFor({ timeout: 15000 });
 check('after Save and continue the logo is uploaded and shows saved', /logo\.png.*Saved/.test(await page.locator('.artwork-item.is-saved').innerText()));
@@ -57,6 +58,8 @@ await page.reload();
 await page.locator('.artwork-item.is-saved').waitFor({ timeout: 10000 }).catch(() => {});
 await page.locator('[data-req=packaging]').check({ force: true }).catch(() => {});
 check('the saved file list survives a refresh', (await page.locator('.artwork-item.is-saved').count()) === 1);
+await page.locator('[data-continue-details]').click();
+await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 10000 });
 
 await page.locator('[name=fullName]').fill('Test Person');
 await page.locator('[name=location]').fill('Paarl');
@@ -78,6 +81,7 @@ await skip.locator('[data-pack-price-input]').fill('4.00');
 await skip.locator('[data-save-draft]').waitFor({ state: 'visible', timeout: 5000 });
 check('Step 2 done shows Save and continue and the optional packaging/delivery button, with packaging still closed', await skip.locator('[data-step2-more-open]').isVisible() && await skip.locator('[data-step2-more]').isHidden());
 await skip.locator('[data-save-draft]').click();
+await skip.locator('[data-continue-details]').click();
 await skip.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 10000 });
 check('saving without packaging or delivery goes straight to the contact form', await skip.locator('[data-step2-more]').isHidden() && await skip.locator('[data-stage2]').isVisible());
 await skip.close();
