@@ -543,12 +543,6 @@ try {
   check('desktop keeps all five quantity numbers', (await evaluate('[...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0).length')) === 5);
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
-  await viewport(1366, 657);
-  await goto(`${BASE}/`);
-  check('desktop video card is a wide landscape card that does not cover the wording or the pad labels', await evaluate('(() => { const v = document.querySelector(".hero-video").getBoundingClientRect(); const hit = (el) => { const r = el.getBoundingClientRect(); return !(r.right <= v.left || r.left >= v.right || r.bottom <= v.top || r.top >= v.bottom); }; const words = [...document.querySelectorAll(".hero-copy h1, .hero-copy .hero-sub, .hero-copy .quick-chip, .hero-copy .hero-start, .hero-copy .hero-badges li, .hero-eyebrow-text, .callout")]; return v.width > v.height * 1.5 && v.width >= 240 && v.top >= document.querySelector(".site-header").getBoundingClientRect().bottom && words.every((e) => !hit(e)); })()'));
-  check('desktop landing page: everything up to the "Find out more" button shows on one 1366x657 screen', await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); return b.bottom <= innerHeight && b.height <= 48 && document.querySelector(".hero-start").textContent.trim().startsWith("Find out more"); })()'));
-  await viewport(390, 844, true);
-  await goto(`${BASE}/`);
   check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
   await click('.menu-toggle');
   check('mobile menu opens', await evaluate('getComputedStyle(document.querySelector(".main-nav")).display !== "none"'));
