@@ -92,7 +92,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=77" />
+    <script src="js/theme.js?v=78"></script>
+    <link rel="stylesheet" href="css/styles.css?v=79" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -107,6 +108,11 @@
           <span></span><span></span>
         </button>
         <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg>
+            <span class="theme-label" data-theme-label>Dark mode</span>
+          </button>
           <a href="#calculator">Calculator</a>
           <a href="faq.html">FAQs<span class="nav-full"> (Frequently Asked Questions)</span></a>
         </nav>
@@ -592,7 +598,7 @@
     <script src="js/estimator.js?v=75"></script>
     <script src="js/lead-funnel.js?v=75"></script>
     <script src="js/hero-quick.js?v=75"></script>
-    <script src="js/hero-video.js?v=77"></script>
-    <script src="js/step2-continue.js?v=77"></script>
+    <script src="js/hero-video.js?v=78"></script>
+    <script src="js/step2-continue.js?v=78"></script>
   </body>
 </html>
