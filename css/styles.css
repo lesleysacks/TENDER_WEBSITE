@@ -317,6 +317,7 @@ section[tabindex="-1"]:focus { outline: none; }
   display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 44px; padding: 0.15rem 0.25rem;
   border: 0; background: transparent; color: var(--muted); font: 500 0.72rem var(--mono); cursor: pointer; white-space: nowrap;
 }
+.qty-mark[data-pos="10"] { --p: 0.1; }
 .qty-mark[data-pos="25"] { --p: 0.25; }
 .qty-mark[data-pos="50"] { --p: 0.5; }
 .qty-mark[data-pos="75"] { --p: 0.75; }
@@ -903,3 +904,6 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 .step2-continue { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; }
 .step2-continue .hint { margin: 0; }
 .step2-continue[hidden], [data-step2-more][hidden] { display: none; }
+
+.qty-limit { margin: 0.3rem 0 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--amber, #c77a00); background: rgb(199 122 0 / 10%); font-size: 0.88rem; color: var(--ink); }
+.qty-limit[hidden] { display: none; }

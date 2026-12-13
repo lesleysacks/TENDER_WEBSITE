@@ -30,6 +30,7 @@
     supplyFoot: $('[data-visual-foot]'),
     priceNote: $('[data-price-note]'),
     qtyLoose: $('[data-qty-loose]'),
+    qtyLimit: $('[data-qty-limit]'),
     priceInput: $('[data-price-input]'),
     priceRange: $('[data-price-range]'),
     priceSteps: $$('[data-price-step]'),
@@ -75,6 +76,7 @@
   // ---------- Rendering ----------
 
   function renderQuantityControls(source) {
+    if (els.qtyLimit && source !== 'input' && source !== 'packs' && source !== 'limit') els.qtyLimit.hidden = true;
     const formatted = Q.formatQuantity(state.quantity);
     if (source !== 'range') els.range.value = String(Q.quantityToSlider(state.quantity));
     els.range.setAttribute('aria-valuetext', `${packsText(state.quantity).packs} packs (${formatted} pads)`);
@@ -169,9 +171,42 @@
 
   els.range.addEventListener('input', () => setQuantity(Q.sliderToQuantity(els.range.value), 'range'));
 
+  // Thousands separators appear as the visitor types (12000 -> 12,000) and the cursor stays where it was.
+  function groupAsTyped(input) {
+    const raw = input.value;
+    const caret = input.selectionStart == null ? raw.length : input.selectionStart;
+    const digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+    const digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (grouped === raw) return;
+    input.value = grouped;
+    let seen = 0, pos = 0;
+    while (pos < grouped.length && seen < digitsBefore) { if (/\d/.test(grouped[pos])) seen += 1; pos += 1; }
+    try { input.setSelectionRange(pos, pos); } catch (e) { /* not every input type allows it */ }
+  }
+  // Tell the visitor when a typed number is above the most the estimator takes (instead of silently changing it).
+  function showLimit(digitsText, perUnit) {
+    const typed = Number(String(digitsText).replace(/\D/g, '').slice(0, 12) || 0) * perUnit;
+    const over = typed > Q.MAX_QUANTITY;
+    if (els.qtyLimit) els.qtyLimit.hidden = !over;
+    return over;
+  }
+  // Page Up / Page Down move ten steps at a time in the number boxes.
+  function bigStep(event) {
+    if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
+    event.preventDefault();
+    const direction = event.key === 'PageUp' ? 1 : -1;
+    let next = state.quantity;
+    for (let i = 0; i < 10; i += 1) next = Q.stepQuantity(next, direction);
+    setQuantity(next);
+  }
+  [els.input, els.packInput, els.range].forEach((el) => el && el.addEventListener('keydown', bigStep));
+
   els.input.addEventListener('input', () => {
+    groupAsTyped(els.input);
+    const over = showLimit(els.input.value, 1);
     const parsed = Q.parseQuantityInput(els.input.value);
-    setQuantity(parsed === null ? 0 : parsed, 'input');
+    setQuantity(parsed === null ? 0 : parsed, over ? 'limit' : 'input');
   });
   els.input.addEventListener('blur', () => {
     els.input.value = Q.formatQuantity(state.quantity);
@@ -179,8 +214,10 @@
 
   // Packs of 10: typing packs sets the pad quantity to packs × 10.
   els.packInput.addEventListener('input', () => {
+    groupAsTyped(els.packInput);
+    const over = showLimit(els.packInput.value, P.PACK_SIZE);
     const packs = Q.parseQuantityInput(els.packInput.value);
-    setQuantity(packs === null ? 0 : packs * P.PACK_SIZE, 'packs');
+    setQuantity(packs === null ? 0 : packs * P.PACK_SIZE, over ? 'limit' : 'packs');
   });
   els.packInput.addEventListener('blur', () => {
     els.packInput.value = packsText(state.quantity).packs;
