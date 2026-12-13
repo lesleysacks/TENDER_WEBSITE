@@ -177,7 +177,7 @@ try {
   check('FAQs nav links to the full FAQ page', (await evaluate('document.querySelector(".main-nav a:last-child").getAttribute("href")')) === 'faq.html');
   check('hero call-to-action buttons removed', !(await evaluate('!!document.querySelector(".hero .cta-row")')));
   check('hero sub-heading and line', (await text('.hero-sub')) === 'High-absorbency bulk pads from our local facility to your destination.'
-    && (await text('.hero-text')) === 'Get my estimate ↓'
+    && (await text('.hero-text')) === 'Find out more ↓'
     && (await evaluate('getComputedStyle(document.querySelector(".hero-text")).color')) === (await evaluate('getComputedStyle(document.querySelector(".hero h1")).color'))
     && parseFloat(await evaluate('getComputedStyle(document.querySelector(".hero-text")).fontSize')) >= 19);
   check('Step 1 is the card heading with "Tick the box that best describes you."', (await text('#lead-type .hero-step')) === 'Step 1'
@@ -529,7 +529,7 @@ try {
   for (const [pw, ph] of [[390, 667], [360, 640]]) {
     await viewport(pw, ph, true);
     await goto(`${BASE}/`);
-    check(`phone ${pw}x${ph}: nav, headline, "Get my estimate" button and the pad mockup fit on the first screen, no sideways scroll`, await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); const a = document.querySelector(".hero-art").getBoundingClientRect(); const h = document.querySelector("#hero-title").getBoundingClientRect(); return h.top > 0 && b.bottom <= innerHeight && a.bottom <= innerHeight + 4 && a.height > 80 && document.documentElement.scrollWidth <= innerWidth; })()'), String(await evaluate('JSON.stringify([document.querySelector(".hero-start").getBoundingClientRect().bottom, document.querySelector(".hero-art").getBoundingClientRect().bottom, innerHeight])')));
+    check(`phone ${pw}x${ph}: nav, headline, "Find out more" button and the pad mockup fit on the first screen, no sideways scroll`, await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); const a = document.querySelector(".hero-art").getBoundingClientRect(); const h = document.querySelector("#hero-title").getBoundingClientRect(); return h.top > 0 && b.bottom <= innerHeight && a.bottom <= innerHeight + 4 && a.height > 80 && document.documentElement.scrollWidth <= innerWidth; })()'), String(await evaluate('JSON.stringify([document.querySelector(".hero-start").getBoundingClientRect().bottom, document.querySelector(".hero-art").getBoundingClientRect().bottom, innerHeight])')));
   }
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
@@ -541,6 +541,11 @@ try {
   await viewport(1366, 768);
   await goto(`${BASE}/`);
   check('desktop keeps all five quantity numbers', (await evaluate('[...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0).length')) === 5);
+  await viewport(390, 844, true);
+  await goto(`${BASE}/`);
+  await viewport(1366, 657);
+  await goto(`${BASE}/`);
+  check('desktop landing page: everything up to the "Find out more" button shows on one 1366x657 screen', await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); return b.bottom <= innerHeight && b.height <= 48 && document.querySelector(".hero-start").textContent.trim().startsWith("Find out more"); })()'));
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
   check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));

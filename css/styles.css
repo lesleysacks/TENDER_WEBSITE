@@ -848,7 +848,7 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 .hero-start:focus-visible { outline-color: var(--ink); }
 .hero-side { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; min-width: 0; }
 .hero-side { position: relative; }
-@media (min-width: 1001px) { .hero-video { position: absolute; right: 0; top: -13.5rem; z-index: 2; } .hero-art { transform: scale(1.2); transform-origin: 40% 55%; } }
+@media (min-width: 1001px) { .hero-video { position: absolute; right: 0; top: -8.5rem; z-index: 2; } .hero-art { transform: scale(1.2); transform-origin: 40% 55%; } }
 .hero-art { position: relative; flex: 1 1 auto; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1048 / 560; }
 .hero-art-img { display: block; width: 100%; height: 100%; }
 .hero-callouts { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -991,3 +991,19 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 :root[data-theme="dark"] .btn-primary { color: #08171a; }
 :root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7ccabd; }
 :root[data-theme="dark"] .skip-link { background: #0a1316; color: #e6eeec; }
+
+/* Desktop landing page: a more compact hero, so everything up to the "Find out more" button shows on one screen (phones are unchanged) */
+@media (min-width: 1001px) {
+  .hero { padding: 1rem 0 1.5rem; }
+  .hero-eyebrow { margin-bottom: 0.4rem; }
+  .hero-psa { height: 36px; }
+  .hero-badges li { padding-block: 0.15rem; }
+  .hero h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); }
+  .hero-sub { margin-top: 0.4rem; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.35; }
+  .hero-quick { gap: 0.35rem; margin-bottom: 0.6rem; }
+  .quick-q { font-size: 0.92rem; }
+  .quick-chip { min-height: 2.3rem; padding: 0.15rem 0.75rem; font-size: 0.88rem; }
+  .hero-actions { gap: 0.5rem; }
+  .hero-start { padding: 0.45rem 1.25rem; border-width: 1.5px; font-size: 1rem; }
+  .callout-2 { right: 13%; }
+}
