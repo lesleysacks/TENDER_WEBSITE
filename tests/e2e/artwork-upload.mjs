@@ -38,6 +38,7 @@ await page.locator('input[name=leadType][value=tender-secured]').check({ force: 
 await page.locator('[data-pack-input]').fill('500');
 await page.locator('[data-pack-price-input]').fill('4.00');
 check('upload block hidden until customise is ticked', await page.locator('[data-artwork]').isHidden());
+await page.locator('[data-step2-more-open]').click();
 await page.locator('[data-req=packaging]').check({ force: true });
 await page.locator('[data-artwork]').waitFor({ state: 'visible', timeout: 5000 });
 check('ticking customise opens the packaging questions with the upload box', await page.locator('[data-packaging-panel]').isVisible() && await page.locator('[data-artwork]').isVisible());
