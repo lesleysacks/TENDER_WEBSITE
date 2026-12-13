@@ -93,7 +93,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="js/theme.js?v=78"></script>
-    <link rel="stylesheet" href="css/styles.css?v=79" />
+    <link rel="stylesheet" href="css/styles.css?v=80" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -327,12 +327,8 @@
             </section>
           </div>
 
-          <!-- The form stops here until the visitor has chosen their price and presses Continue -->
-          <div class="step2-continue" data-step2-continue>
-            <p class="hint">Happy with your price? Next, tell us about packaging and delivery (both optional).</p>
-            <button class="btn btn-primary" type="button" data-step2-more-open aria-controls="step2-more" aria-expanded="false"><span>Continue to packaging and delivery</span> <span aria-hidden="true">↓</span></button>
-          </div>
-
+          <!-- The form stops after Step 2. Once Step 2 is done, the visitor can add packaging/delivery (optional) or save straight away -->
+          <div class="step2-gate" data-step2-gate hidden>
           <div id="step2-more" data-step2-more hidden>
           <div class="est-row est-row-extra">
             <!-- Step 3: packaging -->
@@ -435,6 +431,8 @@
             </section>
           </div>
 
+          </div>
+
           <!-- Save requirements as a draft (50%) -->
           <section class="est-step save-bar" data-stage1 aria-label="Save your requirements">
             <!-- Reminder of the Step 1 answer (asked at the top of the page) right before saving -->
@@ -451,7 +449,8 @@
             </div>
             <div class="stage1-actions">
               <button class="btn btn-primary" type="button" data-save-draft><span data-label>Save and continue</span></button>
-              <p class="hint">Saved as a draft. No login needed.</p>
+              <button class="btn btn-outline-dark" type="button" data-step2-more-open aria-controls="step2-more" aria-expanded="false"><span>Add packaging or delivery (optional)</span></button>
+              <p class="hint">Packaging and delivery are optional. Saved as a draft, no login needed.</p>
             </div>
             <p class="form-error" data-stage1-error role="alert" hidden></p>
             <p class="success-note" data-stage1-success role="status" hidden>

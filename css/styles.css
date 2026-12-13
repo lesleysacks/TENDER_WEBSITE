@@ -901,9 +901,12 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 }
 
 /* Step 2 stops after the price; Continue opens packaging and delivery */
-.step2-continue { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; }
-.step2-continue .hint { margin: 0; }
-.step2-continue[hidden], [data-step2-more][hidden] { display: none; }
+.step2-gate { margin-top: 1rem; }
+.step2-gate[hidden], [data-step2-more][hidden], [data-step2-more-open][hidden] { display: none; }
+@media (max-width: 760px) {
+  .stage1-actions .btn { width: 100%; justify-content: center; }
+  .qty-mark[data-qty-mark="25000"], .qty-mark[data-qty-mark="75000"] { display: none; }
+}
 
 .qty-limit { margin: 0.3rem 0 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--amber, #c77a00); background: rgb(199 122 0 / 10%); font-size: 0.88rem; color: var(--ink); }
 .qty-limit[hidden] { display: none; }

@@ -234,6 +234,7 @@ try {
   check('the dark choice is still there after a page refresh (no flash of the light page)', await evaluate('document.documentElement.getAttribute("data-theme") === "dark"'));
   await click('[data-theme-toggle]');
   check('pressing again goes back to light', await evaluate('!document.documentElement.hasAttribute("data-theme") && localStorage.getItem("pureline-theme") === "light"'));
+  check('before Step 2 is done the page stops: no Save and continue, packaging or delivery yet', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); return g.hidden && getComputedStyle(g).display === "none" && document.querySelector("[data-save-draft]").getBoundingClientRect().height === 0; })()'));
   check('opens at 0 packs and R0.00 per pack', (await evaluate('document.querySelector("[data-pack-input]").value')) === '0'
     && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '0.00' && (await evaluate('document.querySelector("[data-price-input]").value')) === '0.00');
   check('at 0 packs and R0 the estimate reads R0.00', (await text('.cost-result-kicker')) === 'You asked for 0 packs at your required price of R0.00 per pack.'
@@ -343,9 +344,9 @@ try {
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
   check('the extra-cost note under the customise box shows only when it is ticked', await evaluate('document.querySelector("[data-packaging-note]").hidden'));
   check('packaging questions and delivery questions stay closed until needed', await evaluate('document.querySelector("[data-packaging-panel]").hidden && document.querySelector("[data-delivery-panel]").hidden'));
-  check('Step 2 stops after the price: packaging, delivery and the save button are hidden until Continue is pressed', await evaluate('(() => { const m = document.querySelector("[data-step2-more]"); const c = document.querySelector("[data-step2-more-open]"); return m.hidden && getComputedStyle(m).display === "none" && getComputedStyle(c).display !== "none" && c.getAttribute("aria-expanded") === "false" && !!document.querySelector("[data-step2-more] [data-save-draft]") && !document.querySelector("[data-stage2]").closest("[data-step2-more]"); })()'));
+  check('Step 2 is done, so the two choices show: Save and continue straight away, or add packaging/delivery (optional); packaging and delivery are still closed', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); const m = document.querySelector("[data-step2-more]"); const s = document.querySelector("[data-save-draft]"); const o = document.querySelector("[data-step2-more-open]"); return !g.hidden && getComputedStyle(g).display !== "none" && m.hidden && getComputedStyle(m).display === "none" && s.getBoundingClientRect().height > 0 && o.getBoundingClientRect().height > 0 && !s.closest("[data-step2-more]") && o.getAttribute("aria-expanded") === "false" && !document.querySelector("[data-stage2]").closest("[data-step2-gate]"); })()'));
   await click('[data-step2-more-open]');
-  check('Continue opens packaging and delivery (optional) with the Save and continue button below them, and hides itself', await waitFor('(() => { const m = document.querySelector("[data-step2-more]"); return !m.hidden && getComputedStyle(m).display !== "none" && m.querySelector("#pack-title").getBoundingClientRect().height > 0 && getComputedStyle(document.querySelector("[data-step2-continue]")).display === "none" && document.querySelector("[data-step2-more-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
+  check('Add packaging or delivery opens both sections above the Save and continue button, and the button hides itself', await waitFor('(() => { const m = document.querySelector("[data-step2-more]"); return !m.hidden && getComputedStyle(m).display !== "none" && m.querySelector("#pack-title").getBoundingClientRect().height > 0 && document.querySelector("[data-step2-more-open]").hidden && document.querySelector("[data-step2-more-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
   await click('[data-req="packaging"]');
   check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
   check('ticking customise opens the packaging questions: 4 options, extra details, the disclaimer', await evaluate('(() => { const p = document.querySelector("[data-packaging-panel]"); return !p.hidden && p.querySelectorAll("input[name=packagingOption]").length === 4 && !!p.querySelector("textarea") && /not packaging specialists/.test(p.textContent) && /heat-sealed bags containing 10 individually wrapped/.test(p.textContent); })()'));
@@ -530,6 +531,16 @@ try {
     await goto(`${BASE}/`);
     check(`phone ${pw}x${ph}: nav, headline, "Get my estimate" button and the pad mockup fit on the first screen, no sideways scroll`, await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); const a = document.querySelector(".hero-art").getBoundingClientRect(); const h = document.querySelector("#hero-title").getBoundingClientRect(); return h.top > 0 && b.bottom <= innerHeight && a.bottom <= innerHeight + 4 && a.height > 80 && document.documentElement.scrollWidth <= innerWidth; })()'), String(await evaluate('JSON.stringify([document.querySelector(".hero-start").getBoundingClientRect().bottom, document.querySelector(".hero-art").getBoundingClientRect().bottom, innerHeight])')));
   }
+  await viewport(390, 844, true);
+  await goto(`${BASE}/`);
+  for (const [pw, ph] of [[390, 844], [360, 640]]) {
+    await viewport(pw, ph, true);
+    await goto(`${BASE}/`);
+    check(`phone ${pw}x${ph}: the packs slider shows 3 numbers (10,000, 50,000, 100,000) that do not overlap`, await evaluate('(() => { const m = [...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0); const labels = m.map((b) => b.querySelector("span").textContent); const r = m.map((b) => b.querySelector("span").getBoundingClientRect()); const gaps = r.slice(1).map((x, n) => x.left - r[n].right); return labels.join("|") === "10,000|50,000|100,000" && gaps.every((g) => g >= 8); })()'));
+  }
+  await viewport(1366, 768);
+  await goto(`${BASE}/`);
+  check('desktop keeps all five quantity numbers', (await evaluate('[...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0).length')) === 5);
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
   check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
