@@ -846,7 +846,9 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 .hero-start { text-shadow: none; }
 .hero-start:focus-visible { outline-color: var(--ink); }
 .hero-side { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; min-width: 0; }
-.hero-art { position: relative; flex: 1 1 auto; min-width: 0; max-width: 36rem; aspect-ratio: 1048 / 560; }
+.hero-side { position: relative; }
+@media (min-width: 1001px) { .hero-video { position: absolute; right: 0; top: -13.5rem; z-index: 2; } .hero-art { transform: scale(1.2); transform-origin: 40% 55%; } }
+.hero-art { position: relative; flex: 1 1 auto; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1048 / 560; }
 .hero-art-img { display: block; width: 100%; height: 100%; }
 .hero-callouts { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .callout { position: absolute; padding: 0.22rem 0.65rem; border: 1.5px solid var(--teal-dark); border-radius: 999px; background: #fff; color: var(--ink); font-size: clamp(0.66rem, 0.9vw, 0.8rem); font-weight: 800; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 6px rgb(20 35 42 / 12%); }
@@ -859,7 +861,7 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 .callout-3::before { left: -0.35rem; top: 50%; transform: translateY(-50%); }
 .callout-4 { right: 0; bottom: 3%; }
 .callout-4::before { left: -0.35rem; top: 50%; transform: translateY(-50%); }
-.hero-video { position: relative; flex: none; width: clamp(7.5rem, 10vw, 9rem); aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 1.1rem; overflow: hidden; background: #14232a; box-shadow: 0 10px 28px rgb(20 35 42 / 28%); cursor: pointer; color: #fff; text-align: left; }
+.hero-video { position: relative; flex: none; width: clamp(7rem, 9vw, 8.5rem); aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 1.1rem; overflow: hidden; background: #14232a; box-shadow: 0 10px 28px rgb(20 35 42 / 28%); cursor: pointer; color: #fff; text-align: left; }
 .hero-video > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-video:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 .hero-video-play { position: absolute; left: 50%; top: 42%; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: #c77a00; color: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 0 rgb(246 195 91 / 70%); animation: btn-glow 1.8s ease-in-out infinite; transition: transform 150ms ease; }
