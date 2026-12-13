@@ -522,7 +522,7 @@ try {
     await viewport(pw, ph, true);
     await goto(`${BASE}/`);
     check(`phone ${pw}x${ph}: nav, headline and the "Find out more" button fit on the first screen, no sideways scroll`, await evaluate('(() => { const b = document.querySelector(".hero-start").getBoundingClientRect(); const h = document.querySelector("#hero-title").getBoundingClientRect(); return h.top > 0 && b.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; })()'));
-    check(`phone ${pw}x${ph}: the landing ends on the video bar (questions, button, mockup, video, then Step 1)`, await evaluate('(() => { const t = (s) => document.querySelector(s).getBoundingClientRect(); const q = t(".hero-quick"), b = t(".hero-start"), a = t(".hero-art"), v = t(".hero-video"), s1 = t("#lead-type"); return q.bottom <= b.top && b.bottom <= a.top && a.bottom <= v.top && v.bottom <= s1.top; })()'));
+    check(`phone ${pw}x${ph}: the landing runs mockup, button, video, then the two questions, then Step 1`, await evaluate('(() => { const t = (s) => document.querySelector(s).getBoundingClientRect(); const q = t(".hero-quick"), b = t(".hero-start"), a = t(".hero-art"), v = t(".hero-video"), s1 = t("#lead-type"); return a.bottom <= b.top && b.bottom <= v.top && v.bottom <= q.top && q.bottom <= s1.top; })()'));
   }
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
