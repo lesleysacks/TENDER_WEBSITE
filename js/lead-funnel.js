@@ -33,6 +33,8 @@
     turnstileBox: $('[data-turnstile]'),
     saveDraft: $('[data-save-draft]'),
     stage2: $('[data-stage2]'),
+    continueBar: $('[data-continue-bar]'),
+    continueBtn: $('[data-continue-details]'),
     stage2Heading: $('[data-stage2] h3'),
     summary: (key) => $(`[data-summary="${key}"]`),
     syncStatus: $('[data-sync-status]'),
@@ -442,7 +444,6 @@
       writeSession({ reference: data.lead.reference, token: data.editToken });
       draftIdempotencyKey = null;
       enterDraftStage(data.lead);
-      revealStage2();
       flushArtwork(); // files chosen in Step 03 go to Drive now that the draft exists
     } catch (error) {
       showStage1Error(error.message);
@@ -459,10 +460,13 @@
     setSyncStatus('saved');
     els.saveDraft.querySelector('[data-label]').textContent = 'Continue to contact details';
     els.stage1Success.hidden = false;
-    els.stage2.hidden = false;
+    // Step 3 stays closed until the visitor presses Continue on the progress bar fixed to the bottom of the screen.
+    if (els.stage2.hidden && els.continueBar) els.continueBar.hidden = false;
   }
 
   function revealStage2() {
+    els.stage2.hidden = false;
+    if (els.continueBar) els.continueBar.hidden = true;
     els.stage2.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     els.stage2Heading.focus({ preventScroll: true });
   }
@@ -623,6 +627,7 @@
     writeSession(null);
     els.stage1.hidden = true;
     els.stage2.hidden = true;
+    if (els.continueBar) els.continueBar.hidden = true;
     els.confirmationReference.textContent = reference;
     const number = String(config.whatsappNumber || '').replace(/\D/g, '');
     if (number) {
@@ -645,6 +650,7 @@
     refreshProgress();
     els.stage1.hidden = false;
     els.stage2.hidden = true;
+    if (els.continueBar) els.continueBar.hidden = true;
     els.stage1Success.hidden = true;
     els.confirmation.hidden = true;
     resetTurnstile();
@@ -676,6 +682,7 @@
   els.saveDraft.addEventListener('click', () => {
     saveDraft().catch((error) => showStage1Error(error.message));
   });
+  els.continueBtn?.addEventListener('click', revealStage2);
   els.leadTypes.forEach((input) =>
     input.addEventListener('change', () => {
       showStage1Error('');
