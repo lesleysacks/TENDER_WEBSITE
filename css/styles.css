@@ -1007,3 +1007,12 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
   .hero-start { padding: 0.45rem 1.25rem; border-width: 1.5px; font-size: 1rem; }
   .callout-2 { right: 13%; }
 }
+
+/* Desktop: a wider, landscape video card above-right of the mockup (phones keep their slim bar) */
+@media (min-width: 1001px) {
+  .hero-video { position: absolute; right: 0; z-index: 2; width: 17rem; aspect-ratio: 16 / 9; top: -5.6rem; border-radius: 0.9rem; }
+  .hero-video-play { top: 40%; width: 3.4rem; height: 3.4rem; }
+  .hero-video-cap { flex-direction: row; align-items: baseline; gap: 0.5rem; padding: 1.2rem 0.8rem 0.5rem; }
+  .hero-video-cap strong { font-size: 0.95rem; }
+  .hero-art { transform: translateY(4rem) scale(1.04); transform-origin: 50% 50%; }
+}
