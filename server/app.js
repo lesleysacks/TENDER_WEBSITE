@@ -19,6 +19,7 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -302,10 +303,32 @@ function createApp({
       const stat = await fs.promises.stat(filePath);
       if (!stat.isFile()) throw Object.assign(new Error('not a file'), { code: 'ENOENT' });
       const type = MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+      // Browsers ask for video in byte ranges (so it can start and seek), so answer those with 206.
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, stat.size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
+        if (start > end || start >= stat.size) {
+          res.writeHead(416, { ...SECURITY_HEADERS, 'Content-Range': `bytes */${stat.size}` });
+          return res.end();
+        }
+        res.writeHead(206, {
+          ...pageHeaders,
+          'Content-Type': type,
+          'Content-Length': end - start + 1,
+          'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'no-cache',
+        });
+        if (req.method === 'HEAD') return res.end();
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+        return;
+      }
       res.writeHead(200, {
         ...pageHeaders,
         'Content-Type': type,
         'Content-Length': stat.size,
+        'Accept-Ranges': 'bytes',
         'Cache-Control': 'no-cache',
       });
       if (req.method === 'HEAD') return res.end();

@@ -38,6 +38,7 @@ await page.locator('input[name=leadType][value=tender-secured]').check({ force: 
 await page.locator('[data-pack-input]').fill('500');
 await page.locator('[data-pack-price-input]').fill('4.00');
 check('upload block hidden until customise is ticked', await page.locator('[data-artwork]').isHidden());
+await page.locator('[data-step2-more-open]').click();
 await page.locator('[data-req=packaging]').check({ force: true });
 await page.locator('[data-artwork]').waitFor({ state: 'visible', timeout: 5000 });
 check('ticking customise opens the packaging questions with the upload box', await page.locator('[data-packaging-panel]').isVisible() && await page.locator('[data-artwork]').isVisible());
@@ -65,6 +66,22 @@ await page.locator('[data-submit-enquiry]').click();
 await page.locator('[data-confirmation]:not([hidden])').waitFor({ timeout: 20000 });
 check('confirmation says 1 artwork file was received', /We received 1 artwork file\./.test(await page.locator('[data-confirmation-artwork]').innerText()));
 check('no page errors', errors.length === 0, errors.join('; '));
+
+// Skipping packaging and delivery: Step 2 done -> Save and continue straight to the contact form.
+const skip = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+skip.on('pageerror', (e) => errors.push(String(e)));
+await skip.goto(base);
+check('before Step 2 is done there is no Save and continue yet', await skip.locator('[data-step2-gate]').isHidden());
+await skip.locator('input[name=leadType][value=organisation]').check({ force: true });
+await skip.locator('[data-pack-input]').fill('500');
+await skip.locator('[data-pack-price-input]').fill('4.00');
+await skip.locator('[data-save-draft]').waitFor({ state: 'visible', timeout: 5000 });
+check('Step 2 done shows Save and continue and the optional packaging/delivery button, with packaging still closed', await skip.locator('[data-step2-more-open]').isVisible() && await skip.locator('[data-step2-more]').isHidden());
+await skip.locator('[data-save-draft]').click();
+await skip.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 10000 });
+check('saving without packaging or delivery goes straight to the contact form', await skip.locator('[data-step2-more]').isHidden() && await skip.locator('[data-stage2]').isVisible());
+await skip.close();
+check('no page errors (skip path too)', errors.length === 0, errors.join('; '));
 
 await browser.close(); site.close(); standin.server.close();
 process.exit(failed ? 1 : 0);

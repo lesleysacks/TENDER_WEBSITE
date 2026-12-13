@@ -19,13 +19,6 @@ window.PURELINE_CONFIG = Object.freeze({
 
   // Authentic photography. Leave a path empty to keep the drawn illustration in its place.
   photography: Object.freeze({
-    // Hero: one static photo of the production line (add more paths to bring the carousel back).
-    hero: Object.freeze([
-      'assets/photography/warehouse-hero.webp',
-    ]),
-    // Bigger copy of a hero photo for large and high-density screens (4K).
-    heroLarge: Object.freeze({ 'assets/photography/warehouse-hero.webp': 'assets/photography/warehouse-hero-4k.webp' }),
-    heroSeconds: 3,
     product: 'assets/photography/product-pads.webp',
     tiers: Object.freeze({
       pallet: 'assets/photography/pallets.webp',

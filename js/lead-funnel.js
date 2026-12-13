@@ -749,6 +749,7 @@
         return;
       }
       estimator.setRequirements(lead.requirements);
+      document.dispatchEvent(new Event('step2:reveal'));
       els.leadTypes.forEach((input) => {
         input.checked = input.value === lead.requirements.leadType;
       });

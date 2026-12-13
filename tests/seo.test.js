@@ -70,7 +70,7 @@ test('llms.txt describes the business with the site address, and every page link
   const llms = read('llms.txt');
   assert.match(llms, /^# PureLine Hygiene/);
   for (const page of PAGES) assert.ok(llms.includes(`${site}${page.path}`), page.path);
-  assert.match(llms, /R4\.00 per pack of 10/);
+  assert.match(llms, /Pricing: customers choose the price/);
   assert.doesNotMatch(llms, /@gmail\.com/, 'the email address is not published in llms.txt');
   for (const page of PAGES) assert.match(read(page.file), /<nav class="container footer-links"[\s\S]*?href="procurement\.html"/, page.file);
 });
