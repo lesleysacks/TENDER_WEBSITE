@@ -225,15 +225,7 @@ try {
   check('estimator steps sit side by side on desktop', await evaluate('(() => { const a = document.querySelector("#quantity-step").getBoundingClientRect(), b = document.querySelector("#cost-title").closest("section").getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && b.left > a.right - 1; })()'));
 
   // ---- Quantity ↔ slider ↔ visualiser ↔ cost ----
-  check('light/dark switch is the first item in the navigation, has an icon, a name and starts in light mode', await evaluate('(() => { const b = document.querySelector(".main-nav").firstElementChild; return b === document.querySelector("[data-theme-toggle]") && b.tagName === "BUTTON" && !!b.querySelector("svg") && b.getAttribute("aria-label") === "Switch to dark mode" && b.getAttribute("aria-pressed") === "false" && !document.documentElement.hasAttribute("data-theme"); })()'));
-  const lightBg = await evaluate('getComputedStyle(document.body).backgroundColor');
-  await click('[data-theme-toggle]');
-  check('pressing the switch turns the whole page dark, remembers it, and the label changes', await evaluate('document.documentElement.getAttribute("data-theme") === "dark" && document.querySelector("[data-theme-toggle]").getAttribute("aria-pressed") === "true" && document.querySelector("[data-theme-toggle]").getAttribute("aria-label") === "Switch to light mode" && localStorage.getItem("pureline-theme") === "dark"') && (await evaluate('getComputedStyle(document.body).backgroundColor')) !== lightBg);
-  check('dark mode keeps text readable (headline and estimator text contrast at least 4.5:1 against their backgrounds)', await evaluate('(() => { const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba?\\(0, 0, 0, 0\\)|transparent/.test(c)) return c; } return "rgb(15,26,30)"; }; return ["#hero-title", ".hero-sub", "#qty-title", "#cost-title", ".cost-result-kicker", ".footer-about"].every((s) => { const el = document.querySelector(s); const a = lum(getComputedStyle(el).color), b = lum(bgOf(el)); const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); return r >= 4.5; }); })()'));
-  await goto(`${BASE}/`);
-  check('the dark choice is still there after a page refresh (no flash of the light page)', await evaluate('document.documentElement.getAttribute("data-theme") === "dark"'));
-  await click('[data-theme-toggle]');
-  check('pressing again goes back to light', await evaluate('!document.documentElement.hasAttribute("data-theme") && localStorage.getItem("pureline-theme") === "light"'));
+  check('there is no light/dark switch (the site stays light)', await evaluate('!document.querySelector("[data-theme-toggle]") && !document.documentElement.hasAttribute("data-theme")') && !fs.existsSync(path.join(ROOT, 'js', 'theme.js')));
   check('before Step 2 is done the page stops: no Save and continue, packaging or delivery yet', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); return g.hidden && getComputedStyle(g).display === "none" && document.querySelector("[data-save-draft]").getBoundingClientRect().height === 0; })()'));
   check('opens at 0 packs and R0.00 per pack', (await evaluate('document.querySelector("[data-pack-input]").value')) === '0'
     && (await evaluate('document.querySelector("[data-pack-price-input]").value')) === '0.00' && (await evaluate('document.querySelector("[data-price-input]").value')) === '0.00');
@@ -541,6 +533,11 @@ try {
   await viewport(1366, 768);
   await goto(`${BASE}/`);
   check('desktop keeps all five quantity numbers', (await evaluate('[...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0).length')) === 5);
+  await viewport(390, 844, true);
+  await goto(`${BASE}/`);
+  await viewport(1366, 768);
+  await goto(`${BASE}/`);
+  check('desktop video card is a wide landscape card that does not cover the wording or the pad labels', await evaluate('(() => { const v = document.querySelector(".hero-video").getBoundingClientRect(); const hit = (el) => { const r = el.getBoundingClientRect(); return !(r.right <= v.left || r.left >= v.right || r.bottom <= v.top || r.top >= v.bottom); }; const words = [...document.querySelectorAll(".hero-copy h1, .hero-copy .hero-sub, .hero-copy .quick-chip, .hero-copy .hero-start, .hero-copy .hero-badges li, .hero-eyebrow-text, .callout")]; return v.width > v.height * 1.5 && v.width >= 240 && v.top >= document.querySelector(".site-header").getBoundingClientRect().bottom && words.every((e) => !hit(e)); })()'));
   await viewport(390, 844, true);
   await goto(`${BASE}/`);
   check('hero badges sit inside the hero and above the estimator on mobile', await evaluate('document.querySelector(".hero .hero-badges").getBoundingClientRect().top < document.querySelector(".estimator").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth'));
