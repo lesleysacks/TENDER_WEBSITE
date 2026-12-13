@@ -92,7 +92,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=76" />
+    <link rel="stylesheet" href="css/styles.css?v=77" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -320,7 +320,14 @@
             </section>
           </div>
 
-          <div class="est-row">
+          <!-- The form stops here until the visitor has chosen their price and presses Continue -->
+          <div class="step2-continue" data-step2-continue>
+            <p class="hint">Happy with your price? Next, tell us about packaging and delivery (both optional).</p>
+            <button class="btn btn-primary" type="button" data-step2-more-open aria-controls="step2-more" aria-expanded="false"><span>Continue to packaging and delivery</span> <span aria-hidden="true">↓</span></button>
+          </div>
+
+          <div id="step2-more" data-step2-more hidden>
+          <div class="est-row est-row-extra">
             <!-- Step 3: packaging -->
             <section class="est-step" aria-labelledby="pack-title">
               <p class="step-index mono">2.3</p>
@@ -445,6 +452,7 @@
               <span>Requirements saved — 75% complete. Add your contact details below to finish.</span>
             </p>
           </section>
+          </div>
 
           <!-- Stage 2: contact details → submit (100%) -->
           <section class="est-step stage2" data-stage2 aria-labelledby="stage2-title" hidden>
@@ -583,6 +591,7 @@
     <script src="js/estimator.js?v=75"></script>
     <script src="js/lead-funnel.js?v=75"></script>
     <script src="js/hero-quick.js?v=75"></script>
-    <script src="js/hero-video.js?v=76"></script>
+    <script src="js/hero-video.js?v=77"></script>
+    <script src="js/step2-continue.js?v=77"></script>
   </body>
 </html>

@@ -215,7 +215,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .estimator-section { padding: clamp(1.75rem, 3.5vw, 2.75rem) 0; background: var(--paper-2); }
 .estimator { display: grid; gap: 0.85rem; min-width: 0; }
 .est-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0.85rem; align-items: stretch; }
-.est-row:nth-child(3) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.est-row-extra { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 /* Progress */
 .funnel-progress {
@@ -614,7 +614,7 @@ section[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .est-row, .est-row:nth-child(3), .stage2-grid { grid-template-columns: 1fr; }
+  .est-row, .est-row-extra, .stage2-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -898,3 +898,8 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
   .hero-video-cap strong { font-size: 0.95rem; }
   .hero-quick { order: 7; margin: 1rem 0 0; }
 }
+
+/* Step 2 stops after the price; Continue opens packaging and delivery */
+.step2-continue { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; }
+.step2-continue .hint { margin: 0; }
+.step2-continue[hidden], [data-step2-more][hidden] { display: none; }
