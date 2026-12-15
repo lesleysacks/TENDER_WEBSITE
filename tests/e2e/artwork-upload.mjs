@@ -39,9 +39,8 @@ await page.locator('[data-pack-input]').fill('500');
 await page.locator('[data-pack-price-input]').fill('4.00');
 check('the upload box is not on the page until the last page', await page.locator('[data-artwork]').isHidden());
 await page.locator('[data-save-draft]').click();
-await page.locator('[data-continue-details]').click();
-await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 15000 });
-check('on the last page packaging and delivery are folded away until the visitor continues', await page.locator('[data-extras-body]').isHidden() && await page.locator('[data-extras-open]').isVisible());
+await page.locator('[data-extras-open]').waitFor({ state: 'visible', timeout: 15000 });
+check('after saving, the friendly packaging and delivery question shows before Continue, with the sections folded away', await page.locator('[data-extras-body]').isHidden() && /included in your estimate/i.test(await page.locator('#extras-title').innerText()) && await page.locator('[data-extras-skip]').isVisible() && await page.locator('[data-stage2]').isHidden());
 await page.locator('[data-extras-open]').click();
 await page.locator('[data-req=packaging]').check({ force: true });
 await page.locator('[data-artwork]').waitFor({ state: 'visible', timeout: 5000 });
@@ -56,6 +55,7 @@ check('the logo uploads as soon as it is chosen and shows saved', /logo\.png.*Sa
 
 await page.waitForFunction(() => document.querySelector('[data-sync-status]').dataset.status === 'saved', null, { timeout: 15000 });
 await page.reload();
+await page.locator('[data-extras-body]').waitFor({ state: 'visible', timeout: 10000 });
 await page.locator('[data-continue-details]').click();
 await page.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 10000 });
 check('after a refresh the packaging section is open with the saved file list', await page.locator('[data-extras-body]').isVisible()
@@ -81,7 +81,7 @@ await skip.locator('[data-pack-price-input]').fill('4.00');
 await skip.locator('[data-save-draft]').waitFor({ state: 'visible', timeout: 5000 });
 check('Step 2 done shows only Save and continue (no packaging or delivery here)', await skip.locator('[data-save-draft]').isVisible() && (await skip.locator('[data-step2-more-open]').count()) === 0);
 await skip.locator('[data-save-draft]').click();
-await skip.locator('[data-continue-details]').click();
+await skip.locator('[data-extras-skip]').click();
 await skip.locator('[data-stage2]:not([hidden])').waitFor({ timeout: 10000 });
 check('skipping packaging and delivery: the enquiry submits from the last page without opening them', await skip.locator('[data-extras-body]').isHidden() && await skip.locator('[data-stage2]').isVisible());
 await skip.locator('[name=fullName]').fill('Skip Person');

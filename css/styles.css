@@ -908,7 +908,8 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 /* Step 2 stops after the price; Continue opens packaging and delivery */
 .step2-gate { margin-top: 1rem; }
 .step2-gate[hidden] { display: none; }
-[data-extras-body][hidden], [data-extras-open][hidden] { display: none; }
+[data-extras][hidden], [data-extras-body][hidden], [data-extras-open][hidden], [data-extras-skip][hidden] { display: none; }
+.extras [data-extras-open], .extras [data-extras-skip] { margin: 0 0.5rem 0.5rem 0; }
 @media (max-width: 760px) {
   .stage1-actions .btn { width: 100%; justify-content: center; }
   .qty-mark[data-qty-mark="50000"], .qty-mark[data-qty-mark="250000"] { display: none; }

@@ -336,7 +336,7 @@ try {
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
   check('the extra-cost note under the customise box shows only when it is ticked', await evaluate('document.querySelector("[data-packaging-note]").hidden'));
   check('packaging questions and delivery questions stay closed until needed', await evaluate('document.querySelector("[data-packaging-panel]").hidden && document.querySelector("[data-delivery-panel]").hidden'));
-  check('Step 2 is done: only Save and continue shows; packaging and delivery are not on this page any more (they come on the last page)', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); const b = document.querySelector("[data-save-draft]").getBoundingClientRect(); return !g.hidden && b.height > 0 && !document.querySelector("[data-step2-more-open]") && !g.querySelector("[data-req=packaging]") && !g.querySelector("[data-req=deliveryPoint]"); })()'));
+  check('Step 2 is done: only Save and continue shows; packaging and delivery wait until after saving', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); const b = document.querySelector("[data-save-draft]").getBoundingClientRect(); const e = document.querySelector("[data-extras]"); return !g.hidden && b.height > 0 && !document.querySelector("[data-step2-more-open]") && e.hidden && e.getBoundingClientRect().height === 0; })()'));
   await click('[data-save-draft]');
   check('qualifying answer is required before saving', /Choose what best describes you/.test(await text('[data-stage1-error]')) && store.list().length === 0);
   check('missing Step 1: reminder by the Save button and the card is highlighted', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'missing'
@@ -372,12 +372,9 @@ try {
     && await evaluate('document.querySelector("[data-stage2]").hidden')
     && /^75%/.test(await text('.continue-text')) && /Continue to your details/.test(await text('[data-continue-details]'))
     && await evaluate('(() => { const r = document.querySelector("[data-continue-bar]").getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 2 && getComputedStyle(document.querySelector("[data-continue-bar]")).position === "fixed"; })()'));
-  await click('[data-continue-details]');
-  check('pressing Continue opens the contact form, hides the bar and focuses the Step 3 heading', await waitFor('!document.querySelector("[data-stage2]").hidden')
-    && await evaluate('document.querySelector("[data-continue-bar]").hidden') && await waitFor('document.activeElement && document.activeElement.id === "stage2-title"'));
-  check('on the last page, packaging and delivery start folded away with a prompt, and Submit is the last button', await evaluate('(() => { const e = document.querySelector("[data-extras]"); const b = document.querySelector("[data-extras-body]"); return !!e && b.hidden && /optional/i.test(e.textContent) && !!document.querySelector("[data-extras-open]") && e.getBoundingClientRect().bottom <= document.querySelector("[data-submit-enquiry]").getBoundingClientRect().top; })()'));
+  check('after saving, a friendly question about packaging and delivery sits between Requirements saved and the Continue bar, folded away', await evaluate('(() => { const e = document.querySelector("[data-extras]"); const b = document.querySelector("[data-extras-body]"); const ok = document.querySelector("[data-stage1-success]").getBoundingClientRect(); const bar = document.querySelector("[data-continue-bar]").getBoundingClientRect(); const r = e.getBoundingClientRect(); return !e.hidden && b.hidden && /included in your estimate/i.test(e.querySelector("h4").textContent) && !!document.querySelector("[data-extras-open]") && !!document.querySelector("[data-extras-skip]") && r.top >= ok.bottom - 1 && document.querySelector("[data-stage2]").hidden; })()'));
   await click('[data-extras-open]');
-  check('Choose packaging or delivery opens both sections inside the contact form, above the Submit button, and the button hides itself', await waitFor('(() => { const b = document.querySelector("[data-extras-body]"); const s = document.querySelector("[data-submit-enquiry]"); return !b.hidden && b.querySelector("#pack-title").getBoundingClientRect().height > 0 && b.getBoundingClientRect().bottom <= s.getBoundingClientRect().top && document.querySelector("[data-extras-open]").hidden && document.querySelector("[data-extras-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
+  check('Yes opens both sections before the contact form, and the Yes and No buttons hide themselves', await waitFor('(() => { const b = document.querySelector("[data-extras-body]"); return !b.hidden && b.querySelector("#pack-title").getBoundingClientRect().height > 0 && document.querySelector("[data-stage2]").hidden && document.querySelector("[data-extras-open]").hidden && document.querySelector("[data-extras-skip]").hidden && document.querySelector("[data-extras-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
   await click('[data-req="packaging"]');
   check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
   check('ticking customise opens the packaging questions: 4 options, extra details, the disclaimer', await evaluate('(() => { const p = document.querySelector("[data-packaging-panel]"); return !p.hidden && p.querySelectorAll("input[name=packagingOption]").length === 4 && !!p.querySelector("textarea") && /not packaging specialists/.test(p.textContent) && /heat-sealed bags containing 10 individually wrapped/.test(p.textContent); })()'));
@@ -398,6 +395,9 @@ try {
   await click('[data-extras-open]');
   await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
   check('Enter in the delivery point does not submit the enquiry', await evaluate('(() => { document.querySelector("[data-req=deliveryPoint]").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); return !document.querySelector("[data-confirmation]") || document.querySelector("[data-confirmation]").hidden; })()'));
+  await click('[data-continue-details]');
+  check('pressing Continue opens the contact form, hides the bar and focuses the Step 3 heading', await waitFor('!document.querySelector("[data-stage2]").hidden')
+    && await evaluate('document.querySelector("[data-continue-bar]").hidden') && await waitFor('document.activeElement && document.activeElement.id === "stage2-title"'));
   check('the packaging and delivery answers sync to the saved draft', await waitFor('document.querySelector("[data-sync-status]").dataset.status === "saved"', 8000));
   check('green "Requirements saved — 75% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 75% complete/.test(await text('[data-stage1-success]')));
   check('no bot check shown when Turnstile is off', await evaluate('document.querySelector("[data-turnstile]").hidden'));
@@ -418,12 +418,12 @@ try {
   check('edited quantity syncs to the saved draft', await waitFor('document.querySelector("[data-sync-status]").dataset.status === "saved"', 5000)
     && store.get(draft.id).requirements.quantity === 40000);
   await goto(`${BASE}/`);
-  check('draft survives a page refresh: the bar is back and the form waits for Continue', await waitFor('!document.querySelector("[data-continue-bar]").hidden')
+  check('draft survives a page refresh: the bar is back, the question shows its answers open, and the form waits for Continue', await waitFor('!document.querySelector("[data-continue-bar]").hidden && !document.querySelector("[data-extras-body]").hidden')
     && await evaluate('document.querySelector("[data-stage2]").hidden')
     && (await evaluate('document.querySelector("[data-qty-input]").value')) === '40,000');
   await click('[data-continue-details]');
   check('after the refresh, Continue opens the contact form again', await waitFor('!document.querySelector("[data-stage2]").hidden'));
-  check('a restored draft that has packaging and delivery answers shows them open on the last page', await evaluate('!document.querySelector("[data-extras-body]").hidden && document.querySelector("[data-req=packaging]").checked'));
+  check('a restored draft that has packaging and delivery answers shows them open', await evaluate('!document.querySelector("[data-extras-body]").hidden && document.querySelector("[data-req=packaging]").checked'));
 
   // ---- Stage 2 ----
   await type('[name="fullName"]', 'Thandi Mokoena');
