@@ -232,22 +232,22 @@ try {
   check('at 0 packs and R0 the estimate reads R0.00', (await text('.cost-result-kicker')) === 'You asked for 0 packs at your required price of R0.00 per pack.'
     && (await text('.cost-result-main')) === 'Your Base-Cost-Quotation comes to R0.00' && !(await evaluate('!!document.querySelector("[data-cost-empty]")')));
   check('Step 2 stays Required until there are packs and a price', (await evaluate('document.querySelector("[data-step2]").dataset.done')) === 'false');
-  check('packs slider runs 0 to 100,000 packs with 5 tick marks under the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); const marks = [...document.querySelectorAll("[data-qty-mark]")]; const rb = r.getBoundingClientRect(); const thumb = 22; const want = [0.1, 0.25, 0.5, 0.75, 1].map(p => rb.left + thumb / 2 + (rb.width - thumb) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return r.min === "0" && r.max === "1000" && marks.length === 5 && marks.every(m => m.querySelector("i").textContent.trim() === "" && m.getBoundingClientRect().top >= rb.bottom - 4) && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
-  for (const [mark, packs, pads] of [['25000', '25,000', '250,000'], ['100000', '100,000', '1,000,000'], ['10000', '10,000', '100,000']]) {
+  check('packs slider is scaled up to 500,000 packs with 5 tick marks under the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); const marks = [...document.querySelectorAll("[data-qty-mark]")]; const rb = r.getBoundingClientRect(); const thumb = 22; const want = [0.2714, 0.4642, 0.5848, 0.7937, 1].map(p => rb.left + thumb / 2 + (rb.width - thumb) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return r.min === "0" && r.max === "1000" && marks.length === 5 && marks.every(m => m.querySelector("i").textContent.trim() === "" && m.getBoundingClientRect().top >= rb.bottom - 4) && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
+  for (const [mark, packs, pads] of [['500000', '500,000', '5,000,000'], ['100000', '100,000', '1,000,000'], ['10000', '10,000', '100,000']]) {
     await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").click()');
     check('clicking the ' + packs + ' mark sets ' + packs + ' packs (' + pads + ' pads)', (await evaluate('document.querySelector("[data-pack-input]").value')) === packs && (await evaluate('document.querySelector("[data-qty-input]").value')) === pads && await evaluate('document.querySelector("[data-qty-mark=\\"' + mark + '\\"]").classList.contains("is-active")'));
   }
-  check('hint states the most you can choose (100,000 packs) and the slider step', /up to 100,000 packs/.test(await text('#qty-hint')) && /steps of 100 packs/.test(await text('#qty-hint')));
+  check('hint states the most you can choose (500,000 packs / 5,000,000 pads) and that the slider has smaller steps at the low end', /up to 500,000 packs \(5,000,000 pads\)/.test(await text('#qty-hint')) && /smaller steps at the low end/.test(await text('#qty-hint')));
   await type('[data-pack-input]', '12500');
   check('typing 12500 packs shows 12,500 as you type, with 125,000 pads', (await evaluate('document.querySelector("[data-pack-input]").value')) === '12,500' && (await evaluate('document.querySelector("[data-qty-input]").value')) === '125,000' && await evaluate('document.querySelector("[data-qty-limit]").hidden'));
-  await type('[data-pack-input]', '250000');
-  check('typing more than 100,000 packs says so and sets the maximum', !(await evaluate('document.querySelector("[data-qty-limit]").hidden')) && (await evaluate('document.querySelector("[data-pack-input]").value')) === '100,000');
+  await type('[data-pack-input]', '900000');
+  check('typing more than 500,000 packs says so and sets the maximum', !(await evaluate('document.querySelector("[data-qty-limit]").hidden')) && (await evaluate('document.querySelector("[data-pack-input]").value')) === '500,000');
   await evaluate('document.querySelector("[data-qty-mark=\\"10000\\"]").click()');
   check('the limit note goes away when the quantity changes another way', await evaluate('document.querySelector("[data-qty-limit]").hidden'));
   await evaluate('document.querySelector("[data-pack-input]").dispatchEvent(new KeyboardEvent("keydown", { key: "PageUp", bubbles: true, cancelable: true }))');
   check('Page Up in the packs box moves ten steps (10,000 -> 15,000 packs)', (await evaluate('document.querySelector("[data-pack-input]").value')) === '15,000');
-  await evaluate('document.querySelector("[data-qty-mark=\\"100000\\"]").click()');
-  check('plus is disabled at the maximum (100,000 packs)', await evaluate('document.querySelector("[data-qty-step=\\"1\\"]").disabled'));
+  await evaluate('document.querySelector("[data-qty-mark=\\"500000\\"]").click()');
+  check('plus is disabled at the maximum (500,000 packs)', await evaluate('document.querySelector("[data-qty-step=\\"1\\"]").disabled'));
   await type('[data-pack-input]', '0');
   check('minus is disabled at 0 packs', await evaluate('document.querySelector("[data-qty-step=\\"-1\\"]").disabled && document.querySelector("[data-pack-input]").value === "0"'));
   check('price slider has the same 5 tick marks, numbers below, ticks on the thumb positions', await evaluate('(() => { const r = document.querySelector("[data-price-range]"); const marks = [...document.querySelectorAll("[data-price-mark]")]; const rb = r.getBoundingClientRect(); const want = [0, 0.25, 0.5, 0.75, 1].map(p => rb.left + 11 + (rb.width - 22) * p); const got = marks.map(m => { const b = m.querySelector("i").getBoundingClientRect(); return b.left + b.width / 2; }); return marks.length === 5 && marks.every(m => m.getBoundingClientRect().top >= rb.bottom - 4) && got.every((x, i) => Math.abs(x - want[i]) < 2); })()'));
@@ -259,10 +259,10 @@ try {
   check('Base-Cost-Quotation sentence is on one line with the amount underneath', await evaluate('(() => { const l = document.querySelector(".cost-result-line"); const a = document.querySelector(".cost-result-amount"); const lh = parseFloat(getComputedStyle(l).lineHeight); return l.getBoundingClientRect().height < lh * 1.5 && a.getBoundingClientRect().top >= l.getBoundingClientRect().bottom - 1 && l.scrollWidth <= l.parentElement.clientWidth + 1; })()'));
   check('price slider starts at R0 with the minus button off', (await evaluate('document.querySelector("[data-price-range]").min')) === '0'
     && await evaluate('document.querySelector("[data-price-step=\\"-1\\"]").disabled') && /^R0\.00/.test(await text('[data-price-mark="0"]')));
-  await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "250"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
-  check('a quarter of the slider is 25,000 packs', (await evaluate('document.querySelector("[data-pack-input]").value')) === '25,000');
+  await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "271"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
+  check('the scaled slider: position 271 is about 10,000 packs (9,950)', (await evaluate('document.querySelector("[data-pack-input]").value')) === '9,950');
   await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "500"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
-  check('half of the slider is 50,000 packs', (await evaluate('document.querySelector("[data-pack-input]").value')) === '50,000');
+  check('the scaled slider: the middle is 62,500 packs', (await evaluate('document.querySelector("[data-pack-input]").value')) === '62,500');
   await type('[data-pack-price-input]', '4.00');
   await type('[data-qty-input]', '250,000');
   check('typed quantity syncs the slider', (await evaluate('document.querySelector("[data-qty-range]").value')) === String(require('../../shared/quantity.js').quantityToSlider(250000)));
@@ -306,8 +306,8 @@ try {
   check('cost estimator contains no imagery', (await evaluate('document.querySelector("#cost-title").closest("section").querySelectorAll("img,svg").length')) === 0);
 
   await evaluate('(() => { const r = document.querySelector("[data-qty-range]"); r.value = "1000"; r.dispatchEvent(new Event("input", { bubbles: true })); })()');
-  check('slider syncs the typed quantity with separators', (await evaluate('document.querySelector("[data-qty-input]").value')) === '1,000,000');
-  check('visualiser shows large-scale supply at 1,000,000', (await evaluate('document.querySelector("[data-visual-tier]").dataset.tier')) === 'large-scale');
+  check('slider syncs the typed quantity with separators', (await evaluate('document.querySelector("[data-qty-input]").value')) === '5,000,000');
+  check('visualiser shows large-scale supply at 5,000,000', (await evaluate('document.querySelector("[data-visual-tier]").dataset.tier')) === 'large-scale');
   check('+ disabled at the maximum', await evaluate('document.querySelector("[data-qty-step=\\"1\\"]").disabled'));
 
   await type('[data-qty-input]', '0');
@@ -325,7 +325,7 @@ try {
   check('from 20,000 packs the pallet picture shows', await waitFor('!document.querySelector("[data-visual-supply]").classList.contains("is-placeholder") && document.querySelector("[data-visual-tier]").dataset.tier === "pallet"')
     && /20,000 – 49,999 packs/.test(await text('[data-visual-tier-range]')));
   await type('[data-pack-input]', '50,000');
-  check('from 50,000 packs the large-scale picture shows', await waitFor('document.querySelector("[data-visual-tier]").dataset.tier === "large-scale"') && /50,000 – 100,000 packs/.test(await text('[data-visual-tier-range]')));
+  check('from 50,000 packs the large-scale picture shows', await waitFor('document.querySelector("[data-visual-tier]").dataset.tier === "large-scale"') && /50,000 – 500,000 packs/.test(await text('[data-visual-tier-range]')));
   await screenshot('desktop-estimator-no-gallery');
 
   // ---- Requirements + Stage 1 ----
@@ -465,9 +465,9 @@ try {
   check('mockup image loads and sits to the right of the headline on desktop, callouts inside it', await waitFor('(() => { const i = document.querySelector(".hero-art-img"); const h = document.querySelector("#hero-title").getBoundingClientRect(); const a = document.querySelector(".hero-art").getBoundingClientRect(); const c = [...document.querySelectorAll(".callout")]; return i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().left > h.right - 40 && c.length === 4 && c.every((x) => { const r = x.getBoundingClientRect(); return r.left >= a.left - 8 && r.right <= a.right + 8 && r.top >= a.top - 24 && r.bottom <= a.bottom + 24; }); })()', 5000));
   check('the old logo strip, pad tiles and enlarge dialog are gone', await evaluate('!document.querySelector(".logo-strip") && !document.querySelector(".pad-tiles") && !document.querySelector("[data-pad-dialog]") && !document.querySelector(".hero-slide")') && !fs.existsSync(path.join(ROOT, 'assets', 'logos', 'gov')) && !fs.existsSync(path.join(ROOT, 'assets', 'pad')) && !fs.existsSync(path.join(ROOT, 'js', 'strip-sync.js')));
   check('hero headline and sub text are dark on the light hero (contrast at least 4.5:1)', await evaluate('(() => { const lum = (c) => { const m = c.match(/\\d+(\\.\\d+)?/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const bg = lum("rgb(240,244,243)"); return ["#hero-title", ".hero-sub"].every((s) => { const L = lum(getComputedStyle(document.querySelector(s)).color); return (bg + 0.05) / (L + 0.05) >= 4.5; }); })()'));
-  check('video card is present, its <video> has no src before it is opened, and the file is a web-sized MP4', (await evaluate('!!document.querySelector("[data-video-open]") && !document.querySelector("[data-video-el]").getAttribute("src") && document.querySelector("[data-video-el]").preload === "none"')) && (() => { const f = path.join(ROOT, 'assets', 'video', 'pureline-intro.mp4'); return fs.existsSync(f) && fs.statSync(f).size < 40 * 1024 * 1024; })());
+  check('video card is present, its <video> has no src before it is opened, and the file is a web-sized MP4', (await evaluate('!!document.querySelector("[data-video-open]") && !document.querySelector("[data-video-el]").getAttribute("src") && document.querySelector("[data-video-el]").preload === "none"')) && (() => { const f = path.join(ROOT, 'assets', 'video', 'pureline-video.mp4'); return fs.existsSync(f) && fs.statSync(f).size < 40 * 1024 * 1024; })());
   await click('[data-video-open]');
-  check('clicking the video card opens the enlarged player and only then sets the video source', await waitFor('(() => { const d = document.querySelector("[data-video-dialog]"); const v = d.querySelector("video"); return d.open && /pureline-intro\\.mp4/.test(v.getAttribute("src") || "") && v.getBoundingClientRect().height > 300; })()', 5000));
+  check('clicking the video card opens the enlarged player and only then sets the video source', await waitFor('(() => { const d = document.querySelector("[data-video-dialog]"); const v = d.querySelector("video"); return d.open && /pureline-video\\.mp4/.test(v.getAttribute("src") || "") && v.getBoundingClientRect().height > 300; })()', 5000));
   check('the video starts loading (metadata arrives; skipped only if this test browser cannot play MP4 at all)', await waitFor('!document.querySelector("[data-video-el]").canPlayType("video/mp4") || document.querySelector("[data-video-el]").readyState >= 1 || document.querySelector("[data-video-el]").duration > 0', 15000), await evaluate('JSON.stringify({c: document.querySelector("[data-video-el]").canPlayType("video/mp4"), r: document.querySelector("[data-video-el]").readyState, n: document.querySelector("[data-video-el]").networkState, e: document.querySelector("[data-video-el]").error && document.querySelector("[data-video-el]").error.code})'));
   await click('[data-video-close]');
   check('closing the player pauses the video, rewinds it and returns focus to the card', await waitFor('(() => { const d = document.querySelector("[data-video-dialog]"); const v = d.querySelector("video"); return !d.open && v.paused && v.currentTime === 0 && document.activeElement === document.querySelector("[data-video-open]"); })()', 3000));
@@ -545,7 +545,7 @@ try {
   for (const [pw, ph] of [[390, 844], [360, 640]]) {
     await viewport(pw, ph, true);
     await goto(`${BASE}/`);
-    check(`phone ${pw}x${ph}: the packs slider shows 3 numbers (10,000, 50,000, 100,000) that do not overlap`, await evaluate('(() => { const m = [...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0); const labels = m.map((b) => b.querySelector("span").textContent); const r = m.map((b) => b.querySelector("span").getBoundingClientRect()); const gaps = r.slice(1).map((x, n) => x.left - r[n].right); return labels.join("|") === "10,000|50,000|100,000" && gaps.every((g) => g >= 8); })()'));
+    check(`phone ${pw}x${ph}: the packs slider shows 3 numbers (10,000, 100,000, 500,000) that do not overlap`, await evaluate('(() => { const m = [...document.querySelectorAll("[data-qty-mark]")].filter((b) => b.getBoundingClientRect().width > 0); const labels = m.map((b) => b.querySelector("span").textContent); const r = m.map((b) => b.querySelector("span").getBoundingClientRect()); const gaps = r.slice(1).map((x, n) => x.left - r[n].right); return labels.join("|") === "10,000|100,000|500,000" && gaps.every((g) => g >= 8); })()'));
   }
   await viewport(1366, 768);
   await goto(`${BASE}/`);

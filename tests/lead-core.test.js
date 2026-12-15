@@ -48,7 +48,8 @@ test('requirement validation', () => {
   assert.ok(S.validateRequirements({ ...good, targetUnitPriceCents: undefined }).errors.targetUnitPriceCents);
   assert.ok(S.validateRequirements(good).ok);
   assert.ok(S.validateRequirements({ ...good, quantity: 0 }).errors.quantity);
-  assert.ok(S.validateRequirements({ ...good, quantity: 1000001 }).errors.quantity);
+  assert.ok(S.validateRequirements({ ...good, quantity: 5000001 }).errors.quantity);
+  assert.ok(S.validateRequirements({ ...good, quantity: 5000000 }).ok);
   assert.ok(S.validateRequirements({ ...good, quantity: 10.5 }).errors.quantity);
   assert.ok(S.validateRequirements({ ...good, leadType: 'not-a-type' }).errors.leadType);
   assert.ok(S.validateRequirements({ ...good, packaging: 'yes' }).errors.packaging);

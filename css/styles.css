@@ -322,6 +322,10 @@ section[tabindex="-1"]:focus { outline: none; }
 .qty-mark[data-pos="50"] { --p: 0.5; }
 .qty-mark[data-pos="75"] { --p: 0.75; }
 .qty-mark[data-pos="100"] { --p: 1; }
+.qty-mark[data-pos="27"] { --p: 0.2714; }
+.qty-mark[data-pos="46"] { --p: 0.4642; }
+.qty-mark[data-pos="58"] { --p: 0.5848; }
+.qty-mark[data-pos="79"] { --p: 0.7937; }
 .qty-mark i { display: block; width: 1px; height: 9px; background: var(--muted); }
 .qty-mark:hover span, .qty-mark:focus-visible span, .qty-mark.is-active span { color: var(--teal-dark); font-weight: 700; }
 .qty-mark.is-active i { background: var(--teal-dark); width: 2px; }
@@ -907,7 +911,7 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 [data-extras-body][hidden], [data-extras-open][hidden] { display: none; }
 @media (max-width: 760px) {
   .stage1-actions .btn { width: 100%; justify-content: center; }
-  .qty-mark[data-qty-mark="25000"], .qty-mark[data-qty-mark="75000"] { display: none; }
+  .qty-mark[data-qty-mark="50000"], .qty-mark[data-qty-mark="250000"] { display: none; }
 }
 
 .qty-limit { margin: 0.3rem 0 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--amber, #c77a00); background: rgb(199 122 0 / 10%); font-size: 0.88rem; color: var(--ink); }

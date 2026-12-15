@@ -52,14 +52,14 @@ test('typed rand prices are parsed to cents', () => {
 });
 
 test('zero or invalid quantity gives no estimate instead of a misleading price', () => {
-  for (const value of [0, -5, 1.5, NaN, 1000001, '']) {
+  for (const value of [0, -5, 1.5, NaN, 5000001, '']) {
     const e = P.estimateSupplyCost(value);
     assert.equal(e.hasEstimate, false, `quantity ${value}`);
     assert.equal(e.totalCents, null);
   }
 });
 
-test('pricing tiers cover 1..1,000,000 without gaps and invent no discounts', () => {
+test('pricing tiers cover 1..5,000,000 without gaps and invent no discounts', () => {
   const tiers = P.PRICING_TIERS;
   assert.equal(tiers[0].minQuantity, 1);
   assert.equal(tiers.at(-1).maxQuantity, Q.MAX_QUANTITY);
@@ -79,28 +79,36 @@ test('quantity input parsing and thousands separators', () => {
   assert.equal(Q.parseQuantityInput('abc'), null);
   assert.equal(Q.parseQuantityInput('99999999999'), Q.MAX_QUANTITY);
   assert.equal(Q.formatQuantity(1000000), '1,000,000');
+  assert.equal(Q.formatQuantity(5000000), '5,000,000');
+  assert.equal(Q.MAX_QUANTITY, 5000000);
   assert.equal(Q.formatQuantity(0), '0');
 });
 
-test('slider is a straight line from 0 to 100,000 packs and stays in sync with typed quantities', () => {
+test('slider is scaled (fine at the low end) from 0 to 500,000 packs and stays in sync with typed quantities', () => {
   assert.equal(Q.sliderToQuantity(0), 0);
-  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS), 1000000);
-  // Quarters: 25,000 / 50,000 / 75,000 packs are 250,000 / 500,000 / 750,000 pads.
-  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.25), 250000);
-  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.5), 500000);
-  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS * 0.75), 750000);
+  assert.equal(Q.sliderToQuantity(Q.SLIDER_STEPS), 5000000);
+  // The quick-jump marks (10,000 / 100,000 / 500,000 packs) sit where the curve puts them.
+  assert.equal(Q.quantityToSlider(100000), 271);
+  assert.equal(Q.quantityToSlider(1000000), 585);
+  assert.equal(Q.quantityToSlider(5000000), 1000);
   let previous = -1;
   for (let p = 0; p <= Q.SLIDER_STEPS; p += 1) {
     const q = Q.sliderToQuantity(p);
     assert.ok(q >= previous, 'monotonic');
     previous = q;
   }
-  // One slider step is 100 packs; typed input stays exact and the slider lands within one step of it.
-  for (const q of [0, 500, 10000, 250000, 1000000]) {
+  // Typed input stays exact and the slider lands within one slider step of it.
+  for (const q of [0, 500, 10000, 250000, 1000000, 2500000, 5000000]) {
     const back = Q.sliderToQuantity(Q.quantityToSlider(q));
-    assert.ok(Math.abs(back - q) <= 500, `round-trip ${q} -> ${back}`);
+    const oneStep = Q.sliderToQuantity(Q.quantityToSlider(q) + 1) - Q.sliderToQuantity(Q.quantityToSlider(q));
+    assert.ok(Math.abs(back - q) <= Math.max(500, oneStep), `round-trip ${q} -> ${back}`);
   }
-  assert.equal(Q.sliderToQuantity(Q.quantityToSlider(250000)), 250000);
+});
+
+test('above 1,000,000 pads the +/- controls step by 10,000 packs', () => {
+  assert.equal(Q.stepQuantity(1000000, 1), 1100000);
+  assert.equal(Q.stepQuantity(1000000, -1), 990000);
+  assert.equal(Q.stepQuantity(5000000, 1), 5000000);
 });
 
 test('+/- controls step to round numbers and respect bounds', () => {
@@ -110,15 +118,15 @@ test('+/- controls step to round numbers and respect bounds', () => {
   assert.equal(Q.stepQuantity(10000, 1), 11000);
   assert.equal(Q.stepQuantity(12345, 1), 13000);
   assert.equal(Q.stepQuantity(12345, -1), 12000);
-  assert.equal(Q.stepQuantity(1000000, 1), 1000000);
+  assert.equal(Q.stepQuantity(5000000, 1), 5000000);
 });
 
 test('only pallet and large-scale supply have a picture', () => {
   assert.deepEqual(V.VISUAL_TIERS.map((t) => t.id), ['pallet', 'large-scale']);
-  const expectations = [[0, null], [199999, null], [200000, 'pallet'], [499999, 'pallet'], [500000, 'large-scale'], [1000000, 'large-scale']];
+  const expectations = [[0, null], [199999, null], [200000, 'pallet'], [499999, 'pallet'], [500000, 'large-scale'], [1000000, 'large-scale'], [5000000, 'large-scale']];
   for (const [q, id] of expectations) assert.equal(V.getVisualTier(q)?.id ?? null, id, `quantity ${q}`);
   assert.equal(V.tierProgress(0), 0);
-  assert.equal(V.tierProgress(1000000), 1);
+  assert.equal(V.tierProgress(5000000), 1);
   assert.equal(V.VISUAL_TIERS[0].range, '20,000 – 49,999', 'ranges are shown in packs');
 });
 

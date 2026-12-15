@@ -31,7 +31,7 @@
     ].map((type) => Object.freeze(type))
   );
 
-  const MAX_QUANTITY = 1000000;
+  const MAX_QUANTITY = 5000000;
   const LIMITS = Object.freeze({ fullName: 120, company: 160, location: 120, email: 254, phone: 30, deliveryPoint: 160, leadTypeOther: 80, packagingNotes: 1000, deliveryProximity: 120 });
 
   // "Choose one option" under Step 03 Packaging (customised packs). The team replies with the detail.
@@ -81,7 +81,7 @@
     const quantity = Number(source.quantity);
 
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
-      errors.quantity = 'Choose a quantity between 1 and 1,000,000 pads.';
+      errors.quantity = 'Choose a quantity between 1 and 5,000,000 pads.';
     }
     if (!Pricing.isValidTargetPrice(source.targetUnitPriceCents) || source.targetUnitPriceCents <= 0) {
       errors.targetUnitPriceCents = `Choose the price you would like to pay: above R0.00 and up to ${Pricing.formatRand(Pricing.TARGET_PRICE.maxCents * Pricing.PACK_SIZE)} per pack.`;

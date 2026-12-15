@@ -9,7 +9,7 @@
   const video = document.querySelector('[data-video-el]');
   if (!opener || !dialog || !video || typeof dialog.showModal !== 'function') return;
 
-  const SRC = 'assets/video/pureline-intro.mp4';
+  const SRC = 'assets/video/pureline-video.mp4';
   const close = () => dialog.close();
 
   opener.addEventListener('click', () => {

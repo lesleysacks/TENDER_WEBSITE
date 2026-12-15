@@ -10,12 +10,12 @@
   'use strict';
 
   const MIN_QUANTITY = 0;
-  const MAX_QUANTITY = 1000000;
+  const MAX_QUANTITY = 5000000;
   const SLIDER_STEPS = 1000;
 
   const groupDigits = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-  /** Clamp any value to a whole number of pads between 0 and 1,000,000. Invalid input becomes 0. */
+  /** Clamp any value to a whole number of pads between 0 and 5,000,000. Invalid input becomes 0. */
   function normaliseQuantity(value) {
     const number = typeof value === 'number' ? value : Number(value);
     if (!Number.isFinite(number)) return MIN_QUANTITY;
@@ -29,28 +29,33 @@
     return normaliseQuantity(Number(digits.slice(0, 9)));
   }
 
-  /** 1000000 -> "1,000,000" */
+  /** 5000000 -> "5,000,000" */
   function formatQuantity(value) {
     return groupDigits(String(normaliseQuantity(value)));
   }
 
-  // The slider is a straight line from 0 to 100,000 packs (1,000,000 pads), so a quarter of the way
-  // is 25,000 packs. Each of the 1,000 steps is 100 packs; typed values stay exact.
+  // The slider is scaled: fine steps at the small end, bigger steps towards the top, so a few thousand
+  // packs and half a million packs can both be picked by dragging (pads = MAX x (position / 1000) cubed).
+  // Typed values stay exact; the slider only rounds to a friendly amount (100 pads, then 1,000 pads above 1,000,000).
   function sliderToQuantity(position) {
     const p = Math.min(SLIDER_STEPS, Math.max(0, Math.round(Number(position) || 0)));
-    return normaliseQuantity((MAX_QUANTITY * p) / SLIDER_STEPS);
+    if (p >= SLIDER_STEPS) return MAX_QUANTITY;
+    const raw = MAX_QUANTITY * Math.pow(p / SLIDER_STEPS, 3);
+    const unit = raw < 1000000 ? 100 : 1000;
+    return normaliseQuantity(Math.round(raw / unit) * unit);
   }
 
   function quantityToSlider(quantity) {
     const q = normaliseQuantity(quantity);
-    return Math.round((q / MAX_QUANTITY) * SLIDER_STEPS);
+    return Math.round(SLIDER_STEPS * Math.cbrt(q / MAX_QUANTITY));
   }
 
   function stepFor(quantity) {
     if (quantity < 1000) return 100;
     if (quantity < 50000) return 1000;
     if (quantity < 200000) return 5000;
-    return 10000;
+    if (quantity < 1000000) return 10000;
+    return 100000;
   }
 
   /** Next value for the +/- controls. Steps grow with the quantity and land on round numbers. */

@@ -21,7 +21,7 @@
       { id: 'volume', label: 'Volume supply', minQuantity: 10000, maxQuantity: 49999, unitPriceCents: 40, approved: false },
       { id: 'bulk', label: 'Bulk supply', minQuantity: 50000, maxQuantity: 199999, unitPriceCents: 40, approved: false },
       { id: 'pallet', label: 'Pallet supply', minQuantity: 200000, maxQuantity: 499999, unitPriceCents: 40, approved: false },
-      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 1000000, unitPriceCents: 40, approved: false },
+      { id: 'large-scale', label: 'Large-scale supply', minQuantity: 500000, maxQuantity: 5000000, unitPriceCents: 40, approved: false },
     ].map((tier) => Object.freeze(tier))
   );
 

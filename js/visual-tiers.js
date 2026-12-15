@@ -13,13 +13,13 @@
     [
       // Quantities are pads; the ranges are shown in packs of 10.
       { id: 'pallet', min: 200000, max: 499999, label: 'Pallet quantities', range: '20,000 – 49,999' },
-      { id: 'large-scale', min: 500000, max: 1000000, label: 'Large-scale supply', range: '50,000 – 100,000' },
+      { id: 'large-scale', min: 500000, max: 5000000, label: 'Large-scale supply', range: '50,000 – 500,000' },
     ].map((tier) => Object.freeze(tier))
   );
 
   /** The picture for this quantity, or null below pallet size (no picture is shown then). */
   function getVisualTier(quantity) {
-    const q = Math.max(0, Math.min(1000000, Math.round(Number(quantity) || 0)));
+    const q = Math.max(0, Math.min(5000000, Math.round(Number(quantity) || 0)));
     return VISUAL_TIERS.find((tier) => q >= tier.min && q <= tier.max) || null;
   }
 
