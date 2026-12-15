@@ -92,7 +92,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/styles.css?v=87" />
+    <link rel="stylesheet" href="css/styles.css?v=88" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to the sanitary pad estimator</a>
@@ -323,110 +323,6 @@
 
           <!-- The form stops after Step 2. Once Step 2 is done, the visitor can add packaging/delivery (optional) or save straight away -->
           <div class="step2-gate" data-step2-gate hidden>
-          <div id="step2-more" data-step2-more hidden>
-          <div class="est-row est-row-extra">
-            <!-- Step 3: packaging -->
-            <section class="est-step" aria-labelledby="pack-title">
-              <p class="step-index mono">2.3</p>
-              <h3 id="pack-title">Packaging</h3>
-              <p class="pack-text">Customising your packs is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. The price depends on your individual needs.</p>
-              <label class="check-option">
-                <input type="checkbox" data-req="packaging" />
-                <span>I would like to customize my packs.</span>
-              </label>
-              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation.</p>
-
-              <div class="expand-panel" data-packaging-panel hidden>
-                <p class="panel-intro">Our packs are white polyethylene heat-sealed bags containing 10 individually wrapped sterile sanitary pads.</p>
-                <fieldset class="option-set">
-                  <legend>Customisation options <em>(choose one, or describe your own under Extra details)</em></legend>
-                  <label class="custom-option">
-                    <input type="radio" name="packagingOption" value="stickers" data-req="packagingOption" />
-                    <span class="custom-option-body">
-                      <strong>Adhesive stickers</strong> printed with the details your customer needs, about 100mm x 100mm.
-                      <span class="option-notes">
-                        You must provide the artwork to print the sticker. You must agree on a print volume and colour scheme with our recommended suppliers, which we will share with you. You can expect to pay <strong>75c or less</strong> per sticker, but be aware there is a minimum order quantity (usually ten thousand units).
-                      </span>
-                    </span>
-                  </label>
-                  <label class="custom-option">
-                    <input type="radio" name="packagingOption" value="own-bag" data-req="packagingOption" />
-                    <span class="custom-option-body">
-                      <strong>Packed into your own bag</strong> (brand developers).
-                      <span class="option-notes">
-                        You must decide on your design and provide the artwork to a packaging contractor. We can only recommend designers for your pack. These bags need special packaging equipment and there are relatively few specialists in bespoke packaging. Depending on your quantity and budget this can cost as little as <strong>R1 per bag</strong>, up to <strong>R3 per bag</strong>.
-                      </span>
-                    </span>
-                  </label>
-                  <label class="custom-option">
-                    <input type="radio" name="packagingOption" value="sleeve-12" data-req="packagingOption" />
-                    <span class="custom-option-body">
-                      <strong>12 packs of ten combined into one sleeve</strong> (mostly for tenders).
-                      <span class="option-notes">
-                        Decide on the bag of 12 configuration. Decide the quantity you need, and whether you need decals or printed bags. We can point you in the right direction, but negotiations and design are between the packaging contractor and yourself.
-                      </span>
-                    </span>
-                  </label>
-                  <label class="custom-option">
-                    <input type="radio" name="packagingOption" value="call-me" data-req="packagingOption" />
-                    <span class="custom-option-body"><strong>Call me</strong> to discuss any alternatives I may require.</span>
-                  </label>
-                </fieldset>
-                <label class="field">
-                  <span>Extra details</span>
-                  <textarea rows="4" maxlength="1000" data-req="packagingNotes" placeholder="Describe any details or alternatives you may require"></textarea>
-                </label>
-                <div class="artwork" data-artwork hidden>
-                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
-                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. Your files are sent when you press <strong>Save and continue</strong>.</p>
-                  <label class="btn btn-outline-dark artwork-pick">
-                    <span>Choose files</span>
-                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
-                  </label>
-                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
-                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
-                </div>
-                <p class="panel-disclaimer"><strong>Please note:</strong> PureLine Hygiene produces world-class sanitary pads. We are not packaging specialists. To customise your packaging you will need to know exactly what you require before you open discussions with packaging experts.</p>
-              </div>
-            </section>
-
-            <!-- Step 4: delivery -->
-            <section class="est-step" aria-labelledby="delivery-title">
-              <p class="step-index mono">2.4</p>
-              <h3 id="delivery-title">Delivery</h3>
-              <label class="field">
-                <span>Where is your delivery point? <em>The more exact the address, the more accurate the delivery quote.</em></span>
-                <input type="text" maxlength="160" autocomplete="off" data-req="deliveryPoint" placeholder="e.g. warehouse, school or depot, and the town" aria-describedby="delivery-hint" />
-              </label>
-              <p class="hint" id="delivery-hint" data-delivery-hint data-text-delivery="Delivery is an additional cost, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the exact route from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from." data-text-collect="Collection from our Paarl facility, by arrangement. No delivery cost.">Delivery is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the <strong>exact route</strong> from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from.</p>
-              <label class="check-option collect-option">
-                <input type="checkbox" data-req="collect" />
-                <span>No delivery needed — I will arrange collection.</span>
-              </label>
-            
-              <div class="expand-panel" data-delivery-panel hidden>
-                <p class="panel-intro"><strong>Please note:</strong> delivery is an additional cost for your own account.</p>
-                <fieldset class="option-set">
-                  <legend>Delivery options</legend>
-                  <label class="custom-option">
-                    <input type="radio" name="deliveryType" value="single" data-req="deliveryType" />
-                    <span class="custom-option-body">Single load to one destination</span>
-                  </label>
-                  <label class="custom-option">
-                    <input type="radio" name="deliveryType" value="multiple" data-req="deliveryType" />
-                    <span class="custom-option-body">Many smaller loads to various destinations</span>
-                  </label>
-                </fieldset>
-                <label class="field">
-                  <span>Proximity from the nearest major centre <em>(town or city)</em></span>
-                  <input type="text" maxlength="120" autocomplete="off" data-req="deliveryProximity" placeholder="e.g. 40 km from Polokwane" />
-                </label>
-              </div>
-            </section>
-          </div>
-
-          </div>
-
           <!-- Save requirements as a draft (50%) -->
           <section class="est-step save-bar" data-stage1 aria-label="Save your requirements">
             <!-- Reminder of the Step 1 answer (asked at the top of the page) right before saving -->
@@ -443,8 +339,7 @@
             </div>
             <div class="stage1-actions">
               <button class="btn btn-primary" type="button" data-save-draft><span data-label>Save and continue</span></button>
-              <button class="btn btn-outline-dark" type="button" data-step2-more-open aria-controls="step2-more" aria-expanded="false"><span>Add packaging or delivery (optional)</span></button>
-              <p class="hint">Packaging and delivery are optional. Saved as a draft, no login needed.</p>
+              <p class="hint">Packaging and delivery are optional: you can add them on the last page. Saved as a draft, no login needed.</p>
             </div>
             <p class="form-error" data-stage1-error role="alert" hidden></p>
             <p class="success-note" data-stage1-success role="status" hidden>
@@ -533,6 +428,116 @@
                     <span>You may contact me on WhatsApp about this enquiry (optional).</span>
                   </label>
                 </div>
+
+                <section class="extras" data-extras aria-labelledby="extras-title">
+                  <p class="step-index mono">Optional</p>
+                  <h4 id="extras-title">Packaging and delivery (optional)</h4>
+                  <p class="hint">Would you like to customise your packs or tell us where to deliver? Both are optional. Skip this and just submit if you do not need them.</p>
+                  <button class="btn btn-outline-dark" type="button" data-extras-open aria-controls="extras-body" aria-expanded="false"><span>Choose packaging or delivery</span> <span aria-hidden="true">→</span></button>
+                  <div id="extras-body" data-extras-body hidden>
+<div class="est-row est-row-extra">
+  <!-- Step 3: packaging -->
+            <section class="est-step" aria-labelledby="pack-title">
+              <p class="step-index mono">Optional</p>
+              <h5 id="pack-title">Packaging</h5>
+              <p class="pack-text">Customising your packs is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. The price depends on your individual needs.</p>
+              <label class="check-option">
+                <input type="checkbox" data-req="packaging" />
+                <span>I would like to customize my packs.</span>
+              </label>
+              <p class="hint" data-packaging-note hidden>We will confirm the extra cost with your formal quotation.</p>
+
+              <div class="expand-panel" data-packaging-panel hidden>
+                <p class="panel-intro">Our packs are white polyethylene heat-sealed bags containing 10 individually wrapped sterile sanitary pads.</p>
+                <fieldset class="option-set">
+                  <legend>Customisation options <em>(choose one, or describe your own under Extra details)</em></legend>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="stickers" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Adhesive stickers</strong> printed with the details your customer needs, about 100mm x 100mm.
+                      <span class="option-notes">
+                        You must provide the artwork to print the sticker. You must agree on a print volume and colour scheme with our recommended suppliers, which we will share with you. You can expect to pay <strong>75c or less</strong> per sticker, but be aware there is a minimum order quantity (usually ten thousand units).
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="own-bag" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>Packed into your own bag</strong> (brand developers).
+                      <span class="option-notes">
+                        You must decide on your design and provide the artwork to a packaging contractor. We can only recommend designers for your pack. These bags need special packaging equipment and there are relatively few specialists in bespoke packaging. Depending on your quantity and budget this can cost as little as <strong>R1 per bag</strong>, up to <strong>R3 per bag</strong>.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="sleeve-12" data-req="packagingOption" />
+                    <span class="custom-option-body">
+                      <strong>12 packs of ten combined into one sleeve</strong> (mostly for tenders).
+                      <span class="option-notes">
+                        Decide on the bag of 12 configuration. Decide the quantity you need, and whether you need decals or printed bags. We can point you in the right direction, but negotiations and design are between the packaging contractor and yourself.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="packagingOption" value="call-me" data-req="packagingOption" />
+                    <span class="custom-option-body"><strong>Call me</strong> to discuss any alternatives I may require.</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Extra details</span>
+                  <textarea rows="4" maxlength="1000" data-req="packagingNotes" placeholder="Describe any details or alternatives you may require"></textarea>
+                </label>
+                <div class="artwork" data-artwork hidden>
+                  <p class="artwork-title">Upload your logo or artwork <em>(optional)</em></p>
+                  <p class="hint">PDF, PNG, JPG, SVG, EPS or AI. Up to 10 MB each and up to 5 files. Your files are uploaded as soon as you choose them.</p>
+                  <label class="btn btn-outline-dark artwork-pick">
+                    <span>Choose files</span>
+                    <input type="file" data-artwork-input multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.eps,.ai,application/pdf,image/png,image/jpeg,image/svg+xml" />
+                  </label>
+                  <ul class="artwork-list" data-artwork-list aria-live="polite"></ul>
+                  <p class="hint">Prefer email, or a file is too big? <a href="mailto:Nextgeneration.ai7.0@gmail.com" data-business-email>Email it to us</a> and quote your reference number.</p>
+                </div>
+                <p class="panel-disclaimer"><strong>Please note:</strong> PureLine Hygiene produces world-class sanitary pads. We are not packaging specialists. To customise your packaging you will need to know exactly what you require before you open discussions with packaging experts.</p>
+              </div>
+            </section>
+
+  <!-- Step 4: delivery -->
+            <section class="est-step" aria-labelledby="delivery-title">
+              <p class="step-index mono">Optional</p>
+              <h5 id="delivery-title">Delivery</h5>
+              <label class="field">
+                <span>Where is your delivery point? <em>The more exact the address, the more accurate the delivery quote.</em></span>
+                <input type="text" maxlength="160" autocomplete="off" data-req="deliveryPoint" placeholder="e.g. warehouse, school or depot, and the town" aria-describedby="delivery-hint" />
+              </label>
+              <p class="hint" id="delivery-hint" data-delivery-hint data-text-delivery="Delivery is an additional cost, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the exact route from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from." data-text-collect="Collection from our Paarl facility, by arrangement. No delivery cost.">Delivery is an <strong>additional cost</strong>, quoted separately from your Base-Cost-Quotation. Before we quote it, we confirm the <strong>exact route</strong> from our Paarl facility to your delivery point. We will send a list of our trusted transporters for you to choose from.</p>
+              <label class="check-option collect-option">
+                <input type="checkbox" data-req="collect" />
+                <span>No delivery needed — I will arrange collection.</span>
+              </label>
+            
+              <div class="expand-panel" data-delivery-panel hidden>
+                <p class="panel-intro"><strong>Please note:</strong> delivery is an additional cost for your own account.</p>
+                <fieldset class="option-set">
+                  <legend>Delivery options</legend>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="single" data-req="deliveryType" />
+                    <span class="custom-option-body">Single load to one destination</span>
+                  </label>
+                  <label class="custom-option">
+                    <input type="radio" name="deliveryType" value="multiple" data-req="deliveryType" />
+                    <span class="custom-option-body">Many smaller loads to various destinations</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>Proximity from the nearest major centre <em>(town or city)</em></span>
+                  <input type="text" maxlength="120" autocomplete="off" data-req="deliveryProximity" placeholder="e.g. 40 km from Polokwane" />
+                </label>
+              </div>
+            </section>
+          </div>
+                    <button class="btn-link" type="button" data-extras-close><span aria-hidden="true">↑</span> Return: skip packaging and delivery</button>
+                  </div>
+                </section>
 
                 <div class="turnstile" data-turnstile hidden></div>
                 <p class="notice"><strong>No commitment required.</strong> This is a quote request for review — not a confirmed order.</p>

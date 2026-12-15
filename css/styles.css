@@ -903,7 +903,8 @@ body:has(#lead-type input:checked) .hero-start { animation: none; box-shadow: 0 
 
 /* Step 2 stops after the price; Continue opens packaging and delivery */
 .step2-gate { margin-top: 1rem; }
-.step2-gate[hidden], [data-step2-more][hidden], [data-step2-more-open][hidden] { display: none; }
+.step2-gate[hidden] { display: none; }
+[data-extras-body][hidden], [data-extras-open][hidden] { display: none; }
 @media (max-width: 760px) {
   .stage1-actions .btn { width: 100%; justify-content: center; }
   .qty-mark[data-qty-mark="25000"], .qty-mark[data-qty-mark="75000"] { display: none; }
@@ -939,3 +940,13 @@ body:has(.continue-bar:not([hidden])) { padding-bottom: 6rem; }
   .continue-inner .btn { width: 100%; }
   body:has(.continue-bar:not([hidden])) { padding-bottom: 8rem; }
 }
+
+/* ---------- Packaging and delivery: optional, on the last page just above Submit ---------- */
+.extras { margin: 1.1rem 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-top: 4px solid var(--amber); background: var(--paper); }
+.extras h4 { margin: 0 0 0.35rem; }
+.extras .hint { margin: 0 0 0.8rem; }
+.extras [data-extras-body] { display: grid; gap: 1rem; margin-top: 1rem; }
+.extras .est-row-extra { grid-template-columns: 1fr; }
+.extras .est-step { background: #fff; }
+.extras h5 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.extras [data-extras-close] { justify-self: start; }

@@ -653,6 +653,7 @@
     if (els.continueBar) els.continueBar.hidden = true;
     els.stage1Success.hidden = true;
     els.confirmation.hidden = true;
+    document.dispatchEvent(new Event('extras:reset'));
     resetTurnstile();
     els.saveDraft.querySelector('[data-label]').textContent = 'Save and continue';
     if (message) showStage1Error(message);
@@ -756,7 +757,7 @@
         return;
       }
       estimator.setRequirements(lead.requirements);
-      document.dispatchEvent(new Event('step2:reveal'));
+      if (lead.requirements.packaging || lead.requirements.delivery) document.dispatchEvent(new Event('extras:reveal'));
       els.leadTypes.forEach((input) => {
         input.checked = input.value === lead.requirements.leadType;
       });

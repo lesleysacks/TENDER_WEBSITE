@@ -336,25 +336,7 @@ try {
     && !(await evaluate('!!document.querySelector(".pack-spec, .pack-note")')));
   check('the extra-cost note under the customise box shows only when it is ticked', await evaluate('document.querySelector("[data-packaging-note]").hidden'));
   check('packaging questions and delivery questions stay closed until needed', await evaluate('document.querySelector("[data-packaging-panel]").hidden && document.querySelector("[data-delivery-panel]").hidden'));
-  check('Step 2 is done, so the two choices show: Save and continue straight away, or add packaging/delivery (optional); packaging and delivery are still closed', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); const m = document.querySelector("[data-step2-more]"); const s = document.querySelector("[data-save-draft]"); const o = document.querySelector("[data-step2-more-open]"); return !g.hidden && getComputedStyle(g).display !== "none" && m.hidden && getComputedStyle(m).display === "none" && s.getBoundingClientRect().height > 0 && o.getBoundingClientRect().height > 0 && !s.closest("[data-step2-more]") && o.getAttribute("aria-expanded") === "false" && !document.querySelector("[data-stage2]").closest("[data-step2-gate]"); })()'));
-  await click('[data-step2-more-open]');
-  check('Add packaging or delivery opens both sections above the Save and continue button, and the button hides itself', await waitFor('(() => { const m = document.querySelector("[data-step2-more]"); return !m.hidden && getComputedStyle(m).display !== "none" && m.querySelector("#pack-title").getBoundingClientRect().height > 0 && document.querySelector("[data-step2-more-open]").hidden && document.querySelector("[data-step2-more-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
-  await click('[data-req="packaging"]');
-  check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
-  check('ticking customise opens the packaging questions: 4 options, extra details, the disclaimer', await evaluate('(() => { const p = document.querySelector("[data-packaging-panel]"); return !p.hidden && p.querySelectorAll("input[name=packagingOption]").length === 4 && !!p.querySelector("textarea") && /not packaging specialists/.test(p.textContent) && /heat-sealed bags containing 10 individually wrapped/.test(p.textContent); })()'));
-  check('an option explains itself only when chosen', await evaluate('getComputedStyle(document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes")).display === "none"'));
-  await click('input[name="packagingOption"][value="stickers"]');
-  check('choosing stickers shows its notes (75c, minimum order)', await evaluate('(() => { const n = document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes"); return getComputedStyle(n).display !== "none" && /75c or less/.test(n.textContent) && /ten thousand/.test(n.textContent); })()'));
-  await type('[data-req="packagingNotes"]', 'Our logo in teal on the front');
-  await click('[data-req="collect"]');
-  check('ticking collection disables the delivery point and changes the delivery text', await evaluate('document.querySelector("[data-req=deliveryPoint]").disabled')
-    && (await text('#delivery-hint')) === 'Collection from our Paarl facility, by arrangement. No delivery cost.');
-  check('collection closes the delivery questions', await evaluate('document.querySelector("[data-delivery-panel]").hidden'));
-  await click('[data-req="collect"]');
-  await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
-  check('typing a delivery point opens the delivery questions (own account note, 2 load options, nearest centre)', await evaluate('(() => { const p = document.querySelector("[data-delivery-panel]"); return !p.hidden && /additional cost for your own account/.test(p.textContent) && p.querySelectorAll("input[name=deliveryType]").length === 2 && !!p.querySelector("[data-req=deliveryProximity]"); })()'));
-  await click('input[name="deliveryType"][value="multiple"]');
-  await type('[data-req="deliveryProximity"]', '40 km from Polokwane');
+  check('Step 2 is done: only Save and continue shows; packaging and delivery are not on this page any more (they come on the last page)', await evaluate('(() => { const g = document.querySelector("[data-step2-gate]"); const b = document.querySelector("[data-save-draft]").getBoundingClientRect(); return !g.hidden && b.height > 0 && !document.querySelector("[data-step2-more-open]") && !g.querySelector("[data-req=packaging]") && !g.querySelector("[data-req=deliveryPoint]"); })()'));
   await click('[data-save-draft]');
   check('qualifying answer is required before saving', /Choose what best describes you/.test(await text('[data-stage1-error]')) && store.list().length === 0);
   check('missing Step 1: reminder by the Save button and the card is highlighted', (await evaluate('document.querySelector("[data-step1-status]").dataset.state')) === 'missing'
@@ -393,6 +375,30 @@ try {
   await click('[data-continue-details]');
   check('pressing Continue opens the contact form, hides the bar and focuses the Step 3 heading', await waitFor('!document.querySelector("[data-stage2]").hidden')
     && await evaluate('document.querySelector("[data-continue-bar]").hidden') && await waitFor('document.activeElement && document.activeElement.id === "stage2-title"'));
+  check('on the last page, packaging and delivery start folded away with a prompt, and Submit is the last button', await evaluate('(() => { const e = document.querySelector("[data-extras]"); const b = document.querySelector("[data-extras-body]"); return !!e && b.hidden && /optional/i.test(e.textContent) && !!document.querySelector("[data-extras-open]") && e.getBoundingClientRect().bottom <= document.querySelector("[data-submit-enquiry]").getBoundingClientRect().top; })()'));
+  await click('[data-extras-open]');
+  check('Choose packaging or delivery opens both sections inside the contact form, above the Submit button, and the button hides itself', await waitFor('(() => { const b = document.querySelector("[data-extras-body]"); const s = document.querySelector("[data-submit-enquiry]"); return !b.hidden && b.querySelector("#pack-title").getBoundingClientRect().height > 0 && b.getBoundingClientRect().bottom <= s.getBoundingClientRect().top && document.querySelector("[data-extras-open]").hidden && document.querySelector("[data-extras-open]").getAttribute("aria-expanded") === "true"; })()', 3000));
+  await click('[data-req="packaging"]');
+  check('ticking customise shows the extra-cost note', await evaluate('!document.querySelector("[data-packaging-note]").hidden && /additional cost|extra cost/i.test(document.querySelector("[data-packaging-note]").textContent)'));
+  check('ticking customise opens the packaging questions: 4 options, extra details, the disclaimer', await evaluate('(() => { const p = document.querySelector("[data-packaging-panel]"); return !p.hidden && p.querySelectorAll("input[name=packagingOption]").length === 4 && !!p.querySelector("textarea") && /not packaging specialists/.test(p.textContent) && /heat-sealed bags containing 10 individually wrapped/.test(p.textContent); })()'));
+  check('an option explains itself only when chosen', await evaluate('getComputedStyle(document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes")).display === "none"'));
+  await click('input[name="packagingOption"][value="stickers"]');
+  check('choosing stickers shows its notes (75c, minimum order)', await evaluate('(() => { const n = document.querySelector("input[value=stickers]").closest("label").querySelector(".option-notes"); return getComputedStyle(n).display !== "none" && /75c or less/.test(n.textContent) && /ten thousand/.test(n.textContent); })()'));
+  await type('[data-req="packagingNotes"]', 'Our logo in teal on the front');
+  await click('[data-req="collect"]');
+  check('ticking collection disables the delivery point and changes the delivery text', await evaluate('document.querySelector("[data-req=deliveryPoint]").disabled')
+    && (await text('#delivery-hint')) === 'Collection from our Paarl facility, by arrangement. No delivery cost.');
+  check('collection closes the delivery questions', await evaluate('document.querySelector("[data-delivery-panel]").hidden'));
+  await click('[data-req="collect"]');
+  await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
+  check('typing a delivery point opens the delivery questions (own account note, 2 load options, nearest centre)', await evaluate('(() => { const p = document.querySelector("[data-delivery-panel]"); return !p.hidden && /additional cost for your own account/.test(p.textContent) && p.querySelectorAll("input[name=deliveryType]").length === 2 && !!p.querySelector("[data-req=deliveryProximity]"); })()'));
+  await click('input[name="deliveryType"][value="multiple"]');
+  await type('[data-req="deliveryProximity"]', '40 km from Polokwane');
+  check('Return folds packaging and delivery away and keeps the answers', await (async () => { await click('[data-extras-close]'); return (await evaluate('document.querySelector("[data-extras-body]").hidden')) && (await evaluate('document.querySelector("[data-req=packagingNotes]").value')) === 'Our logo in teal on the front' && (await evaluate('!document.querySelector("[data-extras-open]").hidden')); })());
+  await click('[data-extras-open]');
+  await type('[data-req="deliveryPoint"]', 'Polokwane district depot');
+  check('Enter in the delivery point does not submit the enquiry', await evaluate('(() => { document.querySelector("[data-req=deliveryPoint]").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); return !document.querySelector("[data-confirmation]") || document.querySelector("[data-confirmation]").hidden; })()'));
+  check('the packaging and delivery answers sync to the saved draft', await waitFor('document.querySelector("[data-sync-status]").dataset.status === "saved"', 8000));
   check('green "Requirements saved — 75% complete" note after Save and continue', !(await evaluate('document.querySelector("[data-stage1-success]").hidden')) && /Requirements saved — 75% complete/.test(await text('[data-stage1-success]')));
   check('no bot check shown when Turnstile is off', await evaluate('document.querySelector("[data-turnstile]").hidden'));
   check('progress shows 75% (Step 1, packs and price all chosen)', /^75%/.test(await text('[data-progress-text]')));
@@ -417,6 +423,7 @@ try {
     && (await evaluate('document.querySelector("[data-qty-input]").value')) === '40,000');
   await click('[data-continue-details]');
   check('after the refresh, Continue opens the contact form again', await waitFor('!document.querySelector("[data-stage2]").hidden'));
+  check('a restored draft that has packaging and delivery answers shows them open on the last page', await evaluate('!document.querySelector("[data-extras-body]").hidden && document.querySelector("[data-req=packaging]").checked'));
 
   // ---- Stage 2 ----
   await type('[name="fullName"]', 'Thandi Mokoena');
